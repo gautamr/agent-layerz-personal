@@ -18,24 +18,33 @@ identity on a connection. Baseline is PostgreSQL 15 to 17; later features carry 
 
 ## Role model and grants
 
-Keep three roles apart: an **owner** (`app_owner`) that owns the objects and runs migrations
-only; a **runtime** role (`app_runtime`), the application's login, which owns nothing, is
-NOSUPERUSER and NOBYPASSRLS and holds explicit grants only; and a **review** role that reads.
+Keep four roles apart: the **owner** `app_owner` owns the objects and runs migrations only; the
+**runtime** `app_runtime`, the web or API login, owns nothing, is NOSUPERUSER and NOBYPASSRLS
+and holds explicit grants only; the **worker** `app_worker` is a separate login built the same
+way for background jobs and service work; the **review** role `app_review` reads.
 - Never let the application connect as a table owner. Superusers and BYPASSRLS roles always
   skip RLS; owners skip it unless the table has FORCE ROW LEVEL SECURITY.
-- Never make the runtime role a member of the owner: a member that inherits its privileges
-  skips RLS too. BYPASSRLS is not inherited, but a member that may `SET ROLE` to such a role
-  can leave RLS at will.
-- Give the review role `pg_read_all_stats`, SELECT on approved objects, a statement timeout and
+- Never make the runtime or worker role a member of the owner: a member that inherits its
+  privileges skips RLS too. BYPASSRLS is not inherited, but a member that may `SET ROLE` to
+  such a role can leave RLS at will.
+- Give the review role SELECT on approved objects, a statement timeout and
   `default_transaction_read_only = on`; a session can undo that default, so withhold write grants.
+- Withhold `pg_read_all_stats` (and `pg_monitor`, which includes it) from the review role: it
+  shows every session's query text in `pg_stat_activity` and `pg_stat_statements`, with literals,
+  personal data and role DDL PASSWORDs in clear. Grant it only for a slow-query investigation, or
+  expose a SECURITY DEFINER function, owned by a role holding it, that omits the query text.
 
-Refuse to start when the runtime role can escape RLS. Pass the application schemas as `$1`
-and exit if any column is true; `'MEMBER'` also catches NOINHERIT memberships:
+Refuse to start when the runtime or worker role can escape RLS. Pass the application schemas
+as `$1` and exit if any column is true; `'MEMBER'` also catches NOINHERIT memberships. On PG 15
+a CREATEROLE role can grant itself `app_owner`, and a REPLICATION role can read every row
+through logical decoding, regardless of grants and RLS. This list is the minimum: also refuse
+membership in `pg_execute_server_program` and the server-file roles.
 
 ```sql
-SELECT r.rolsuper, r.rolbypassrls,
-       EXISTS (SELECT 1 FROM pg_roles b WHERE (b.rolsuper OR b.rolbypassrls) AND b.oid <> r.oid
-                 AND pg_has_role(r.oid, b.oid, 'MEMBER')) AS can_become_bypass,
+SELECT r.rolsuper, r.rolbypassrls, r.rolcreaterole, r.rolreplication,
+       EXISTS (SELECT 1 FROM pg_roles b
+               WHERE (b.rolsuper OR b.rolbypassrls OR b.rolcreaterole OR b.rolreplication)
+                 AND b.oid <> r.oid AND pg_has_role(r.oid, b.oid, 'MEMBER')) AS can_become_privileged,
        EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
                WHERE n.nspname = ANY ($1::text[])
                  AND pg_has_role(r.oid, c.relowner, 'MEMBER')) AS owns_tables
@@ -58,27 +67,28 @@ GRANT SELECT, INSERT ON app.documents TO app_runtime;
 GRANT UPDATE (title, body) ON app.documents TO app_runtime;   -- owner_id stays fixed
 ```
 
-- Close the gap for later objects. GRANT touches only existing objects, so the next migration's
-  table has no grants, and the hurried fix is a broad grant. Set defaults for the migration role:
+- Never set default DML grants on tables for `app_runtime` or `app_worker`: a table or partition
+  created later without RLS is then readable at once, failing open. Grant per table, in the
+  migration that enables and forces RLS and creates its policies; the guard under Testing fails
+  on any grant to those roles on a table without RLS.
+- Use default privileges only where they cannot expose rows: USAGE on sequences (no row data;
+  `serial` defaults need it, identity columns do not) and revoking EXECUTE from PUBLIC:
 
 ```sql
-ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA app
-  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO app_runtime;
+ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA app GRANT USAGE ON SEQUENCES TO app_runtime;
 ALTER DEFAULT PRIVILEGES FOR ROLE app_owner REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 ```
 
 - Default privileges bind to the creating role; objects another role creates get none. Write
   the EXECUTE revoke without IN SCHEMA: per-schema entries only add to the global defaults.
-  Where column grants freeze identity columns, revoke the default table-wide UPDATE first.
 
 ## Policies
 
 - ENABLE applies RLS to everyone but the owner, superusers and BYPASSRLS roles; FORCE adds the
-  owner. Enable it on every table with user data and add FORCE as defence in depth. A data
-  migration run as the owner then updates zero rows without an error unless you give it a
-  context or a dedicated maintenance role, so check its row counts.
+  owner. Enable it on every table with user data and add FORCE as defence in depth; a data
+  migration run as the owner then silently updates zero rows (see migrations-and-locking.md).
 - An RLS table with no policy for the role and command denies everything: safe, but it looks like an outage.
-- Write one policy per command rather than FOR ALL, always `TO app_runtime`. Without TO the
+- Write one policy per command rather than FOR ALL, always `TO` a named role. Without TO the
   policy applies to PUBLIC, every role including later ones. TO only picks whom it filters, so
   every policy still needs a row predicate.
 - USING filters existing rows silently: a failing row is invisible, and UPDATE or DELETE skip
@@ -121,9 +131,8 @@ COMMIT;
 
 - Use `set_config(name, $1, true)`: SET and SET LOCAL take no bind parameters, which invites
   interpolating the id into SQL text. Local values end at COMMIT or ROLLBACK, so they suit
-  transaction-mode poolers, which lend a server connection to one client per transaction. A
-  session value (plain SET, or `set_config(..., false)`) stays on the connection, and the next
-  client acts as the last user.
+  transaction-mode poolers. A session value (plain SET, or `set_config(..., false)`) stays on
+  the connection, and the next client acts as the last user.
 - Run set_config and the queries on one client in one explicit transaction. Outside a
   transaction block a local value lasts one statement, and the next query has no context.
 
@@ -147,20 +156,21 @@ USING (current_setting('app.actor_type', true) <> 'user')
   NULL owners) or `coalesce(setting, owner_id)`, which turns no context into "match all".
 - Test the no-context case on a connection that already served a request, not only a fresh one.
 
-**Actor types.** Put the actor kind in `app.actor_type` (`user`, `device`, `service`) and its id
-in a matching setting, each read through a NULLIF helper and tested with `=` in every policy
-that admits it. A service context sees across users, so name the worker (`app.service =
-'outbox_dispatcher'`) and admit it only where it needs to go. Better, run workers under their
-own login role with policies `TO app_worker`, so the web runtime cannot become a service.
+**Actor types.** Put the actor kind in `app.actor_type` (`user`, `device`) and its id in a
+matching setting, each read through a NULLIF helper and tested with `=` in every policy that
+admits it. Service work that reads across users runs as `app_worker`, under policies `TO
+app_worker` that name the worker (`app.service = 'outbox_dispatcher'`). A policy `TO
+app_runtime` never has a service branch: any SQL injection in the web runtime could take it.
 
 **The residual risk, and the main weakness of this design.** The runtime role can call set_config
-itself, so a SQL injection or code bug that sets another id acts as that user, or as the
-service. Revoking EXECUTE on set_config does not help, since SET LOCAL still works. Defend:
+itself, so a SQL injection or code bug that sets another id acts as that user. Revoking EXECUTE
+on set_config does not help, since SET LOCAL still works. Defend:
 - Bind every value; build no SQL from strings; no dynamic SQL in functions (`format('%I')`
   for identifiers if unavoidable). One module sets the context, and a lint fails on any other.
-- Optionally verify the context: pass evidence such as the signed token, or an HMAC over the id
-  and `txid_current()`, that a SECURITY DEFINER helper checks with a key only it can read,
-  returning NULL on failure. That stops an injection, not a compromised application.
+- Optionally verify the context: pass the signed token, or an HMAC over the id, `pg_backend_pid()`
+  and `transaction_timestamp()` (fixed for the transaction), that a SECURITY DEFINER helper checks
+  with a key only it can read, returning NULL on failure. That stops an injection, not a
+  compromised application. Not `txid_current()`: it burns an ID per request and fails on replicas.
 
 ## Policy performance
 
@@ -224,9 +234,9 @@ COMMIT;
 - Materialized views have no RLS: ENABLE ROW LEVEL SECURITY fails on them, and they hold what
   their owner could read at REFRESH, visible to anyone with SELECT. Keep them away from the
   runtime role, or serve them only through a filtering function or view.
-- A query on a partitioned table applies the parent's policies, but a query on a partition
-  applies the partition's own RLS settings, off by default. Grant the runtime role only on the
-  parent, or enable RLS with policies on every partition.
+- A query on a partitioned table checks grants and policies on the parent only; a query on a
+  partition uses the partition's own grants and RLS, off by default. Grant the application
+  roles only on the parent: a partition grant without RLS shows every row (the guard fails).
 
 ## Platforms that expose database roles over HTTP
 
@@ -237,11 +247,14 @@ that maps callers to roles such as `anon` and `authenticated`. What they reach i
 - In exposed schemas: RLS on every table, security_invoker on every view, no definer functions.
 - Never put a service key, or any credential that maps to an owner or BYPASSRLS role, in a
   client (browser, mobile app, device). Treat it as a superuser password.
+- Never base a policy on a claim the user can edit, such as JWT user metadata, which the
+  platform's auth API lets the user change. Use server-set claims (app metadata) or a table.
 
 ## Testing
 
-Run RLS tests as the runtime role, by logging in as it or by `SET ROLE app_runtime` in the
-harness; a superuser or the owner skips the policies under test. Cover each table and command:
+Run RLS tests as the runtime role, and as `app_worker` for its policies, by logging in or by
+`SET ROLE` in the harness; a superuser or the owner skips the policies under test. Cover each
+table and command:
 
 | Context | SELECT | INSERT | UPDATE | DELETE |
 | --- | --- | --- | --- | --- |
@@ -251,11 +264,18 @@ harness; a superuser or the owner skips the policies under test. Cover each tabl
 
 - Add a row per actor type the table admits. Assert results, not the absence of errors, and
   assert that the context is gone after COMMIT on the same connection.
-- A catalog guard test in CI against the migrated schema must return no rows:
+- A catalog guard in CI must return no rows: any table, partitions included, that the
+  application roles reach by a table or column grant (PUBLIC's too) without RLS and a policy.
+  A second check requires RLS and a policy on every table with `NOT c.relispartition`.
 
 ```sql
-SELECT c.oid::regclass FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+SELECT c.oid::regclass AS "table", r.rolname
+FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+CROSS JOIN pg_roles r
 WHERE n.nspname = ANY ('{app}') AND c.relkind IN ('r', 'p')
+  AND r.rolname IN ('app_runtime', 'app_worker')
+  AND (has_any_column_privilege(r.oid, c.oid, 'SELECT, INSERT, UPDATE, REFERENCES')
+       OR has_table_privilege(r.oid, c.oid, 'DELETE, TRUNCATE, TRIGGER'))
   AND (NOT c.relrowsecurity OR NOT EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid));
 ```
 
@@ -265,30 +285,29 @@ WHERE n.nspname = ANY ('{app}') AND c.relkind IN ('r', 'p')
 
 ## Review checklist
 
-- [ ] The runtime role owns nothing, is not and cannot become SUPERUSER, BYPASSRLS or the owner, and the application checks this at startup.
-- [ ] Each new table has RLS enabled (FORCE where chosen) and per-command policies `TO` the runtime role, each with a row predicate.
+- [ ] The runtime and worker roles own nothing, are not and cannot become SUPERUSER, BYPASSRLS, CREATEROLE, REPLICATION or the owner, and the application checks this at startup.
+- [ ] Each new table has RLS enabled (FORCE where chosen), per-command policies `TO` the runtime role, each with a row predicate, and its grants in the same migration; no default privileges grant DML on tables.
+- [ ] The review role holds no `pg_read_all_stats` or `pg_monitor` outside an investigation.
 - [ ] UPDATE has explicit USING and WITH CHECK, a SELECT policy covers the same rows, and identity columns are not updatable.
 - [ ] Context is set by `set_config(..., true)` with a bound parameter, in the request's transaction, from one module; it is read through a NULLIF helper, compared by `=` with a typed value, inside `(SELECT ...)`.
-- [ ] Service access names the worker and its tables, or runs as a separate role.
+- [ ] Service work runs as `app_worker`; no policy `TO app_runtime` has a service branch; context verification, if any, binds no `txid_current()`.
 - [ ] Policy columns are indexed; plans were read as the runtime role; no index depends on a non-leakproof operator.
-- [ ] PUBLIC is revoked, schema USAGE is explicit, the runtime role has no CREATE, and default privileges cover the migration role.
+- [ ] PUBLIC is revoked, schema USAGE is explicit, the runtime role has no CREATE, and the owner's default privileges revoke EXECUTE from PUBLIC.
 - [ ] Each definer function pins search_path, has a dedicated owner, is granted only to its callers, guards the caller, and is inventoried.
-- [ ] Views are security_invoker or documented; no materialized view or partition exposes other users' rows.
-- [ ] API gateway roles have no grants in private schemas, and no client holds a bypass key.
-- [ ] Tests cover the context matrix as the runtime role, with the guard test and the definer inventory updated.
+- [ ] Views are security_invoker or documented; no materialized view exposes other users' rows; partitions carry no grants of their own.
+- [ ] API gateway roles have no grants in private schemas, no client holds a bypass key, and no policy reads a user-editable claim.
+- [ ] Tests cover the context matrix as the runtime role; the guard test (grants without RLS, partitions included) and the definer inventory are updated.
 
 ## Sources
-- PostgreSQL 17 docs: Row Security Policies (ddl-rowsecurity).
-- PostgreSQL 17 docs: CREATE POLICY, including policies applied by command type.
-- PostgreSQL 17 docs: CREATE FUNCTION, Writing SECURITY DEFINER Functions Safely.
-- PostgreSQL 17 docs: GRANT, and Privileges (ddl-priv) for the PUBLIC defaults.
-- PostgreSQL 17 docs: ALTER DEFAULT PRIVILEGES.
-- PostgreSQL 17 docs: CREATE VIEW (security_invoker, security_barrier).
-- PostgreSQL 17 docs: System Administration Functions (set_config, current_setting).
-- PostgreSQL 17 docs: Predefined Roles.
+- PostgreSQL 17 docs: Row Security Policies; CREATE POLICY; CREATE FUNCTION (Writing SECURITY
+  DEFINER Functions Safely); GRANT and Privileges; ALTER DEFAULT PRIVILEGES; CREATE VIEW.
+- PostgreSQL 17 docs: System Administration Functions (set_config, current_setting, replication
+  management); Predefined Roles; pg_stat_statements; Hot Standby.
+- PostgreSQL 15 docs: CREATE ROLE (CREATEROLE). Supabase docs: Row Level Security (user metadata).
 - supabase/agent-skills, `supabase-postgres-best-practices` and `supabase`, commit c9be0e9 (MIT): security rules.
 - timescale/pg-aiguide, `schema-exploration`, commit 1aef6e4 (Apache-2.0): security and routines.
 - planetscale/database-skills, skill `postgres`, commit f6ed002 (MIT): transaction pooling.
-- Behaviour checked on PostgreSQL 17.11 in a scratch database: context states, policies, plans.
+- Checked on PostgreSQL 17.11 in a scratch database: context states, policies, plans, partition
+  grants, decoding past RLS, query text, txid_current on a standby; CREATEROLE on 15.20.
 
 Rules adapted from these sources are rewritten in our own words and extended; see ../NOTICE.md.

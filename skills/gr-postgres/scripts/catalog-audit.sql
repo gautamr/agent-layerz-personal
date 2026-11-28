@@ -6,6 +6,17 @@
 -- themselves (the `ex` list at the top of each query). Add your platform's schemas there.
 -- Queries read the catalogs only: no table data, no query text from other sessions.
 
+-- 0. Excluded schemas that exist here: every check below skips them. On a database that is not
+--    the managed platform these names come from, a schema named like this is skipped by mistake;
+--    remove it from the lists.
+with ex(s) as (values ('pg_catalog'), ('information_schema'), ('pg_toast'), ('auth'), ('storage'), ('realtime'),
+  ('_realtime'), ('extensions'), ('graphql'), ('graphql_public'), ('vault'), ('net'), ('pgsodium'), ('pgsodium_masks'),
+  ('supabase_functions'), ('supabase_migrations'), ('cron'), ('pgbouncer'), ('topology'), ('tiger'), ('tiger_data'))
+select 'excluded_schema' as check, n.nspname as schema
+from pg_namespace n
+where n.nspname in (select s from ex) and n.nspname not in ('pg_catalog', 'information_schema', 'pg_toast')
+order by 2;
+
 -- 1. Tables and their row-level security. Tables without RLS sort first.
 with ex(s) as (values ('pg_catalog'), ('information_schema'), ('pg_toast'), ('auth'), ('storage'), ('realtime'),
   ('_realtime'), ('extensions'), ('graphql'), ('graphql_public'), ('vault'), ('net'), ('pgsodium'), ('pgsodium_masks'),
@@ -19,29 +30,51 @@ order by c.relrowsecurity, policies, 2, 3;
 
 -- 2. Policies, with flags for the usual mistakes:
 --    to_public: the policy applies to every role.
---    context_not_fail_closed: reads a setting without NULLIF(..., ''), so an expired
---      transaction-local value ('') may compare true or raise instead of denying.
---    context_per_row: reads a setting outside a scalar subselect, so it runs once per row.
---    insert_without_check: an INSERT or ALL policy with no WITH CHECK on a permissive policy.
-with ex(s) as (values ('pg_catalog'), ('information_schema'), ('auth'), ('storage'), ('realtime'), ('_realtime'),
-  ('extensions'), ('graphql'), ('vault'), ('net'), ('supabase_functions'), ('cron'))
+--    inline_context_not_fail_closed: a current_setting() call in the policy text is not wrapped
+--      in NULLIF(..., ''), so an expired transaction-local value ('') may compare true or raise.
+--    inline_context_per_row: a current_setting() call in the policy text is not inside a scalar
+--      subselect, so it runs once per row.
+--    Both look at the policy text only: a policy that calls a helper function shows false here;
+--    check 2b checks the helpers.
+--    insert_without_check: an INSERT policy with no WITH CHECK (ALL reuses USING for new rows).
+with ex(s) as (values ('pg_catalog'), ('information_schema'), ('pg_toast'), ('auth'), ('storage'), ('realtime'),
+  ('_realtime'), ('extensions'), ('graphql'), ('graphql_public'), ('vault'), ('net'), ('pgsodium'), ('pgsodium_masks'),
+  ('supabase_functions'), ('supabase_migrations'), ('cron'), ('pgbouncer'), ('topology'), ('tiger'), ('tiger_data'))
 select 'policy' as check, p.schemaname as schema, p.tablename as "table", p.policyname as policy, p.cmd, p.permissive,
        array_to_string(p.roles, ',') as roles,
        ('public' = any (p.roles)) as to_public,
-       (lower(coalesce(p.qual, '') || coalesce(p.with_check, '')) like '%current_setting(%'
-        and lower(coalesce(p.qual, '') || coalesce(p.with_check, '')) not like '%nullif(current_setting(%') as context_not_fail_closed,
-       (lower(coalesce(p.qual, '') || coalesce(p.with_check, '')) like '%current_setting(%'
-        and lower(coalesce(p.qual, '') || coalesce(p.with_check, '')) not like '%select%current_setting(%') as context_per_row,
-       (p.cmd in ('INSERT', 'ALL') and p.with_check is null and p.cmd = 'INSERT') as insert_without_check,
+       (regexp_count(lower(coalesce(p.qual, '') || ' ' || coalesce(p.with_check, '')), 'current_setting[(]')
+        > regexp_count(lower(coalesce(p.qual, '') || ' ' || coalesce(p.with_check, '')), 'nullif[(]current_setting[(]'))
+         as inline_context_not_fail_closed,
+       (regexp_count(lower(coalesce(p.qual, '') || ' ' || coalesce(p.with_check, '')), 'current_setting[(]')
+        > regexp_count(lower(coalesce(p.qual, '') || ' ' || coalesce(p.with_check, '')), 'select [(]*(nullif[(])?current_setting[(]'))
+         as inline_context_per_row,
+       (p.cmd = 'INSERT' and p.with_check is null) as insert_without_check,
        p.qual as using_expr, p.with_check as check_expr
 from pg_policies p
 where p.schemaname not in (select s from ex)
 order by 2, 3, 4;
 
+-- 2b. Functions that read a request setting (the helpers policies call). A helper must be
+--     STABLE, never IMMUTABLE (an IMMUTABLE one can be folded into a cached plan with the first
+--     caller's value), and must turn an empty setting into NULL.
+with ex(s) as (values ('pg_catalog'), ('information_schema'), ('pg_toast'), ('auth'), ('storage'), ('realtime'),
+  ('_realtime'), ('extensions'), ('graphql'), ('graphql_public'), ('vault'), ('net'), ('pgsodium'), ('pgsodium_masks'),
+  ('supabase_functions'), ('supabase_migrations'), ('cron'), ('pgbouncer'), ('topology'), ('tiger'), ('tiger_data'))
+select 'context_helper' as check, n.nspname as schema, p.proname as function,
+       case p.provolatile when 'i' then 'IMMUTABLE' when 's' then 'STABLE' else 'VOLATILE' end as volatility,
+       (p.provolatile = 'i') as immutable_helper,
+       (regexp_count(lower(p.prosrc), 'current_setting[(]') > regexp_count(lower(p.prosrc), 'nullif[(]current_setting[(]'))
+         as not_fail_closed,
+       p.prosecdef as security_definer
+from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+where n.nspname not in (select s from ex) and lower(p.prosrc) like '%current_setting(%'
+order by immutable_helper desc, not_fail_closed desc, 2, 3;
+
 -- 3. Table privileges held by roles other than the owner. grantee '-' is PUBLIC.
 with ex(s) as (values ('pg_catalog'), ('information_schema'), ('pg_toast'), ('auth'), ('storage'), ('realtime'),
-  ('_realtime'), ('extensions'), ('graphql'), ('graphql_public'), ('vault'), ('net'), ('pgsodium'), ('supabase_functions'),
-  ('supabase_migrations'), ('cron'), ('pgbouncer'))
+  ('_realtime'), ('extensions'), ('graphql'), ('graphql_public'), ('vault'), ('net'), ('pgsodium'), ('pgsodium_masks'),
+  ('supabase_functions'), ('supabase_migrations'), ('cron'), ('pgbouncer'), ('topology'), ('tiger'), ('tiger_data'))
 select 'table_privilege' as check, n.nspname as schema, c.relname as "table",
        case when a.grantee = 0 then '-' else pg_get_userbyid(a.grantee) end as grantee,
        string_agg(a.privilege_type, ',' order by a.privilege_type) as privileges
@@ -51,10 +84,25 @@ where c.relkind in ('r', 'p', 'v', 'm') and n.nspname not in (select s from ex) 
 group by 2, 3, 4
 order by 2, 3, 4;
 
+-- 3b. Column-level privileges, which add to (never narrow) any table-level grant above.
+with ex(s) as (values ('pg_catalog'), ('information_schema'), ('pg_toast'), ('auth'), ('storage'), ('realtime'),
+  ('_realtime'), ('extensions'), ('graphql'), ('graphql_public'), ('vault'), ('net'), ('pgsodium'), ('pgsodium_masks'),
+  ('supabase_functions'), ('supabase_migrations'), ('cron'), ('pgbouncer'), ('topology'), ('tiger'), ('tiger_data'))
+select 'column_privilege' as check, n.nspname as schema, c.relname as "table", a.attname as "column",
+       case when x.grantee = 0 then '-' else pg_get_userbyid(x.grantee) end as grantee,
+       string_agg(x.privilege_type, ',' order by x.privilege_type) as privileges
+from pg_attribute a join pg_class c on c.oid = a.attrelid join pg_namespace n on n.oid = c.relnamespace
+cross join lateral aclexplode(a.attacl) x
+where a.attacl is not null and not a.attisdropped and n.nspname not in (select s from ex)
+group by 2, 3, 4, 5
+order by 2, 3, 4, 5;
+
 -- 4. Roles that can log in or skip security. Look for application roles that are superuser,
---    BYPASSRLS, or own the tables they serve (compare with the owners in check 1).
+--    BYPASSRLS, REPLICATION (logical decoding reads every row), CREATEROLE, or own the tables
+--    they serve (compare with the owners in check 1).
 select 'role' as check, r.rolname as role, r.rolcanlogin as can_login, r.rolsuper as superuser,
-       r.rolbypassrls as bypass_rls, r.rolcreaterole as create_role, r.rolcreatedb as create_db,
+       r.rolbypassrls as bypass_rls, r.rolreplication as replication, r.rolcreaterole as create_role,
+       r.rolcreatedb as create_db,
        (select string_agg(s, ', ') from pg_db_role_setting d, unnest(d.setconfig) s
          where d.setrole = r.oid and (s like '%timeout%' or s like '%read_only%' or s like 'search_path%')) as role_settings
 from pg_roles r
@@ -62,30 +110,37 @@ where r.rolname !~ '^pg_'
 order by r.rolsuper desc, r.rolbypassrls desc, r.rolname;
 
 -- 5. SECURITY DEFINER functions: each must pin search_path, must not be executable by PUBLIC,
---    and must check its caller inside. pins_search_path false or public_execute true is a finding.
-with ex(s) as (values ('pg_catalog'), ('information_schema'), ('auth'), ('storage'), ('realtime'), ('_realtime'),
-  ('extensions'), ('graphql'), ('graphql_public'), ('vault'), ('net'), ('pgsodium'), ('supabase_functions'), ('cron'),
-  ('pgbouncer'))
+--    and must check its caller inside. A finding: pins_search_path false, pg_temp_last false (an
+--    unlisted pg_temp is searched first), or public_execute true. Also check by hand that no schema
+--    in the path is writable by roles other than the owner.
+with ex(s) as (values ('pg_catalog'), ('information_schema'), ('pg_toast'), ('auth'), ('storage'), ('realtime'),
+  ('_realtime'), ('extensions'), ('graphql'), ('graphql_public'), ('vault'), ('net'), ('pgsodium'), ('pgsodium_masks'),
+  ('supabase_functions'), ('supabase_migrations'), ('cron'), ('pgbouncer'), ('topology'), ('tiger'), ('tiger_data'))
 select 'security_definer' as check, n.nspname as schema, p.proname as function, pg_get_function_identity_arguments(p.oid) as args,
        pg_get_userbyid(p.proowner) as owner,
        coalesce((select s from unnest(p.proconfig) s where s like 'search_path=%'), '') as search_path,
        exists (select 1 from unnest(p.proconfig) s where s like 'search_path=%') as pins_search_path,
+       exists (select 1 from unnest(p.proconfig) s
+               where s like 'search_path=%' and regexp_replace(lower(s), '[ "]', '', 'g') ~ '(^search_path=|,)pg_temp$') as pg_temp_last,
        exists (select 1 from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
                where a.grantee = 0 and a.privilege_type = 'EXECUTE') as public_execute,
        (select string_agg(pg_get_userbyid(a.grantee), ',') from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
          where a.grantee <> 0 and a.privilege_type = 'EXECUTE') as execute_roles
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
 where p.prosecdef and n.nspname not in (select s from ex)
-order by pins_search_path, public_execute desc, 2, 3;
+order by pins_search_path, pg_temp_last, public_execute desc, 2, 3;
 
 -- 6. Views that run as their owner (no security_invoker), and materialized views, which never
 --    apply the row-level security of the tables they read.
-with ex(s) as (values ('pg_catalog'), ('information_schema'), ('auth'), ('storage'), ('realtime'), ('_realtime'),
-  ('extensions'), ('graphql'), ('graphql_public'), ('vault'), ('net'), ('pgsodium'), ('pgsodium_masks'), ('cron'))
+with ex(s) as (values ('pg_catalog'), ('information_schema'), ('pg_toast'), ('auth'), ('storage'), ('realtime'),
+  ('_realtime'), ('extensions'), ('graphql'), ('graphql_public'), ('vault'), ('net'), ('pgsodium'), ('pgsodium_masks'),
+  ('supabase_functions'), ('supabase_migrations'), ('cron'), ('pgbouncer'), ('topology'), ('tiger'), ('tiger_data'))
 select 'view' as check, n.nspname as schema, c.relname as view,
        case c.relkind when 'm' then 'materialized' else 'view' end as kind,
        coalesce(array_to_string(c.reloptions, ','), '') as options,
-       (c.relkind = 'v' and not coalesce('security_invoker=true' = any (c.reloptions), false)) as runs_as_owner
+       (c.relkind = 'v' and not exists (select 1 from unnest(coalesce(c.reloptions, '{}')) o
+          where lower(o) in ('security_invoker=true', 'security_invoker=on', 'security_invoker=1', 'security_invoker=yes')))
+         as runs_as_owner
 from pg_class c join pg_namespace n on n.oid = c.relnamespace
 where c.relkind in ('v', 'm') and n.nspname not in (select s from ex)
 order by 2, 3;
@@ -101,8 +156,9 @@ order by 2, 3, 4;
 
 -- 8. Foreign keys with no index whose leading columns are the key's columns. Deletes and key
 --    updates on the parent then scan the child.
-with ex(s) as (values ('pg_catalog'), ('information_schema'), ('auth'), ('storage'), ('realtime'), ('_realtime'),
-  ('extensions'), ('graphql'), ('vault'), ('net'), ('supabase_functions'), ('cron'))
+with ex(s) as (values ('pg_catalog'), ('information_schema'), ('pg_toast'), ('auth'), ('storage'), ('realtime'),
+  ('_realtime'), ('extensions'), ('graphql'), ('graphql_public'), ('vault'), ('net'), ('pgsodium'), ('pgsodium_masks'),
+  ('supabase_functions'), ('supabase_migrations'), ('cron'), ('pgbouncer'), ('topology'), ('tiger'), ('tiger_data'))
 select 'fk_without_index' as check, n.nspname as schema, c.conrelid::regclass::text as "table", c.conname as constraint_name,
        (select string_agg(a.attname, ',' order by k.ord) from unnest(c.conkey) with ordinality k(attnum, ord)
           join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.attnum) as columns
@@ -117,7 +173,8 @@ order by 2, 3, 4;
 
 -- 9. Tables without a primary key.
 with ex(s) as (values ('pg_catalog'), ('information_schema'), ('pg_toast'), ('auth'), ('storage'), ('realtime'),
-  ('_realtime'), ('extensions'), ('graphql'), ('vault'), ('net'), ('pgsodium'), ('supabase_functions'), ('cron'))
+  ('_realtime'), ('extensions'), ('graphql'), ('graphql_public'), ('vault'), ('net'), ('pgsodium'), ('pgsodium_masks'),
+  ('supabase_functions'), ('supabase_migrations'), ('cron'), ('pgbouncer'), ('topology'), ('tiger'), ('tiger_data'))
 select 'table_without_pk' as check, n.nspname as schema, c.relname as "table"
 from pg_class c join pg_namespace n on n.oid = c.relnamespace
 where c.relkind in ('r', 'p') and n.nspname not in (select s from ex)
@@ -158,6 +215,6 @@ order by oldest_transaction desc nulls last;
 
 -- 14. Transaction ID age per database; plan a freeze well before 1 billion.
 select 'xid_age' as check, d.datname as database, age(d.datfrozenxid) as xid_age,
-       round(100.0 * age(d.datfrozenxid) / 2147483647, 1) as percent_of_limit
+       round(100.0 * age(d.datfrozenxid) / 2147483648, 1) as percent_of_limit
 from pg_database d
 order by 3 desc;

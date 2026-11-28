@@ -104,7 +104,9 @@ postgres-database-migration and schema-exploration. The full licence text is in
     limitations under the License.
 
 Changes: see "Changes made to adapted material" above. The names of the source projects and
-their owners appear only to say where material came from.
+their owners appear here only to say where material came from. Elsewhere the skill names common
+tools, drivers and hosting platforms (for example in its description and in the audit's list of
+platform schemas) only as examples of where it applies, not as endorsements.
 
 ## squawk
 

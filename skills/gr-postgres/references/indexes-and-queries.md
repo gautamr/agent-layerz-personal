@@ -58,10 +58,8 @@ create unique index accounts_email_idx  on accounts (lower(email)) where deleted
 - Every index is maintained in the writing transaction: more WAL, more I/O and more space
   on each insert, update and delete. An update that changes an indexed column also loses
   the HOT optimisation. Audit any table with many indexes.
-- PostgreSQL indexes the referenced side of a foreign key (it is a key) but never the
-  referencing side. Index the child's FK columns, leading the index, unless the child is
-  tiny and the parent never deletes or rekeys; otherwise each parent delete scans the
-  child. The FK rule itself lives in the schema-design reference.
+- Index the referencing columns of every foreign key; the rule and its one exception are in
+  schema-design.md.
 - Find unused indexes from `pg_stat_user_indexes` (`idx_scan = 0`; `last_idx_scan` from
   PG 16). Counters are per server and reset with `pg_stat_reset()`, so check every
   replica and the stats age first. Skip indexes that back a primary key, unique or

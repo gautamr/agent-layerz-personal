@@ -46,9 +46,13 @@ per transaction, so state that outlives a transaction breaks or, worse, leaks to
 | `LISTEN` | A dedicated direct or session-mode connection |
 | Temporary tables, `WITH HOLD` cursors | Real tables keyed by job, or one transaction |
 | Named prepared statements | Only if the pooler tracks them (recent PgBouncer and several managed poolers do); else disable in the driver |
+| Startup `options` (`PGOPTIONS`, `-c statement_timeout=...`) | `SET LOCAL` per transaction, or role defaults |
 
-A transaction-local setting ends at commit or rollback, so it is safe in either mode. Test that
-a pooled connection reused by another request never sees the previous request's context.
+A transaction-local setting ends at commit or rollback, so it is safe in either mode. Many
+poolers reject startup parameters they cannot track: PgBouncer raises an error for any it does
+not track, including settings such as `statement_timeout` inside `options`, unless told to
+ignore them, and then they never apply. Put per-transaction settings in `SET LOCAL`. Test that a pooled connection reused
+by another request never sees the previous request's context.
 
 ## Timeouts per role
 
@@ -56,13 +60,15 @@ Set defaults on the role, not in `postgresql.conf` and not by session `SET` thro
 Role settings apply at session start, so the pooler must log in as that role. Example values:
 
 ```sql
-ALTER ROLE app_rw SET statement_timeout = '5s';
-ALTER ROLE app_rw SET lock_timeout = '2s';
-ALTER ROLE app_rw SET idle_in_transaction_session_timeout = '30s';
-ALTER ROLE app_migrator SET lock_timeout = '3s';         -- fail fast, retry the migration
-ALTER ROLE app_migrator SET statement_timeout = '30min'; -- index builds can be long
-ALTER ROLE db_review SET statement_timeout = '15s';
-ALTER ROLE db_review SET default_transaction_read_only = on;
+ALTER ROLE app_runtime SET statement_timeout = '5s';
+ALTER ROLE app_runtime SET lock_timeout = '2s';
+ALTER ROLE app_runtime SET idle_in_transaction_session_timeout = '30s';
+ALTER ROLE app_worker SET statement_timeout = '60s';     -- batch jobs, still bounded
+ALTER ROLE app_worker SET idle_in_transaction_session_timeout = '30s';
+ALTER ROLE app_owner SET lock_timeout = '3s';            -- fail fast, retry the migration
+ALTER ROLE app_owner SET statement_timeout = '30min';    -- index builds can be long
+ALTER ROLE app_review SET statement_timeout = '15s';
+ALTER ROLE app_review SET default_transaction_read_only = on;
 ```
 
 - `statement_timeout` bounds each statement and `lock_timeout` each lock wait; keep the lock
@@ -94,8 +100,10 @@ ALTER ROLE db_review SET default_transaction_read_only = on;
 ## Observability
 
 - Install `pg_stat_statements` early: it needs `shared_preload_libraries` and a restart
-  (*managed*: often preloaded), then `CREATE EXTENSION` in each database. Grant the review role
-  `pg_monitor`; without `pg_read_all_stats` it cannot see other roles' query text.
+  (*managed*: often preloaded), then `CREATE EXTENSION` in each database. `pg_monitor` includes
+  `pg_read_all_stats`, which shows every session's query text with its literals, personal data
+  and role DDL passwords: grant either to the review role only for a slow-query investigation,
+  or expose a SECURITY DEFINER function that omits the text (rls-and-privileges.md).
 - Statistics are per server, cumulative since the last reset, and lost after a crash, failover
   or restore; a replica's index use does not show on the primary. Snapshot them rather than
   reset them: a reset destroys evidence, so ask first.
@@ -120,10 +128,7 @@ SELECT pid, locktype, relation::regclass, mode FROM pg_locks WHERE NOT granted; 
 -- Scans, dead tuples and vacuum recency per table.
 SELECT relname, seq_scan, idx_scan, n_live_tup, n_dead_tup, last_autovacuum, last_autoanalyze
 FROM pg_stat_user_tables ORDER BY n_dead_tup DESC LIMIT 20;
--- Non-unique indexes never scanned on this server (check replicas before acting).
-SELECT s.relname, s.indexrelname, pg_size_pretty(pg_relation_size(s.indexrelid)) AS size
-FROM pg_stat_user_indexes s JOIN pg_index i USING (indexrelid)
-WHERE s.idx_scan = 0 AND NOT i.indisunique ORDER BY pg_relation_size(s.indexrelid) DESC;
+-- Unused indexes: run scripts/catalog-audit.sql check 10, which skips constraint indexes.
 -- Cache hit ratio for this database.
 SELECT round(100.0 * blks_hit / nullif(blks_hit + blks_read, 0), 2) AS hit_pct
 FROM pg_stat_database WHERE datname = current_database();
@@ -138,10 +143,11 @@ FROM pg_stat_activity a JOIN pg_stat_ssl s USING (pid) WHERE a.backend_type = 'c
   makes the space reusable but rarely returns it to the OS. Never disable autovacuum: for hot
   tables (queues, outboxes, counters) lower per-table thresholds, not global ones, in a migration:
   `ALTER TABLE job_queue SET (autovacuum_vacuum_scale_factor = 0.01, autovacuum_vacuum_threshold = 1000);`
-- Watch transaction ID age. IDs are 32-bit: a table must be frozen before its oldest ID ages
-  about two billion transactions. Autovacuum forces freezing from `autovacuum_freeze_max_age`
-  (default 200 million); warnings start 40 million before the limit, and 3 million before it
-  the server refuses every command that needs a new ID. Recover with a plain database-wide
+- Watch transaction ID age. IDs are 32-bit: a table must be frozen before its oldest unfrozen
+  ID reaches an age of 2^31 (2,147,483,648, about 2.1 billion), the limit the query below
+  divides by. Autovacuum forces freezing from `autovacuum_freeze_max_age` (default 200
+  million); warnings start 40 million before the limit, and 3 million before it the server
+  refuses every command that needs a new ID. Recover with a plain database-wide
   `VACUUM`, not `VACUUM FULL` and not single-user mode. Alert early, for example at 25% and 50%.
 
 ```sql
@@ -213,9 +219,9 @@ CREATE EXTENSION IF NOT EXISTS pg_trgm SCHEMA extensions;
 ## Safety for agents and humans
 
 - An agent never runs DDL or DML against production: changes arrive as reviewed migrations,
-  applied by the pipeline under the migration role. Production access is read-only by default:
-  a review role with `pg_monitor`, read-only transactions, a statement timeout, and no
-  `SELECT` on personal data unless approved.
+  applied by the pipeline as `app_owner`. Production access is read-only by default:
+  `app_review` with read-only transactions, a statement timeout, no `SELECT` on personal data
+  and no `pg_monitor` or `pg_read_all_stats` unless approved.
 - A human approves every destructive or disruptive action first: `DROP`, `TRUNCATE`, wide
   `DELETE` or `UPDATE`, `VACUUM FULL`, cancelling or terminating backends, dropping slots,
   partitions or indexes, resetting statistics, changing server settings, restoring over a live
@@ -225,7 +231,8 @@ CREATE EXTENSION IF NOT EXISTS pg_trgm SCHEMA extensions;
 
 - [ ] Connection budget fits the server or pooler limit; one pool per process; pool timeouts set.
 - [ ] Nothing session-scoped runs through a transaction pooler; context is transaction-local.
-- [ ] Statement, lock and idle-in-transaction timeouts set per role: app, migration, review.
+- [ ] Statement, lock and idle-in-transaction timeouts set per role: `app_runtime`, `app_worker`,
+      `app_owner`, `app_review`; no setting relies on startup `options` through a pooler.
 - [ ] Clients use `sslmode=verify-full`; the server rejects plaintext; `pg_stat_ssl` checked.
 - [ ] `pg_stat_statements` and `application_name` in place; XID age, idle transactions and slot
       retention alerted on; hot tables tuned; no `VACUUM FULL` without a window and approval.
@@ -239,7 +246,8 @@ CREATE EXTENSION IF NOT EXISTS pg_trgm SCHEMA extensions;
 - PostgreSQL 17 docs: Connections and Authentication (runtime-config-connection) and pg_hba.conf.
 - PostgreSQL 17 docs: Routine Vacuuming, including transaction ID wraparound.
 - PostgreSQL 17 docs: The Cumulative Statistics System (monitoring-stats); pg_blocking_pids.
-- PostgreSQL 17 docs: pg_stat_statements.
+- PostgreSQL 17 docs: pg_stat_statements; Predefined Roles (pg_monitor, pg_read_all_stats).
+- PgBouncer docs: configuration, `ignore_startup_parameters` and `track_extra_parameters`.
 - PostgreSQL 17 docs: libpq connection parameters (sslmode).
 - PostgreSQL 17 docs: Continuous Archiving and Point-in-Time Recovery; CREATE EXTENSION.
 - planetscale/database-skills, skill `postgres`, commit f6ed002 (MIT): operations references.

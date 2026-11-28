@@ -98,9 +98,12 @@ race against concurrent writers and miss other clients (AoP: Normalization).
   `btree_gist`. PG 18 adds `without overlaps` on primary and unique keys.
 - Use `unique nulls not distinct` (PG 15) only when null means one shared "none" value. By
   default nulls are distinct, which is right when null means "not applicable".
-- Match foreign key and target types exactly. PostgreSQL never indexes the referencing
-  side: add an index leading with the key columns, because each parent delete otherwise
-  scans the child table.
+- Match foreign key and target types exactly, so lookups and joins use the indexes.
+- Index the referencing columns of every foreign key: they lead some index (a composite index
+  or the primary key counts). PostgreSQL indexes only the referenced side, and each parent
+  delete or key update otherwise scans the child, as does a join from parent to child. Skip
+  the index only when the parent row is never deleted and its key never updated and the child
+  is never joined from the parent; say so in the review.
 - Name constraints (`<table>_<columns>_<kind>`, at most 63 bytes), because the application
   maps names in errors to domain errors and migrations refer to them.
 

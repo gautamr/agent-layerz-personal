@@ -39,7 +39,7 @@ Lock modes, weakest to strongest, as they matter for DDL:
   but run long.
 - Use `SET LOCAL` inside the migration's transaction, so the setting dies at commit and
   cannot leak through a pool. Statements that run outside a transaction need session `SET`
-  on a direct connection, or per-role settings on the migration role.
+  on a direct connection, or per-role settings on `app_owner`.
 - Set `idle_in_transaction_session_timeout` on application roles: a forgotten open
   transaction holds its locks and blocks every migration. PG 17 adds `transaction_timeout`.
 - Before running DDL on a busy table, look for long transactions in `pg_stat_activity`;
@@ -110,11 +110,14 @@ the current release and the next one:
 A type change by column swap, for `invoices.total integer` to `bigint`:
 
 ```sql
+BEGIN;
+SET LOCAL lock_timeout = '3s';
 ALTER TABLE invoices ADD COLUMN total_new bigint;           -- expand
 CREATE FUNCTION invoices_sync_total() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN NEW.total_new := NEW.total; RETURN NEW; END $$;
 CREATE TRIGGER invoices_sync_total BEFORE INSERT OR UPDATE ON invoices
   FOR EACH ROW EXECUTE FUNCTION invoices_sync_total();    -- sync before backfilling
+COMMIT;
 -- backfill, verify, add NOT NULL via the CHECK route, build indexes concurrently, then:
 BEGIN;
 SET LOCAL lock_timeout = '3s';
@@ -147,16 +150,31 @@ re-adding every foreign key that references it (NOT VALID, then VALIDATE).
 - A one-transaction add, fill and index is fine only on a small table: one whose whole
   migration takes well under the lock timeout on a production-sized copy.
 
+**Under row-level security.** With FORCE ROW LEVEL SECURITY the owner sees zero rows, so a
+backfill run as the owner reads an empty first batch and stops, and its mismatch count returns
+0: it updates nothing and passes. Without FORCE, any role subject to the policies sees a subset.
+- Run the backfill and its checks as a role that sees every row: a superuser, or a NOLOGIN
+  BYPASSRLS maintenance role granted only what the job touches, used through `SET ROLE`.
+- Set `row_security = off` in that session: a query that a policy would filter then fails
+  instead of silently returning less. Assert `row_security_active('invoices')` is false.
+- `ALTER TABLE ... NO FORCE ROW LEVEL SECURITY` inside the migration's transaction also works,
+  but takes ACCESS EXCLUSIVE until commit: only for a small table in a one-transaction fill.
+- Verify against a figure RLS cannot filter, such as the row count from the same bypassing
+  session before the run, and require a nonzero rows-updated count when rows are expected.
+
 ```sql
--- :cursor starts below the smallest id; repeat while next_cursor is not null
+-- As the maintenance role. :cursor starts below the smallest id; repeat while next_cursor is
+-- not null. Fail the job if no batch updates a row while rows still need filling.
+SET row_security = off;
 WITH batch AS (
   SELECT id FROM invoices WHERE id > :cursor ORDER BY id LIMIT 5000
 ), fill AS (
   UPDATE invoices i SET total_new = i.total
   FROM batch b
   WHERE i.id = b.id AND i.total_new IS DISTINCT FROM i.total
+  RETURNING 1
 )
-SELECT max(id) AS next_cursor FROM batch;
+SELECT (SELECT max(id) FROM batch) AS next_cursor, (SELECT count(*) FROM fill) AS updated;
 
 SELECT count(*) FROM invoices WHERE total_new IS DISTINCT FROM total;   -- expect 0
 ```
@@ -182,8 +200,9 @@ SELECT count(*) FROM invoices WHERE total_new IS DISTINCT FROM total;   -- expec
 - Read the SQL an ORM or schema-diff tool generates before applying it. Look for a rename
   emitted as drop plus add, indexes without `CONCURRENTLY`, constraints without `NOT VALID`,
   in-place type changes and missing grants.
-- Run migrations as a dedicated migration role that owns the objects, over a direct
-  connection rather than a transaction pooler.
+- Run migrations as the owner (`app_owner`), over a direct connection rather than a
+  transaction pooler. Run backfills and their checks as a role that sees every row (see
+  Backfills): under FORCE ROW LEVEL SECURITY the owner sees none.
 - Rehearse on a production-sized copy and time each statement.
 
 ## Data migrations and schema migrations
@@ -201,22 +220,31 @@ SELECT count(*) FROM invoices WHERE total_new IS DISTINCT FROM total;   -- expec
 
 ## Privileges in migrations
 
-- Create every new table with its grants, RLS and policies in the same migration, so no
-  release sees it unprotected. Grant the application role only the commands it needs, and
-  `USAGE` on sequences behind `serial` columns.
-- Set `ALTER DEFAULT PRIVILEGES FOR ROLE app_migrator IN SCHEMA app ...` for the roles that
-  must reach future tables, and revoke `EXECUTE` on functions from `PUBLIC`. Default
-  privileges apply only to objects that role creates later, never to existing ones.
+- Create every new table with ENABLE and FORCE ROW LEVEL SECURITY, a policy per command it
+  grants, and its grants, in one migration, so no release sees it unprotected. Grant
+  `app_runtime` and `app_worker` only the commands their policies allow, and `USAGE` on
+  sequences behind `serial` columns. A partitioned table takes grants on the parent only.
+- Never set default privileges that grant DML on tables: a later table or partition created
+  without RLS would be readable at once. Default privileges for `app_owner` may grant USAGE
+  on sequences and revoke `EXECUTE` on functions from `PUBLIC`; they apply only to objects
+  that role creates later. Details and the CI guard: rls-and-privileges.md.
 - Enabling RLS on an existing table without policies denies every row: add policies first,
   or in the same transaction.
 - Route every `GRANT`, `REVOKE`, policy and `SECURITY DEFINER` change to security review.
 
 ```sql
-CREATE TABLE app.refunds (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, ...);
-ALTER TABLE app.refunds ENABLE ROW LEVEL SECURITY;
-CREATE POLICY refunds_owner ON app.refunds FOR SELECT TO app_rw
-  USING (account_id = app.current_account_id());
-GRANT SELECT, INSERT ON app.refunds TO app_rw;
+BEGIN;
+SET LOCAL lock_timeout = '3s';
+CREATE TABLE app.refunds (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  account_id bigint NOT NULL REFERENCES app.accounts, amount numeric NOT NULL);
+CREATE INDEX refunds_account_id_idx ON app.refunds (account_id);  -- new, empty table
+ALTER TABLE app.refunds ENABLE ROW LEVEL SECURITY, FORCE ROW LEVEL SECURITY;
+CREATE POLICY refunds_select ON app.refunds FOR SELECT TO app_runtime
+  USING (account_id = (SELECT app.current_account_id()));
+CREATE POLICY refunds_insert ON app.refunds FOR INSERT TO app_runtime
+  WITH CHECK (account_id = (SELECT app.current_account_id()));
+GRANT SELECT, INSERT ON app.refunds TO app_runtime;
+COMMIT;
 ```
 
 ## Linting
@@ -243,10 +271,11 @@ GRANT SELECT, INSERT ON app.refunds TO app_rw;
       step; breaking changes follow expand and contract.
 - [ ] The migration works with both the deployed release and the next one.
 - [ ] Backfills are keyset-batched, committed per batch, throttled, restartable, kept in
-      sync by a trigger or dual writes, and verified by a mismatch count.
+      sync by a trigger or dual writes, and verified by a mismatch count; under RLS they run
+      as a role that sees every row, with `row_security = off` and a nonzero updated count.
 - [ ] Data migrations run outside the schema migration.
-- [ ] New tables carry grants, RLS and policies in the same migration; default privileges
-      cover future objects.
+- [ ] New tables carry ENABLE and FORCE RLS, per-command policies and their grants in the
+      same migration; no default privileges grant DML on tables.
 - [ ] New enum values ship before code writes them; no plan relies on removing one.
 - [ ] No applied migration was edited; generated SQL was read.
 - [ ] The rollback is a planned forward migration; irreversible steps are named.
@@ -260,6 +289,8 @@ GRANT SELECT, INSERT ON app.refunds TO app_rw;
 - PostgreSQL 17 documentation, CREATE INDEX: https://www.postgresql.org/docs/17/sql-createindex.html
 - PostgreSQL 17 documentation, 19.11 Client Connection Defaults: https://www.postgresql.org/docs/17/runtime-config-client.html
 - PostgreSQL 17 documentation, ALTER INDEX, DROP INDEX, REINDEX, ALTER TYPE, CREATE POLICY, GRANT, DROP TRIGGER and psql.
+- PostgreSQL 17 documentation, Row Security Policies and the `row_security` setting; behaviour of
+  backfills under FORCE ROW LEVEL SECURITY checked on PostgreSQL 17.11 in a scratch database.
 - Dimitri Fontaine, The Art of PostgreSQL, Parts II to VIII.
 - timescale/pg-aiguide, skill postgres-database-migration with its references (Apache-2.0), commit 1aef6e4; its lock levels, backfill loop and column swap are corrected here.
 - squawk, a linter for PostgreSQL migrations: https://github.com/sbdchd/squawk

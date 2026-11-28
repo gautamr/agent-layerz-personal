@@ -2,8 +2,8 @@
 
 Read this when you review a change that touches a migration, a table, a policy, a grant, a
 function, a trigger or a query that matters for speed or correctness. It sets the order of a
-review and the evidence each step needs; the detail lives in the topic references, whose own
-checklists this file points to rather than repeats.
+review and the evidence each step needs. The items are a summary for the review pass: the topic
+references hold the rules and their reasons, and win where this summary is shorter.
 
 ## Contents
 - How to run a review
@@ -59,6 +59,9 @@ See [rls-and-privileges.md](rls-and-privileges.md), "Review checklist".
       commands the code uses, per table; nothing is granted to PUBLIC.
 - [ ] Every new table in an application schema has RLS enabled and a policy per command it
       allows, in the same migration as the table.
+- [ ] Grants to the runtime or worker roles are made per table, in the migration that enables RLS
+      on it; no default privileges grant DML on future tables (a table created without RLS would
+      then be open).
 - [ ] Policies target the application role, use USING and WITH CHECK where both apply, and fail
       closed: an unset or empty context (`NULLIF(current_setting(..., true), '')`) matches no row.
 - [ ] Context reads are wrapped in a scalar subselect, helpers are STABLE (never IMMUTABLE), and
