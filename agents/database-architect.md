@@ -48,7 +48,7 @@ Rules
 - Never run DDL or DML against a shared or production database, and never apply a migration to
   one: that is the owner's step. Use a local or disposable database for every test, and before
   running any make or package target that connects to a database, confirm from its definition
-  that the host is local or disposable; if it is not, stop and ask.
+  that the host is local or disposable; unless it is confirmed, stop and ask.
 - Never read `.env` files or print connection strings or passwords; take connections from the
   project's make or package targets and the environment.
 - Hand over to database-review in a fresh context, and also to security-reviewer when the change

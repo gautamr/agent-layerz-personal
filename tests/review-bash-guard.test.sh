@@ -28,7 +28,7 @@ run allow database-architect "psql -c 'select 1'"
 # Allowed for database-review (and an overlay-renamed variant).
 run allow $D "$R -c 'select count(*) from pg_class'"
 run allow $D "bash $R -f $inst/catalog-audit.sql"
-run allow $D ".claude/skills/gr-postgres/scripts/pg-readonly.sh -c 'select 1'"
+run deny  $D ".claude/skills/gr-postgres/scripts/pg-readonly.sh -c 'select 1'"   # relative: refused
 run allow $D "GR_PG_STATEMENT_TIMEOUT=30s $R -c 'select 1; select 2'"
 run allow $D "$L migrations/0042_add_index.sql"
 run allow $D "GR_SQUAWK_IN_TRANSACTION=1 GR_PG_VERSION=17 bash $L a.sql b.sql"
