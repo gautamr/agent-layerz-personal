@@ -121,4 +121,8 @@ merge; `SHOULD` and `NOTE` become follow-up tasks.
 
 A rule that is unclear, a hook that blocks wrongly, a missing skill, or a workaround repeated
 twice: create a task labelled `area:agents` naming the layer it belongs to (repository, client
-or personal). Never edit a more general layer from a lower one.
+or personal). Never edit a more general layer from a lower one. One exception: a client hub
+session may change the personal layer's source repository for an owner-approved task, because
+the owner improves the personal layer from whichever hub they are in. The hub guard allows it
+and keeps `.git/`, generated and secret files out of reach. The personal layer is public, so no
+client names, facts or task IDs go into it.
