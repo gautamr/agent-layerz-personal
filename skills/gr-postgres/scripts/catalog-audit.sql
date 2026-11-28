@@ -112,7 +112,8 @@ order by r.rolsuper desc, r.rolbypassrls desc, r.rolname;
 -- 5. SECURITY DEFINER functions: each must pin search_path, must not be executable by PUBLIC,
 --    and must check its caller inside. A finding: pins_search_path false, pg_temp_last false (an
 --    unlisted pg_temp is searched first), or public_execute true. Also check by hand that no schema
---    in the path is writable by roles other than the owner.
+--    in the path is writable by roles other than the owner. search_path="" also shows
+--    pg_temp_last false: that is safe only if every name in the body is schema-qualified.
 with ex(s) as (values ('pg_catalog'), ('information_schema'), ('pg_toast'), ('auth'), ('storage'), ('realtime'),
   ('_realtime'), ('extensions'), ('graphql'), ('graphql_public'), ('vault'), ('net'), ('pgsodium'), ('pgsodium_masks'),
   ('supabase_functions'), ('supabase_migrations'), ('cron'), ('pgbouncer'), ('topology'), ('tiger'), ('tiger_data'))

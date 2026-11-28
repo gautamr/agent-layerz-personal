@@ -16,6 +16,9 @@ select
   'app'::text         as schema_name,   -- schema of the table under test
   'documents'::text   as table_name,    -- table under test
   'owner_id'::text    as owner_column,  -- column the policies compare with the context
+  'body'::text        as update_column, -- a column the application role may UPDATE (with column
+                                        -- grants, a granted one); it must have a default or allow
+                                        -- NULL, since the checks set it to DEFAULT
   'app_runtime'::text as app_role,      -- the role the application connects as
   'app.user_id'::text as context_name,  -- the transaction-local setting the policies read
   gen_random_uuid()   as user_a,
@@ -50,6 +53,7 @@ begin
   exception when insufficient_privilege or check_violation or invalid_text_representation then refused := true;
   end;
   if not refused then raise exception 'FAIL 2: a never-set context can insert a row'; end if;
+  -- (UPDATE and DELETE with a never-set context are checked in step 6, once a row exists.)
 
   -- 2. User A inserts and sees their own row. This also seeds the row (as the application role,
   --    so it works under FORCE). If the application never inserts into this table, seed it as a
@@ -75,10 +79,12 @@ begin
   if n <> 0 then raise exception 'FAIL 5: another user can read the row'; end if;
   refused := false;
   begin
-    execute format('update %s set %I = %I where %I = $1', t, c.owner_column, c.owner_column, c.owner_column) using c.user_a;
+    -- No WHERE and a constant value: the statement reads nothing, so only the UPDATE policy's
+    -- USING decides which rows change, as for an attacker's blind UPDATE. Only user A's row exists.
+    execute format('update %s set %I = default', t, c.update_column);
     get diagnostics n = row_count;
     refused := (n = 0);
-  exception when insufficient_privilege then refused := true;
+  exception when not_null_violation then refused := false;   -- the row was reached
   end;
   if not refused then raise exception 'FAIL 6: another user can update the row'; end if;
   refused := false;
@@ -104,9 +110,10 @@ begin
   end;
   if n <> 0 then raise exception 'FAIL 9: an empty context sees % rows', n; end if;
   begin
-    execute format('update %s set %I = %I', t, c.owner_column, c.owner_column);
+    execute format('update %s set %I = default', t, c.update_column);
     get diagnostics n = row_count;
-  exception when insufficient_privilege or invalid_text_representation then n := 0;
+  exception when invalid_text_representation then n := 0;   -- a strict cast fails closed
+            when not_null_violation then n := 1;            -- the row was reached
   end;
   if n <> 0 then raise exception 'FAIL 10: an empty context can update % rows', n; end if;
   begin
@@ -115,9 +122,35 @@ begin
   exception when insufficient_privilege or invalid_text_representation then n := 0;
   end;
   if n <> 0 then raise exception 'FAIL 11: an empty context can delete % rows', n; end if;
+  refused := false;
+  begin
+    execute format('insert into %s (%I%s) values ($1%s)', t, c.owner_column, extra_cols, extra_vals) using c.user_a;
+  exception when insufficient_privilege or check_violation or invalid_text_representation then refused := true;
+  end;
+  if not refused then raise exception 'FAIL 12: an empty context can insert a row'; end if;
+
+  -- 6. A never-set context cannot change or delete the existing row. RESET makes the setting
+  --    read as NULL again, as on a fresh connection.
+  execute format('reset %s', c.context_name);
+  if current_setting(c.context_name, true) is not null and current_setting(c.context_name, true) <> '' then
+    raise exception 'SETUP: cannot clear %', c.context_name;
+  end if;
+  begin
+    execute format('update %s set %I = default', t, c.update_column);
+    get diagnostics n = row_count;
+  exception when invalid_text_representation then n := 0;
+            when not_null_violation then n := 1;
+  end;
+  if n <> 0 then raise exception 'FAIL 13: a never-set context can update % rows', n; end if;
+  begin
+    execute format('delete from %s', t);
+    get diagnostics n = row_count;
+  exception when invalid_text_representation then n := 0;
+  end;
+  if n <> 0 then raise exception 'FAIL 14: a never-set context can delete % rows', n; end if;
 
   execute 'reset role';
-  raise notice 'PASS: % (no-context read and write refused; own row visible; ownership change refused; cross-user read, update, delete and insert refused; empty context sees and changes nothing)', t;
+  raise notice 'PASS: % (never-set and empty context: no read, insert, update or delete; own row visible; ownership change refused; cross-user read, update, delete and insert refused)', t;
 end $$;
 
 rollback;

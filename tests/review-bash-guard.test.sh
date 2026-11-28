@@ -29,7 +29,7 @@ run allow $D "$R -c \"explain (analyze, buffers) select * from orders where id =
 for c in "psql -c 'select 1'" "git log" "cat ~/.pgpass" "ls" "bash -c 'id'" "env" \
   "$R -c 'select 1' | tee out.txt" "$R -c 'select 1' > out.txt" "$R -c 'select 1'; id" "$R -c 'select 1' && id" \
   "$R -c \"select \$(id)\"" "$R -c 'select \`id\`'" "$R -c \"select '\${HOME}'\"" "(cd /tmp && $R -c 'select 1')" \
-  "GR_PG_URL=postgresql://u:p@h/db $R -c 'select 1'" "PGPASSWORD=x $R -c 'select 1'" "PGOPTIONS=-cdefault_transaction_read_only=off $R -c 'select 1'" \
+  "GR_PG_URL=postgresql://u:p@h/db $R -c 'select 1'" "PGPASSWORD=x $R -c 'select 1'" "PGOPTIONS=-cdefault_transaction_read_only=off $R -c 'select 1'" "GR_PG_ALLOW_PRIVILEGED=1 $R -c 'select 1'" "GR_PG_MAX_OUTPUT=999999999 $R -c 'select 1'" \
   "$R -c 'select 1' extra" "$R" "$R -x 'select 1'" "/tmp/skills/gr-postgres/scripts/pg-readonly.sh.evil -c 'select 1'" \
   "$here/skills/gr-postgres/scripts/rls-cross-user-test.sql" "bash" "" "$R -c 'select 1
 id'" "$R -c 'unterminated"; do

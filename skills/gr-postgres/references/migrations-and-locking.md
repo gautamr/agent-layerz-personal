@@ -154,8 +154,11 @@ re-adding every foreign key that references it (NOT VALID, then VALIDATE).
 backfill run as the owner reads an empty first batch and stops, and its mismatch count returns
 0: it updates nothing and passes. Without FORCE, any role subject to the policies sees a subset.
 - Run the backfill and its checks as a role that sees every row: a superuser, or a NOLOGIN
-  BYPASSRLS maintenance role granted only what the job touches, used through `SET ROLE`.
-- Set `row_security = off` in that session: a query that a policy would filter then fails
+  BYPASSRLS maintenance role granted only what the job touches, used through `SET ROLE`. Only the
+  operator's or migration login may be a member of it, never `app_runtime` or `app_worker` (the
+  startup check refuses roles that can become BYPASSRLS).
+- Set `row_security = off` with `SET LOCAL` in each batch's transaction (so it cannot outlive the
+  batch, and works behind a transaction pooler): a query that a policy would filter then fails
   instead of silently returning less. Assert `row_security_active('invoices')` is false.
 - `ALTER TABLE ... NO FORCE ROW LEVEL SECURITY` inside the migration's transaction also works,
   but takes ACCESS EXCLUSIVE until commit: only for a small table in a one-transaction fill.
@@ -165,7 +168,8 @@ backfill run as the owner reads an empty first batch and stops, and its mismatch
 ```sql
 -- As the maintenance role. :cursor starts below the smallest id; repeat while next_cursor is
 -- not null. Fail the job if no batch updates a row while rows still need filling.
-SET row_security = off;
+BEGIN;
+SET LOCAL row_security = off;
 WITH batch AS (
   SELECT id FROM invoices WHERE id > :cursor ORDER BY id LIMIT 5000
 ), fill AS (
@@ -175,8 +179,13 @@ WITH batch AS (
   RETURNING 1
 )
 SELECT (SELECT max(id) FROM batch) AS next_cursor, (SELECT count(*) FROM fill) AS updated;
+COMMIT;
 
-SELECT count(*) FROM invoices WHERE total_new IS DISTINCT FROM total;   -- expect 0
+-- After the last batch, in the same bypassing role: expect 0.
+BEGIN;
+SET LOCAL row_security = off;
+SELECT count(*) FROM invoices WHERE total_new IS DISTINCT FROM total;
+COMMIT;
 ```
 
 ## Migration runners
@@ -220,7 +229,8 @@ SELECT count(*) FROM invoices WHERE total_new IS DISTINCT FROM total;   -- expec
 
 ## Privileges in migrations
 
-- Create every new table with ENABLE and FORCE ROW LEVEL SECURITY, a policy per command it
+- Create every new table with ENABLE and FORCE ROW LEVEL SECURITY (FORCE by default; a profile
+  may override), a policy per command it
   grants, and its grants, in one migration, so no release sees it unprotected. Grant
   `app_runtime` and `app_worker` only the commands their policies allow, and `USAGE` on
   sequences behind `serial` columns. A partitioned table takes grants on the parent only.
@@ -236,7 +246,7 @@ SELECT count(*) FROM invoices WHERE total_new IS DISTINCT FROM total;   -- expec
 BEGIN;
 SET LOCAL lock_timeout = '3s';
 CREATE TABLE app.refunds (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  account_id bigint NOT NULL REFERENCES app.accounts, amount numeric NOT NULL);
+  account_id bigint NOT NULL REFERENCES app.accounts, amount_minor bigint NOT NULL CHECK (amount_minor > 0), currency char(3) NOT NULL);
 CREATE INDEX refunds_account_id_idx ON app.refunds (account_id);  -- new, empty table
 ALTER TABLE app.refunds ENABLE ROW LEVEL SECURITY, FORCE ROW LEVEL SECURITY;
 CREATE POLICY refunds_select ON app.refunds FOR SELECT TO app_runtime

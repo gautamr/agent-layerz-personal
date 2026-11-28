@@ -85,8 +85,9 @@ ALTER DEFAULT PRIVILEGES FOR ROLE app_owner REVOKE EXECUTE ON FUNCTIONS FROM PUB
 ## Policies
 
 - ENABLE applies RLS to everyone but the owner, superusers and BYPASSRLS roles; FORCE adds the
-  owner. Enable it on every table with user data and add FORCE as defence in depth; a data
-  migration run as the owner then silently updates zero rows (see migrations-and-locking.md).
+  owner. Enable it on every table with user data, and FORCE it by default as defence in depth (a
+  profile may override); a data migration run as the owner then silently updates zero rows (see
+  migrations-and-locking.md).
 - An RLS table with no policy for the role and command denies everything: safe, but it looks like an outage.
 - Write one policy per command rather than FOR ALL, always `TO` a named role. Without TO the
   policy applies to PUBLIC, every role including later ones. TO only picks whom it filters, so
@@ -286,7 +287,7 @@ WHERE n.nspname = ANY ('{app}') AND c.relkind IN ('r', 'p')
 ## Review checklist
 
 - [ ] The runtime and worker roles own nothing, are not and cannot become SUPERUSER, BYPASSRLS, CREATEROLE, REPLICATION or the owner, and the application checks this at startup.
-- [ ] Each new table has RLS enabled (FORCE where chosen), per-command policies `TO` the runtime role, each with a row predicate, and its grants in the same migration; no default privileges grant DML on tables.
+- [ ] Each new table has RLS enabled and forced (unless a profile overrides), per-command policies `TO` the runtime role, each with a row predicate, and its grants in the same migration; no default privileges grant DML on tables.
 - [ ] The review role holds no `pg_read_all_stats` or `pg_monitor` outside an investigation.
 - [ ] UPDATE has explicit USING and WITH CHECK, a SELECT policy covers the same rows, and identity columns are not updatable.
 - [ ] Context is set by `set_config(..., true)` with a bound parameter, in the request's transaction, from one module; it is read through a NULLIF helper, compared by `=` with a typed value, inside `(SELECT ...)`.

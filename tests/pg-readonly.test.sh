@@ -33,6 +33,7 @@ delete from t" "select set_config('transaction_read_only', 'off', true)" "select
   "select * from pg_logical_slot_get_changes('s', null, null)" "select pg_promote()" "select pg_file_write('f', 'x', false)" \
   "select query_to_xml('delete from t', true, true, '')" "select http_get('https://example.invalid')" \
   "select U&\"set!005fconfig\" UESCAPE '!'('a', 'b', true)" "select txid_current()" \
+  "select * from ts_stat('select set_con' || 'fig(1)')" "select ts_rewrite('a'::tsquery, 'select 1')" "select * from crosstab('select 1')" \
   'select 1 \! id' '\! id' 'select 1 \g /tmp/out' "   "; do
   check 2 "refuses: $q" -c "$q"
 done
@@ -86,6 +87,9 @@ if [ -n "${GR_PG_TEST_URL:-}" ]; then
   out=$(GR_PG_URL="$GR_PG_TEST_URL" bash "$r" -c "select 1" 2>&1)
   case "$out" in *superuser*) ok ;; *) bad "superuser refusal did not say why: $out" ;; esac
   db 0 "$rv" "select count(*) from pg_readonly_probe"
+  # The bundled audit passes the text layer and runs as the review role.
+  GR_PG_URL="$rv" bash "$r" -f "$here/skills/gr-postgres/scripts/catalog-audit.sql" >/dev/null 2>&1
+  [ $? = 0 ] && ok || bad "catalog-audit.sql does not run through the runner as the review role"
   db 0 "$rv" "explain (analyze) select * from pg_readonly_probe"
   db 3 "$rv" "with w as (insert into pg_readonly_probe values (2) returning 1) select * from w"
   db 3 "$rv" "explain analyze delete from pg_readonly_probe"
@@ -93,10 +97,24 @@ if [ -n "${GR_PG_TEST_URL:-}" ]; then
   GR_PG_STATEMENT_TIMEOUT=1s db 3 "$rv" "select count(*) from generate_series(1, 1e10)"
   n=$(GR_PG_URL="$rv" GR_PG_MAX_OUTPUT=100 bash "$r" -c "select repeat('x', 100000)" 2>/dev/null | wc -c | tr -d ' ')
   [ "$n" -le 100 ] && ok || bad "output was not capped: $n bytes"
-  # A role that can write is refused, even without superuser.
+  GR_PG_URL="$rv" GR_PG_MAX_OUTPUT=100 bash "$r" -c "select repeat('x', 1000)" >/dev/null 2>&1
+  [ $? = 4 ] && ok || bad "truncated output did not exit 4"
+  err=$(GR_PG_URL="$rv" GR_PG_MAX_OUTPUT=100 bash "$r" -c "select repeat('x', 1000)" 2>&1 >/dev/null)
+  case "$err" in *truncated*) ok ;; *) bad "truncation was not reported: $err" ;; esac
+  GR_PG_URL="$rv" GR_PG_MAX_OUTPUT=100000 bash "$r" -c "select 1" >/dev/null 2>&1
+  [ $? = 0 ] && ok || bad "small output did not exit 0"
+  # A role that can write is refused, even without superuser: table and column grants.
   psql -X -q "$GR_PG_TEST_URL" -c "grant insert on pg_readonly_probe to readonly_probe_reviewer" >/dev/null
   db 2 "$rv" "select 1"
-  psql -X -q "$GR_PG_TEST_URL" -c "revoke insert on pg_readonly_probe from readonly_probe_reviewer" >/dev/null
+  psql -X -q "$GR_PG_TEST_URL" -c "revoke insert on pg_readonly_probe from readonly_probe_reviewer; grant update (x) on pg_readonly_probe to readonly_probe_reviewer" >/dev/null
+  db 2 "$rv" "select 1"
+  psql -X -q "$GR_PG_TEST_URL" -c "revoke update (x) on pg_readonly_probe from readonly_probe_reviewer" >/dev/null
+  # A role that could SET ROLE into a privileged one is refused, even through NOINHERIT.
+  psql -X -q "$GR_PG_TEST_URL" -c "drop role if exists readonly_probe_bypass; create role readonly_probe_bypass nologin bypassrls; grant readonly_probe_bypass to readonly_probe_reviewer with inherit false" >/dev/null 2>&1 \
+    || psql -X -q "$GR_PG_TEST_URL" -c "drop role if exists readonly_probe_bypass; create role readonly_probe_bypass nologin bypassrls; alter role readonly_probe_reviewer noinherit; grant readonly_probe_bypass to readonly_probe_reviewer" >/dev/null
+  db 2 "$rv" "select 1"
+  psql -X -q "$GR_PG_TEST_URL" -c "revoke readonly_probe_bypass from readonly_probe_reviewer; drop role readonly_probe_bypass; alter role readonly_probe_reviewer inherit" >/dev/null
+  db 0 "$rv" "select 1"
   # The override is for throwaway databases and works only from the environment.
   GR_PG_ALLOW_PRIVILEGED=1 db 0 "$GR_PG_TEST_URL" "select 1"
   GR_PG_ALLOW_PRIVILEGED=1 db 2 "$GR_PG_TEST_URL" "select '--'; commit; insert into pg_readonly_probe values (3)"

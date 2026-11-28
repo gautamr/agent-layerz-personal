@@ -109,8 +109,8 @@ ALTER ROLE app_review SET default_transaction_read_only = on;
   reset them: a reset destroys evidence, so ask first.
 - Read the cache hit ratio as a smell, not a target: it counts only PostgreSQL's own buffers
   (OS cache hits look like reads), averages the whole period, and stays high while one query
-  scans a large table. Run each diagnostic inside
-  `BEGIN READ ONLY; SET LOCAL statement_timeout = '5s'; ... ROLLBACK;`.
+  scans a large table. Run each diagnostic through `scripts/pg-readonly.sh`, which
+  wraps it in a read-only transaction with timeouts.
 
 ```sql
 -- Top statements; also sort by mean_exec_time and by calls.
@@ -124,7 +124,8 @@ WHERE backend_type = 'client backend' AND xact_start < now() - interval '1 minut
 -- Blocked sessions and blockers; pg_blocking_pids is costly, so call it on waiters only.
 SELECT pid, pg_blocking_pids(pid) AS blocked_by, wait_event, now() - query_start AS waiting
 FROM pg_stat_activity WHERE wait_event_type = 'Lock';
-SELECT pid, locktype, relation::regclass, mode FROM pg_locks WHERE NOT granted; -- waiting locks
+-- waiting locks
+SELECT pid, locktype, relation::regclass, mode FROM pg_locks WHERE NOT granted;
 -- Scans, dead tuples and vacuum recency per table.
 SELECT relname, seq_scan, idx_scan, n_live_tup, n_dead_tup, last_autovacuum, last_autoanalyze
 FROM pg_stat_user_tables ORDER BY n_dead_tup DESC LIMIT 20;

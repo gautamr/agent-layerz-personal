@@ -12,11 +12,12 @@
 #
 # The boundary is the role: the script refuses to run unless the connecting role cannot write
 # (layer 1). The other layers catch mistakes and keep the output safe:
-#   1. The role: refused if it is a superuser, BYPASSRLS, REPLICATION or CREATEROLE; a member of
-#      pg_write_server_files, pg_read_server_files, pg_execute_server_program or
-#      pg_signal_backend; or holds INSERT, UPDATE, DELETE or TRUNCATE on any table, or CREATE on
-#      any schema, outside the system catalogs. GR_PG_ALLOW_PRIVILEGED=1 in the environment skips
-#      this, for a throwaway local database only; it cannot be set on a guarded command line.
+#   1. The role: refused if it is a superuser, BYPASSRLS, REPLICATION or CREATEROLE; if it is a
+#      member (inherited or not, so it could SET ROLE) of any role other than the read-only
+#      predefined roles; or if it holds INSERT, UPDATE, DELETE or TRUNCATE on any table or column,
+#      or CREATE on any schema, outside the system catalogs. A review role should be a plain
+#      login with direct SELECT grants. GR_PG_ALLOW_PRIVILEGED=1 in the environment skips this,
+#      for a throwaway local database only; the review-bash-guard hook refuses it on a command line.
 #   2. The session: statement, lock and idle timeouts, set with SET LOCAL inside the transaction.
 #   3. The transaction: everything runs inside BEGIN READ ONLY ... ROLLBACK.
 #   4. The text: only SELECT, WITH, EXPLAIN, SHOW, TABLE and VALUES statements; no comments (they
@@ -75,7 +76,7 @@ for f in PG_TERMINATE_BACKEND PG_CANCEL_BACKEND PG_RELOAD_CONF PG_ROTATE_LOGFILE
          SETVAL NEXTVAL PG_NOTIFY PG_CREATE_ PG_DROP_REPLICATION_SLOT PG_REPLICATION_SLOT_ADVANCE \
          PG_LOGICAL_ PG_COPY_ PG_PROMOTE PG_WAL_REPLAY PG_SWITCH_WAL PG_BACKUP_ PG_BACKGROUND \
          QUERY_TO_XML CURSOR_TO_XML HTTP_GET HTTP_POST HTTP_PUT HTTP_PATCH HTTP_DELETE HTTP_HEAD 'HTTP(' \
-         PG_IMPORT_SYSTEM_COLLATIONS TXID_CURRENT; do
+         PG_IMPORT_SYSTEM_COLLATIONS TXID_CURRENT TS_STAT TS_REWRITE CROSSTAB CONNECTBY XPATH_TABLE; do
   case "$upper" in *"$f"*) die "refused: the query calls a function that acts outside a read-only review ($f)." ;; esac
 done
 
@@ -133,12 +134,15 @@ if [ "${GR_PG_ALLOW_PRIVILEGED:-0}" != 1 ]; then
       union all select 'bypassrls' from pg_roles where rolname = current_user and rolbypassrls
       union all select 'replication' from pg_roles where rolname = current_user and rolreplication
       union all select 'createrole' from pg_roles where rolname = current_user and rolcreaterole
-      union all select 'member of ' || r from unnest(array['pg_write_server_files', 'pg_read_server_files',
-        'pg_execute_server_program', 'pg_signal_backend']) r where pg_has_role(current_user, r, 'MEMBER')
+      union all select 'member of ' || r.rolname from pg_roles r
+        where r.rolname <> current_user and pg_has_role(current_user, r.oid, 'MEMBER')
+          and r.rolname not in ('pg_read_all_stats', 'pg_read_all_settings', 'pg_stat_scan_tables', 'pg_monitor',
+                                'pg_read_all_data', 'pg_database_owner')
       union all select 'writes ' || count(*) || ' tables' from pg_class c join pg_namespace n on n.oid = c.relnamespace
-        where c.relkind in ('r', 'p') and n.nspname not in ('pg_catalog', 'information_schema') and n.nspname not like 'pg_toast%'
+        where c.relkind in ('r', 'p', 'v', 'f') and n.nspname not in ('pg_catalog', 'information_schema') and n.nspname not like 'pg_toast%'
           and n.nspname not like 'pg_temp%'
-          and has_table_privilege(c.oid, 'INSERT, UPDATE, DELETE, TRUNCATE') having count(*) > 0
+          and (has_table_privilege(c.oid, 'INSERT, UPDATE, DELETE, TRUNCATE')
+               or has_any_column_privilege(c.oid, 'INSERT, UPDATE')) having count(*) > 0
       union all select 'creates in ' || count(*) || ' schemas' from pg_namespace n
         where n.nspname not in ('pg_catalog', 'information_schema') and n.nspname not like 'pg_toast%'
           and n.nspname not like 'pg_temp%' and has_schema_privilege(n.oid, 'CREATE') having count(*) > 0
@@ -148,9 +152,18 @@ fi
 
 # Layer 3: the transaction; layer 5: the output. Aligned for people, unaligned when piped.
 fmt=(-P pager=off -v FETCH_COUNT=500); [ -t 1 ] || fmt+=(-A -F ' | ')
+out=$(mktemp "${TMPDIR:-/tmp}/pg-readonly.XXXXXX") || die "cannot create a temporary file."
+trap 'rm -f "$out"' EXIT
 set +e
 { printf 'BEGIN TRANSACTION READ ONLY;\n%s\n' "$session"; printf '%s\n' "$sql"; printf ';\nROLLBACK;\n'; } \
-  | psql -X -q -v ON_ERROR_STOP=1 "${fmt[@]}" 2>&1 | head -c "$max"
+  | psql -X -q -v ON_ERROR_STOP=1 "${fmt[@]}" 2>&1 | head -c "$((max + 1))" > "$out"
 rc=${PIPESTATUS[1]}
 set -e
+size=$(wc -c < "$out" | tr -d ' ')
+if [ "$size" -gt "$max" ]; then
+  head -c "$max" "$out"
+  echo "pg-readonly: output truncated at $max bytes; narrow the query or raise GR_PG_MAX_OUTPUT." >&2
+  exit 4
+fi
+cat "$out"
 [ "$rc" -eq 0 ] || exit 3
