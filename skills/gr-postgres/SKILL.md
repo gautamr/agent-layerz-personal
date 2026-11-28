@@ -1,0 +1,122 @@
+---
+name: gr-postgres
+description: Design and review PostgreSQL schemas, migrations, row-level security policies, roles and grants, indexes, queries and transactions like a senior database engineer - choosing types, keys and constraints, writing migrations that do not lock out traffic, building fail-closed RLS for application-set user context, reading EXPLAIN plans, and handling concurrency, pooling and operations - and gather evidence with bundled read-only scripts (catalog audit, read-only query runner, migration linter, cross-user RLS test). Use it whenever a task creates or changes a table, column, constraint, index, migration, policy, grant, view, function or trigger, writes or tunes SQL, reviews a database change, investigates a slow query or a lock, or audits a Postgres database, including through an ORM such as Drizzle, Prisma or SQLAlchemy and on managed hosts such as Supabase, Neon, RDS or Cloud SQL. Not for other database engines.
+metadata:
+  owner: gautamr
+  layer: personal
+  version: "1.0.0"
+  reviewed: "2026-11-28"
+---
+
+# PostgreSQL design and review
+
+Treat the database as the place where business rules are enforced, not a bag of rows the
+application keeps consistent. Types, constraints, privileges and row-level security make
+invalid data and unauthorised access impossible rather than unlikely; migrations change a live
+system without stopping it; and every claim about a plan, a lock or a policy is backed by
+evidence from the database itself. The baseline is PostgreSQL 15 to 17; the references mark
+anything newer.
+
+## 0. Profiles override this skill
+
+This skill holds generic defaults. Before applying it, read the profiles that refine it; later
+entries win:
+
+1. **Client profile**: `docs/standards/postgres.md` in the client hub (find the hub through the
+   stack's workspace or the repository's AGENTS.md).
+2. **Repository profile**: `docs/standards/postgres.md` at the repository root.
+3. Anything AGENTS.md or CLAUDE.md names: the migration tool and its runner, the schema, the
+   roles, the context settings the policies read, and the test harness.
+
+A profile names its overrides ("Overrides gr-postgres §3"). Where executable configuration (the
+migration tool, a test, the database itself) contradicts a document, what runs wins: follow it
+and report the mismatch.
+
+## 1. Which reference to read
+
+Read only what the change needs. Each reference opens with "Read this when".
+
+| The change involves | Read |
+| --- | --- |
+| A table, column type, key, constraint, tenant boundary, history or event table, geospatial column, partitioning | [references/schema-design.md](references/schema-design.md) |
+| Roles, grants, default privileges, RLS policies, request context, SECURITY DEFINER, views over protected data | [references/rls-and-privileges.md](references/rls-and-privileges.md) |
+| A migration on a live database, a backfill, lock levels, the migration runner | [references/migrations-and-locking.md](references/migrations-and-locking.md) |
+| Several statements, row locks, upserts, queues and outboxes, triggers, materialized views | [references/transactions-and-concurrency.md](references/transactions-and-concurrency.md) |
+| An index, a slow query, EXPLAIN, pagination, SQL correctness | [references/indexes-and-queries.md](references/indexes-and-queries.md) |
+| Pooling, timeouts, TLS, monitoring, vacuum, backups, extensions, retention | [references/connections-and-operations.md](references/connections-and-operations.md) |
+| Reviewing any database change | [references/review-checklist.md](references/review-checklist.md) |
+
+## 2. Designing a change
+
+1. **Establish the contract.** Find the requirement, the invariants that must hold, who may see
+   and change each row, and the access patterns (which queries, how often, how much data).
+   Settle disagreements between documents against the current schema and tests.
+2. **Model the data.** Pick types, keys and constraints so the database rejects invalid states;
+   name each constraint after the rule it enforces. Decide how a subject's data is erased.
+3. **Decide access.** Which role does what to each table; the RLS policy for each command; how
+   the request's identity reaches the policy; what a service or worker context may do.
+4. **Plan the migration.** Know the lock and rewrite cost of every statement; use expand and
+   contract for anything breaking; split statements that cannot run in a transaction; put the
+   grants, RLS and policies in the same migration as the table.
+5. **Plan the queries.** For each access pattern, the query and the index that serves it;
+   nothing unindexed on a hot path.
+6. **Write the tests first**: a regression test named after each guarantee, the cross-user RLS
+   matrix run as the application role, and a two-connection test for every concurrency claim.
+7. **Lint and audit your own work** with the scripts below before handing it to review.
+
+For a small change keep the same reasoning in proportion; for a large one, write the decisions
+down where the project records them.
+
+## 3. Reviewing a change
+
+Follow [references/review-checklist.md](references/review-checklist.md): scope and risk,
+schema, privileges and RLS, migration safety, concurrency, queries, operations, tests. Gather
+evidence with the scripts rather than reasoning about what the database would do, report in the
+delivery-protocol findings format, and say plainly which checks you could not run.
+
+## 4. Tools
+
+| Script | Does | Writes? |
+| --- | --- | --- |
+| `scripts/pg-readonly.sh -c "SQL"` or `-f file.sql` | Runs SELECT, WITH, EXPLAIN, SHOW, TABLE or VALUES inside a read-only transaction with statement and lock timeouts; refuses anything else, psql backslash commands and server-side functions | Never |
+| `scripts/catalog-audit.sql` (run it with the runner) | RLS coverage, policies with fail-open or per-row context, privileges, risky roles, SECURITY DEFINER hygiene, views that run as owner, default privileges, foreign keys without an index, missing primary keys, unused and duplicate indexes, sessions, XID age | Never |
+| `scripts/lint-migration.sh FILE.sql` | squawk at a pinned version through mise: rewrites, missing lock timeouts, non-concurrent indexes, constraints without NOT VALID | Never |
+| `scripts/rls-cross-user-test.sql` | A template for the cross-user test matrix, run as the owner against a test database; rolls back | Only a throwaway or test database |
+
+Connect the runner with `GR_PG_URL` or the standard `PG*` variables, and with a role that can
+only read: the runner's text and transaction checks catch mistakes, the role is the boundary.
+
+## 5. Safety
+
+- Never run DDL or DML against a shared or production database. Evidence comes from read-only
+  queries; changes go through the project's migrations and its owner's approval.
+- Never print, log or commit a connection string, password or key; pass them through the
+  environment. Keep query output free of personal data: count and describe rather than dump rows.
+- `EXPLAIN ANALYZE` executes the statement. Run DML plans only inside `BEGIN ... ROLLBACK` on a
+  disposable database, or through the read-only runner, which refuses the write.
+- A destructive step (drop, truncate, rewrite, bulk delete, disabling RLS) needs explicit human
+  approval with the rollback written down first.
+
+## 6. Rules that matter most
+
+These are the rules most often broken in practice; each is explained in its reference.
+
+- Instants are `timestamptz`; money is exact; NOT NULL is the default; business rules are
+  constraints, not application checks.
+- The application never connects as a table owner, superuser or BYPASSRLS role.
+- Every application table has RLS and grants in the migration that creates it; policies fail
+  closed on a missing or empty context and read it once per statement.
+- SECURITY DEFINER functions pin `search_path`, revoke PUBLIC, and check their caller.
+- Every DDL statement on a live table runs under a short `lock_timeout`; indexes on existing
+  tables build CONCURRENTLY; constraints go in NOT VALID, then VALIDATE.
+- Uniqueness and non-overlap are enforced by constraints; concurrent writers use upserts, locks
+  in a consistent order, and retries of the whole transaction.
+- Foreign keys are indexed; deep lists use keyset pagination; NOT EXISTS, not NOT IN.
+- Claims about plans, locks and policies are measured, not assumed.
+
+## 7. Sources
+
+Written in our own words from the PostgreSQL documentation, the owner's copy of *The Art of
+PostgreSQL* (Dimitri Fontaine), and three permissively licensed agent skills, with claims checked
+against PostgreSQL 17. Attribution, licences and the list of corrections are in
+[NOTICE.md](NOTICE.md).
