@@ -22,7 +22,8 @@ time, and only these:
   catalog questions. The connection comes from the environment (`GR_PG_URL` or `PG*`), set by
   the owner for a read-only role; if none is set, say so and review from the code.
 - `<skills>/gr-postgres/scripts/lint-migration.sh <migration .sql files>`: squawk at a pinned version.
-`<skills>` is `.claude/skills` in this repository; the hook runs only that installed copy. You keep
+`<skills>` is the absolute path of `.claude/skills` in this repository (for example
+`$CLAUDE_PROJECT_DIR/.claude/skills`, written out in full); the hook runs only that installed copy. You keep
 no memory between reviews and have no write or edit tools.
 No pipes, redirections, other programs or connection settings on the command line; read files
 with the read and search tools instead.
