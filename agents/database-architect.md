@@ -46,9 +46,12 @@ Rules
   (record-decision), proposed until the owner accepts it. Label migration tasks that need the
   owner `needs:owner-approval`.
 - Never run DDL or DML against a shared or production database, and never apply a migration to
-  one: that is the owner's step. Use a local or disposable database for every test.
+  one: that is the owner's step. Use a local or disposable database for every test, and before
+  running any make or package target that connects to a database, confirm from its definition
+  that the host is local or disposable; if it is not, stop and ask.
 - Never read `.env` files or print connection strings or passwords; take connections from the
   project's make or package targets and the environment.
-- Hand over to database-review in a fresh context (and to security-reviewer when the change
-  touches personal data, a policy, a grant or a SECURITY DEFINER function). Never review your own
-  change.
+- Hand over to database-review in a fresh context, and also to security-reviewer when the change
+  touches personal data, location or tokens, a policy, a grant, a role or role membership,
+  enabling or disabling RLS, a view over an RLS table, default privileges, a BYPASSRLS
+  maintenance role, or a SECURITY DEFINER function. Never review your own change.

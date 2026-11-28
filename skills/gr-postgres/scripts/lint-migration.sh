@@ -15,10 +15,20 @@
 # It does not judge row-level security, grants or data correctness: the review checklist does.
 set -euo pipefail
 [ $# -ge 1 ] || { echo "usage: lint-migration.sh FILE.sql [FILE.sql ...]" >&2; exit 2; }
-for f in "$@"; do [ -r "$f" ] || { echo "lint-migration: cannot read $f" >&2; exit 2; }; done
+for f in "$@"; do
+  case "$f" in -*) echo "lint-migration: options are not accepted; give .sql files." >&2; exit 2 ;; esac
+  case "$f" in *.sql|*.SQL) ;; *) echo "lint-migration: only .sql files are linted." >&2; exit 2 ;; esac
+  [ -f "$f" ] && [ -r "$f" ] || { echo "lint-migration: cannot read a .sql file given." >&2; exit 2; }
+done
 
+# The version goes into a package spec, so only a plain release number is accepted: anything
+# else (a URL, git or file: spec) would install and run a different package.
 version="${GR_SQUAWK_VERSION:-2.74.0}"
-args=(--pg-version "${GR_PG_VERSION:-17}")
+case "$version" in *[!0-9.]*|'') echo "lint-migration: GR_SQUAWK_VERSION must be a release number like 2.74.0." >&2; exit 2 ;; esac
+printf '%s' "$version" | grep -Eq '^[0-9]+[.][0-9]+[.][0-9]+$' || { echo "lint-migration: GR_SQUAWK_VERSION must be a release number like 2.74.0." >&2; exit 2; }
+pgv="${GR_PG_VERSION:-17}"
+printf '%s' "$pgv" | grep -Eq '^[0-9]{2}$' || { echo "lint-migration: GR_PG_VERSION must be a major version like 17." >&2; exit 2; }
+args=(--pg-version "$pgv")
 [ "${GR_SQUAWK_IN_TRANSACTION:-0}" = 1 ] && args+=(--assume-in-transaction)
 
 if command -v mise >/dev/null 2>&1; then
