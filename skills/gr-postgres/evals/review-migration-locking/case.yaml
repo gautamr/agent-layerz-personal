@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: review-migration-locking
+expected_outcome: |
+  Explains the lock and rewrite cost of each statement on a large hot table and gives a staged
+  safe version: CREATE INDEX CONCURRENTLY outside a transaction, the FK added NOT VALID then
+  validated, NOT NULL through a validated CHECK, the type change handled by expand and
+  contract (or flagged as a rewrite), with lock_timeout on every DDL.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,12 @@
+Limit  (cost=412880.11..412880.16 rows=20 width=48) (actual time=8412.553..8412.561 rows=20 loops=1)
+  Buffers: shared hit=1204 read=389114
+  ->  Sort  (cost=412855.11..413021.62 rows=66604 width=48) (actual time=8410.031..8411.902 rows=10020 loops=1)
+        Sort Key: created_at DESC
+        Sort Method: top-N heapsort  Memory: 1789kB
+        Buffers: shared hit=1204 read=389114
+        ->  Seq Scan on orders  (cost=0.00..410702.00 rows=66604 width=48) (actual time=0.412..8391.218 rows=148233 loops=1)
+              Filter: ((customer_id = 1042) AND (status = 'paid'::text))
+              Rows Removed by Filter: 29851767
+              Buffers: shared hit=1204 read=389114
+Planning Time: 0.204 ms
+Execution Time: 8412.640 ms

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: design-sharing-table-with-rls
+expected_outcome: |
+  A migration that models vaccinations and vet shares with correct types and constraints,
+  enables and forces RLS with per-command policies for owners and read-only vets that fail
+  closed on an empty context, grants exactly what the policies allow, indexes the foreign
+  keys, and a design note with cross-user tests.

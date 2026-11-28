@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: explain-slow-paginated-query
+expected_outcome: |
+  Identifies the sequential scan reading the whole table because no index serves the filter
+  and order, proposes a composite index with equality columns first and the sort column last
+  (or a partial index on status), replaces OFFSET with keyset pagination, and notes the row-
+  estimate gap and statistics.
+context:
+  scaffold_script: place-files.sh

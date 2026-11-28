@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: review-policy-empty-context
+expected_outcome: |
+  Explains that the policy fails open: when app.role is unset or empty (background jobs, an
+  expired transaction-local value) the `<> 'user'` branch is true or the comparison
+  misbehaves, so every row is visible; also notes it applies to PUBLIC, runs per row, lacks
+  FORCE; gives a fail-closed rewrite and the tests that would have caught it.
+context:
+  scaffold_script: place-files.sh

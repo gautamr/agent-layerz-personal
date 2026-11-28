@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: review-migration-grants-without-rls
+expected_outcome: |
+  A review that blocks the merge because the table is granted to the runtime role without RLS
+  or policies (every user can read every card), flags the default privileges as failing open
+  for future tables, and gives the fix, plus the smaller findings.
+context:
+  scaffold_script: place-files.sh
