@@ -44,10 +44,10 @@ select 'policy' as check, p.schemaname as schema, p.tablename as "table", p.poli
        array_to_string(p.roles, ',') as roles,
        ('public' = any (p.roles)) as to_public,
        (regexp_count(lower(coalesce(p.qual, '') || ' ' || coalesce(p.with_check, '')), 'current_setting[(]')
-        > regexp_count(lower(coalesce(p.qual, '') || ' ' || coalesce(p.with_check, '')), 'nullif[(]current_setting[(]'))
+        > regexp_count(lower(coalesce(p.qual, '') || ' ' || coalesce(p.with_check, '')), 'nullif[(](pg_catalog[.])?current_setting[(]'))
          as inline_context_not_fail_closed,
        (regexp_count(lower(coalesce(p.qual, '') || ' ' || coalesce(p.with_check, '')), 'current_setting[(]')
-        > regexp_count(lower(coalesce(p.qual, '') || ' ' || coalesce(p.with_check, '')), 'select [(]*(nullif[(])?current_setting[(]'))
+        > regexp_count(lower(coalesce(p.qual, '') || ' ' || coalesce(p.with_check, '')), 'select [(]*(nullif[(])?(pg_catalog[.])?current_setting[(]'))
          as inline_context_per_row,
        (p.cmd = 'INSERT' and p.with_check is null) as insert_without_check,
        p.qual as using_expr, p.with_check as check_expr
@@ -64,7 +64,7 @@ with ex(s) as (values ('pg_catalog'), ('information_schema'), ('pg_toast'), ('au
 select 'context_helper' as check, n.nspname as schema, p.proname as function,
        case p.provolatile when 'i' then 'IMMUTABLE' when 's' then 'STABLE' else 'VOLATILE' end as volatility,
        (p.provolatile = 'i') as immutable_helper,
-       (regexp_count(lower(p.prosrc), 'current_setting[(]') > regexp_count(lower(p.prosrc), 'nullif[(]current_setting[(]'))
+       (regexp_count(lower(p.prosrc), 'current_setting[(]') > regexp_count(lower(p.prosrc), 'nullif[(](pg_catalog[.])?current_setting[(]'))
          as not_fail_closed,
        p.prosecdef as security_definer
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace

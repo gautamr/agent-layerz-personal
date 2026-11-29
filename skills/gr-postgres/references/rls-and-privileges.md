@@ -84,6 +84,11 @@ ALTER DEFAULT PRIVILEGES FOR ROLE app_owner REVOKE EXECUTE ON FUNCTIONS FROM PUB
 
 ## Policies
 
+- WITH CHECK tests only the new row. If a USING branch lets a user reach another user's row (a
+  bypass on a role setting, a broad service branch), that user can also take the row by setting the
+  owner column to themselves, and WITH CHECK passes. Freeze owner columns with column-level UPDATE
+  grants, and test the takeover.
+
 - ENABLE applies RLS to everyone but the owner, superusers and BYPASSRLS roles; FORCE adds the
   owner. Enable it on every table with user data, and FORCE it by default as defence in depth (a
   profile may override); a data migration run as the owner then silently updates zero rows (see

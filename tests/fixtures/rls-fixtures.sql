@@ -1,0 +1,30 @@
+-- Fixtures for tests/rls-cross-user-test.test.sh: one correct table and one per known RLS mistake.
+create role app_runtime; create schema app; grant usage on schema app to app_runtime;
+create table app.documents(id bigint generated always as identity primary key, owner_id uuid not null, body text default '');
+create table app.colgrant(like app.documents including all); create table app.upd_open(like app.documents including all);
+create table app.leaky(like app.documents including all); create table app.nocheck(like app.documents including all);
+create table app.roledoc(like app.documents including all);
+do $$ declare t text; begin foreach t in array array['documents','colgrant','upd_open','leaky','nocheck','roledoc'] loop
+  execute format('alter table app.%I enable row level security, force row level security', t); end loop; end $$;
+grant select, insert, update, delete on app.documents, app.upd_open, app.leaky, app.nocheck, app.roledoc to app_runtime;
+grant select, insert, delete on app.colgrant to app_runtime; grant update (body) on app.colgrant, app.upd_open to app_runtime;
+revoke update on app.upd_open from app_runtime; grant update (body) on app.upd_open to app_runtime;
+create policy p on app.documents to app_runtime using (owner_id = (select nullif(current_setting('app.user_id', true), '')::uuid)) with check (owner_id = (select nullif(current_setting('app.user_id', true), '')::uuid));
+create policy p on app.colgrant to app_runtime using (owner_id = (select nullif(current_setting('app.user_id', true), '')::uuid)) with check (owner_id = (select nullif(current_setting('app.user_id', true), '')::uuid));
+create policy s on app.upd_open for select to app_runtime using (owner_id = (select nullif(current_setting('app.user_id', true), '')::uuid));
+create policy i on app.upd_open for insert to app_runtime with check (owner_id = (select nullif(current_setting('app.user_id', true), '')::uuid));
+create policy d on app.upd_open for delete to app_runtime using (owner_id = (select nullif(current_setting('app.user_id', true), '')::uuid));
+create policy u on app.upd_open for update to app_runtime using (true) with check (true);
+create policy p on app.leaky to app_runtime using (true) with check (true);
+create policy p on app.nocheck to app_runtime using (owner_id = (select nullif(current_setting('app.user_id', true), '')::uuid)) with check (true);
+create policy p on app.roledoc to app_runtime using (owner_id::text = current_setting('app.user_id', true) or current_setting('app.role', true) <> 'user') with check (owner_id::text = current_setting('app.user_id', true));
+create table app.board(like app.documents including all); alter table app.board enable row level security, force row level security; grant select, insert, update, delete on app.board to app_runtime;
+create policy r on app.board for select to app_runtime using (owner_id = (select nullif(current_setting('app.user_id', true), '')::uuid) or current_setting('app.role', true) = 'moderator');
+create policy w on app.board for insert to app_runtime with check (owner_id = (select nullif(current_setting('app.user_id', true), '')::uuid));
+create policy u on app.board for update to app_runtime using (owner_id = (select nullif(current_setting('app.user_id', true), '')::uuid) or current_setting('app.role', true) = 'moderator') with check (owner_id = (select nullif(current_setting('app.user_id', true), '')::uuid));
+create policy d on app.board for delete to app_runtime using (owner_id = (select nullif(current_setting('app.user_id', true), '')::uuid));
+create table app.takeover(like app.documents including all); alter table app.takeover enable row level security, force row level security; grant select, insert, delete on app.takeover to app_runtime; grant update (owner_id) on app.takeover to app_runtime;
+create policy s on app.takeover for select to app_runtime using (owner_id = (select nullif(current_setting('app.user_id', true), '')::uuid));
+create policy i on app.takeover for insert to app_runtime with check (owner_id = (select nullif(current_setting('app.user_id', true), '')::uuid));
+create policy d on app.takeover for delete to app_runtime using (owner_id = (select nullif(current_setting('app.user_id', true), '')::uuid));
+create policy u on app.takeover for update to app_runtime using (true) with check (owner_id = (select nullif(current_setting('app.user_id', true), '')::uuid));

@@ -79,7 +79,8 @@ delivery-protocol findings format, and say plainly which checks you could not ru
 - **Save what you ran.** Put the linter output, test and audit output and `EXPLAIN` plans next to
   the report (an `evidence/` folder or the task's notes), and cite them by file. A claim such as
   "squawk found nothing" or "56 checks passed" without its saved output cannot be checked, so
-  either save it or do not claim it.
+  either save it or do not claim it. Copy every figure (counts, timings, sizes) from the saved
+  output rather than restating it, and make no blanket claim such as "everything was measured".
 - **Make the report stand alone.** The reader's repository does not have this skill: inline the
   SQL, the test and the exact command a reader needs, and name the script you used by what it
   does, never by a path inside this skill.

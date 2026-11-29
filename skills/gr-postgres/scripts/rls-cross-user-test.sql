@@ -109,9 +109,24 @@ begin
     execute format('update %s set %I = default', t, c.update_column);
     get diagnostics n = row_count;
     refused := (n = 0);
-  exception when not_null_violation then refused := false;   -- the row was reached
+  exception
+    when not_null_violation then refused := false;   -- the row was reached
+    when insufficient_privilege then
+      if sqlerrm like 'new row violates row-level security%' then refused := true;   -- WITH CHECK refused it
+      else raise exception 'SETUP: % cannot be updated by the application role (%); set update_column to a granted column', c.update_column, sqlerrm;
+      end if;
   end;
   if not refused then raise exception 'FAIL 6: another user can update the row'; end if;
+  -- Taking the row: WITH CHECK tests only the new row, so a policy whose USING lets B reach A's
+  -- row also lets B rewrite the owner to B. It must change nothing or be refused.
+  refused := false;
+  begin
+    execute format('update %s set %I = $1', t, c.owner_column) using c.user_b;   -- blind: no WHERE, so SELECT policies do not hide A's row
+    get diagnostics n = row_count;
+    refused := (n = 0);
+  exception when insufficient_privilege or check_violation then refused := true;
+  end;
+  if not refused then raise exception 'FAIL 6b: another user can take the row by setting the owner to themselves'; end if;
   refused := false;
   begin
     execute format('delete from %s where %I = $1', t, c.owner_column) using c.user_a;
@@ -133,6 +148,14 @@ begin
     perform set_config(split_part(kv, '=', 1), '', true);
     execute format('select count(*) from %s where %I = $1', t, c.owner_column) into n using c.user_a;
     if n <> 0 then raise exception 'FAIL 8b: another user with % empty can read the row', split_part(kv, '=', 1); end if;
+    refused := false;
+    begin
+      execute format('update %s set %I = $1', t, c.owner_column) using c.user_b;
+      get diagnostics n = row_count;
+      refused := (n = 0);
+    exception when insufficient_privilege or check_violation then refused := true;
+    end;
+    if not refused then raise exception 'FAIL 8c: another user with % empty can take the row', split_part(kv, '=', 1); end if;
     perform set_config(split_part(kv, '=', 1), substr(kv, length(split_part(kv, '=', 1)) + 2), true);
   end loop;
 
@@ -149,6 +172,8 @@ begin
     get diagnostics n = row_count;
   exception when invalid_text_representation then n := 0;   -- a strict cast fails closed
             when not_null_violation then n := 1;            -- the row was reached
+            when insufficient_privilege then
+              if sqlerrm like 'new row violates row-level security%' then n := 0; else raise; end if;
   end;
   if n <> 0 then raise exception 'FAIL 10: an empty context can update % rows', n; end if;
   begin
@@ -176,6 +201,8 @@ begin
     get diagnostics n = row_count;
   exception when invalid_text_representation then n := 0;
             when not_null_violation then n := 1;
+            when insufficient_privilege then
+              if sqlerrm like 'new row violates row-level security%' then n := 0; else raise; end if;
   end;
   if n <> 0 then raise exception 'FAIL 13: a never-set context can update % rows', n; end if;
   begin
@@ -186,7 +213,7 @@ begin
   if n <> 0 then raise exception 'FAIL 14: a never-set context can delete % rows', n; end if;
 
   execute 'reset role';
-  raise notice 'PASS: % (never-set and empty context: no read, insert, update or delete; own row visible; ownership change refused; cross-user read, update, delete and insert refused)', t;
+  raise notice 'PASS: % (never-set and empty context: no read, insert, update or delete; own row visible; ownership change refused; cross-user read, update, take, delete and insert refused)', t;
 end $$;
 
 rollback;
