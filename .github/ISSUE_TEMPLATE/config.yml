@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem privately
+    url: https://github.com/gautamr/agent-layerz-personal/security/advisories/new
+    about: Never in a public issue. See SECURITY.md.
+  - name: A problem with alz itself
+    url: https://github.com/gautamr/agent-layerz/issues/new/choose
+    about: How layers are fetched, merged or written belongs to agent-layerz.

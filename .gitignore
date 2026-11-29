@@ -1,0 +1,17 @@
+# Secrets never enter this public repository.
+.env
+.env.*
+*.pem
+*.key
+
+# Books and other PDFs are linked, never committed.
+*.pdf
+*.PDF
+
+# Local agent state.
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/worktrees/
+.claude/agent-memory-local/
+
+.DS_Store
