@@ -1,0 +1,36 @@
+name: Proposal
+description: A new skill, agent, command or hook, or a change to what one tells agents to do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What agents do today that is wrong or missing, with an example
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: The change you propose
+      description: Which files, and what an agent should do differently
+    validations:
+      required: true
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Does it belong in a personal layer?
+      description: Team or client rules belong in their own layer; alz behaviour belongs in agent-layerz
+      options:
+        - "Yes: every repository of one developer benefits"
+        - "Not sure"
+    validations:
+      required: true
+  - type: dropdown
+    id: author
+    attributes:
+      label: Will you write it?
+      options:
+        - "Yes, I will open a pull request"
+        - "I can help review"
+        - "No, I am suggesting it"
