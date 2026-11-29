@@ -1,11 +1,11 @@
 ---
 name: gr-postgres
-description: Design and review PostgreSQL schemas, migrations, row-level security policies, roles and grants, indexes, queries and transactions like a senior database engineer - choosing types, keys and constraints, writing migrations that do not lock out traffic, building fail-closed RLS for application-set user context, reading EXPLAIN plans, and handling concurrency, pooling and operations - and gather evidence with bundled read-only scripts (catalog audit, read-only query runner, migration linter, cross-user RLS test). Use it whenever a task creates or changes a table, column, constraint, index, migration, policy, grant, view, function or trigger, writes or tunes SQL, reviews a database change, investigates a slow query or a lock, or audits a Postgres database, including through an ORM such as Drizzle, Prisma or SQLAlchemy and on managed hosts such as Supabase, Neon, RDS or Cloud SQL. Not for other database engines.
+description: "Use this skill for any hands-on PostgreSQL work, even when the question looks simple enough to answer from memory: designing tables for a new feature, checking whether a migration is safe on a large live table, writing or reviewing row-level security for multi-tenant or per-user data, auditing roles, grants and privileges, reviewing PRs that touch SQL, views, functions or SECURITY DEFINER code, and debugging Postgres errors, slow queries, locks, deadlocks or upsert/ON CONFLICT failures. It applies the same way through ORMs (Drizzle, Prisma, SQLAlchemy) and on Supabase, Neon, RDS or Cloud SQL. It brings senior-engineer defaults (exact money, timestamptz, constraints instead of app checks, fail-closed RLS, migrations that don't hold long locks) and read-only scripts that audit a live database, lint migrations and test cross-user access. Skip it for installing Postgres, for other engines (MySQL, SQLite, MongoDB, BigQuery) and for general database theory."
 metadata:
   owner: gautamr
   layer: personal
-  version: "1.0.0"
-  reviewed: "2026-11-28"
+  version: "1.1.0"
+  reviewed: "2026-11-29"
 ---
 
 # PostgreSQL design and review
