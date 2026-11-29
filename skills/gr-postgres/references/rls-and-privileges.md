@@ -263,6 +263,11 @@ table and command:
 | Another user | zero rows | rejected (42501) | zero rows affected | zero rows affected |
 | No context, fresh and reused connection | zero rows | rejected | zero rows affected | zero rows affected |
 
+- Test every setting the policies read, not only the user id: a bypass branch on a role or actor
+  setting passes a test that varies only the user. Set each unset and empty, as on a pooled
+  connection that already served a request. `scripts/rls-cross-user-test.sql` lists them from the
+  policies and refuses to run until each has a value.
+
 - Add a row per actor type the table admits. Assert results, not the absence of errors, and
   assert that the context is gone after COMMIT on the same connection.
 - A catalog guard in CI must return no rows: any table, partitions included, that the

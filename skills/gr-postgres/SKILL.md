@@ -75,6 +75,21 @@ schema, privileges and RLS, migration safety, concurrency, queries, operations, 
 evidence with the scripts rather than reasoning about what the database would do, report in the
 delivery-protocol findings format, and say plainly which checks you could not run.
 
+**Reports and evidence** (for designs and reviews alike):
+- **Save what you ran.** Put the linter output, test and audit output and `EXPLAIN` plans next to
+  the report (an `evidence/` folder or the task's notes), and cite them by file. A claim such as
+  "squawk found nothing" or "56 checks passed" without its saved output cannot be checked, so
+  either save it or do not claim it.
+- **Make the report stand alone.** The reader's repository does not have this skill: inline the
+  SQL, the test and the exact command a reader needs, and name the script you used by what it
+  does, never by a path inside this skill.
+- **Test every setting a policy reads.** A cross-user test that varies only the user id passes a
+  policy whose bypass reads a second setting (a role or actor type). Set each one unset and empty,
+  and include a pooled connection that already served a request (where a transaction-local value
+  reads as an empty string).
+- **Follow the request's limits.** If it says not to touch a database, use none; a throwaway local
+  database for tests is fine only when the request allows it.
+
 ## 4. Tools
 
 | Script | Does | Writes? |
