@@ -3,9 +3,11 @@ id: PL-7
 title: >-
   Trigger evals for the ten skills that have none, and a CI check that every
   skill has them
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@gautamr'
 created_date: '2026-12-03T14:34:00Z'
+updated_date: '2026-12-03T16:00:00Z'
 labels:
   - area:ci
   - area:skills
@@ -29,3 +31,9 @@ Only gr-postgres and gr-api-design have evals (evals/<skill>/trigger-queries.jso
 - [ ] #3 delivery-protocol and board-conventions each have one task case with graders (diff)
 - [ ] #4 CI fails when a skill under skills/ has no evals/<skill>/trigger-queries.json, with a test that proves it (run link)
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-03: trigger-queries.json (10 should trigger, 10 near misses) added for the ten skills; evals/check-coverage.sh plus tests/eval-coverage.test.sh, and a CI step that runs the check. It fails on origin/main naming the ten skills and passes here. Still open: the trigger-eval results (AC #2), the delivery-protocol and board-conventions task cases (AC #3), and the CI run link (AC #4).
+<!-- SECTION:NOTES:END -->

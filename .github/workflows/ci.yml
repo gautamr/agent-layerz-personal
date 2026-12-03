@@ -58,6 +58,9 @@ jobs:
           shellcheck --version
           shellcheck "${scripts[@]}"
 
+      - name: Every skill has trigger evals
+        run: bash evals/check-coverage.sh
+
       - name: Run the tests
         run: |
           shopt -s nullglob

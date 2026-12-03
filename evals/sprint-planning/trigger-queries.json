@@ -1,0 +1,22 @@
+[
+ {"query": "plan sprint 9 from the backlog: two weeks, three agents plus me reviewing. propose the goal and the tasks", "should_trigger": true},
+ {"query": "what should go in the next sprint? we need the payments milestone done before the launch gate", "should_trigger": true},
+ {"query": "close sprint 6: what got done, what rolls over, and update the sprint labels", "should_trigger": true},
+ {"query": "our board has no sprint feature. how do we run sprints with labels and still get owner approval?", "should_trigger": true},
+ {"query": "balance the next sprint across the api, web and mobile repos — the web repo got everything last time", "should_trigger": true},
+ {"query": "capacity is lower this sprint because I'm away 3 days. re-plan what's in sprint:12", "should_trigger": true},
+ {"query": "pick tasks for this sprint respecting dependencies: TASK-40 needs TASK-38 and TASK-39 first", "should_trigger": true},
+ {"query": "draft the sprint plan for me to approve, with the goal and the owner gates called out", "should_trigger": true},
+ {"query": "is sprint 10 overcommitted? check the selected tasks against capacity", "should_trigger": true},
+ {"query": "start the sprint once I approve: label the tasks and set the order", "should_trigger": true},
+ {"query": "which agent should take TASK-52?", "should_trigger": false},
+ {"query": "triage the new bugs and set their severity", "should_trigger": false},
+ {"query": "run the retro for the sprint that just ended", "should_trigger": false},
+ {"query": "explain story points vs t-shirt sizing", "should_trigger": false},
+ {"query": "set up a sprint board in Jira with a 2-week cadence", "should_trigger": false},
+ {"query": "estimate how long it takes to build a login page", "should_trigger": false},
+ {"query": "create a task for adding dark mode", "should_trigger": false},
+ {"query": "make a Gantt chart for the product roadmap in Excel", "should_trigger": false},
+ {"query": "write the release notes for sprint 8", "should_trigger": false},
+ {"query": "what are the Scrum events and their timeboxes?", "should_trigger": false}
+]

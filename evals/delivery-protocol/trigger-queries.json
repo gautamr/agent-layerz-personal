@@ -1,0 +1,22 @@
+[
+ {"query": "start work on TASK-120 from the board. what's the routine before I write any code?", "should_trigger": true},
+ {"query": "I'm about to delegate the API part of this task to the backend-engineer agent. what has to be in the brief?", "should_trigger": true},
+ {"query": "should I pick the caching strategy myself or escalate it to the owner? it changes response times users will see", "should_trigger": true},
+ {"query": "I'm done with the slice. how do I hand this back so the reviewer and the owner have what they need?", "should_trigger": true},
+ {"query": "the reviewer left BLOCKER and SHOULD findings on my task. how do I respond to them under our working agreement?", "should_trigger": true},
+ {"query": "what autonomy level am I at in this repo, and what am I allowed to do without asking?", "should_trigger": true},
+ {"query": "two agents disagree on whether to split the orders table. what's the escalation path?", "should_trigger": true},
+ {"query": "where does the truth live for this project — the board, the decision records, or the chat? I'm a new session", "should_trigger": true},
+ {"query": "I found a second problem while working on my task. do I fix it now or what?", "should_trigger": true},
+ {"query": "write the handover for TASK-61: what changed, checks run, and what's left", "should_trigger": true},
+ {"query": "write a Python script that renames all .jpeg files to .jpg", "should_trigger": false},
+ {"query": "explain the Scrum guide's definition of a sprint review", "should_trigger": false},
+ {"query": "what's the best way to write a pull request description for an open source project?", "should_trigger": false},
+ {"query": "claim TASK-44 on the backlog board and set it In Progress", "should_trigger": false},
+ {"query": "plan the next sprint with these tasks and capacity", "should_trigger": false},
+ {"query": "which agent should take this task, and in which repo session?", "should_trigger": false},
+ {"query": "set up a CODEOWNERS file so the platform team reviews infra changes", "should_trigger": false},
+ {"query": "how do I configure Claude Code permissions to allow npm test without asking?", "should_trigger": false},
+ {"query": "summarise this meeting transcript into action items", "should_trigger": false},
+ {"query": "write a RACI matrix for our release process", "should_trigger": false}
+]

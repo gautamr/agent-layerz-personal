@@ -1,0 +1,22 @@
+[
+ {"query": "the owner just chose Postgres over MongoDB for the order service. record that decision and link it from the tasks it affects", "should_trigger": true},
+ {"query": "write down that we're going with REST instead of GraphQL for the public API, as a proper decision record", "should_trigger": true},
+ {"query": "we keep re-arguing whether to use a monorepo. record the decision we made last week so it sticks", "should_trigger": true},
+ {"query": "this repo has docs/adr — add an ADR for moving auth to Keycloak", "should_trigger": true},
+ {"query": "propose a decision for the owner: event sourcing for orders or plain CRUD tables? write it up so they can accept or reject it", "should_trigger": true},
+ {"query": "record the owner's choice to drop Windows 7 support, and link TASK-14 and TASK-19 to it", "should_trigger": true},
+ {"query": "we decided to pin Node 22 LTS across all services. make it an official decision on the board", "should_trigger": true},
+ {"query": "log the decision that client data never leaves the EU region, with context and consequences", "should_trigger": true},
+ {"query": "the owner approved option B (feature flags with LaunchDarkly). record it and update the tasks that were waiting on it", "should_trigger": true},
+ {"query": "write a decision record for switching our CI from Jenkins to GitHub Actions", "should_trigger": true},
+ {"query": "should we use Postgres or MongoDB for the order service? give me pros and cons", "should_trigger": false},
+ {"query": "write meeting minutes from these notes", "should_trigger": false},
+ {"query": "create a backlog task for migrating CI to GitHub Actions", "should_trigger": false},
+ {"query": "what's the difference between an ADR and an RFC, in general?", "should_trigger": false},
+ {"query": "summarise last sprint for the retrospective", "should_trigger": false},
+ {"query": "write the README section that explains our architecture", "should_trigger": false},
+ {"query": "triage this bug: login fails on Safari", "should_trigger": false},
+ {"query": "draft a Slack message telling the team we picked GitHub Actions", "should_trigger": false},
+ {"query": "update the CHANGELOG for the 2.3.0 release", "should_trigger": false},
+ {"query": "plan the next sprint around the Keycloak migration", "should_trigger": false}
+]

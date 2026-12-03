@@ -1,0 +1,22 @@
+[
+ {"query": "write a Rust CLI that reads a CSV of transactions and prints totals per category", "should_trigger": true},
+ {"query": "refactor this Rust function — it's full of mutable vectors and nested if-lets, I want it more idiomatic", "should_trigger": true},
+ {"query": "port this Python retry helper to Rust, keep it small", "should_trigger": true},
+ {"query": "how should I design errors in my Rust library crate? thiserror, anyhow, or a custom enum?", "should_trigger": true},
+ {"query": "my Rust builder lets people call .send() before .url() is set. can the type system prevent that?", "should_trigger": true},
+ {"query": "review this Rust PR: it adds a config merger with a lot of clone() and unwrap()", "should_trigger": true},
+ {"query": "add property tests to this Rust parser so we know it round-trips", "should_trigger": true},
+ {"query": "make this tokio service shut down cleanly on SIGTERM and finish in-flight requests", "should_trigger": true},
+ {"query": "clippy is complaining about needless_collect and large_enum_variant in this file — fix it properly", "should_trigger": true},
+ {"query": "I'm parsing user-supplied config into strings everywhere in my Rust code. how do I make invalid values impossible later on?", "should_trigger": true},
+ {"query": "write a Go CLI that reads a CSV and prints totals per category", "should_trigger": false},
+ {"query": "refactor this TypeScript service to use a Result type instead of throwing", "should_trigger": false},
+ {"query": "how do I install rustup on Windows behind a corporate proxy?", "should_trigger": false},
+ {"query": "explain how Rust's borrow checker compares to C++ RAII, conceptually, for a blog post", "should_trigger": false},
+ {"query": "write a C++ class with RAII for a file handle", "should_trigger": false},
+ {"query": "set up a Python FastAPI service with pydantic validation", "should_trigger": false},
+ {"query": "compare Zig and Rust for embedded firmware, high level only", "should_trigger": false},
+ {"query": "fix the Kotlin coroutine leak in our Android app", "should_trigger": false},
+ {"query": "write a bash script to back up a directory to S3", "should_trigger": false},
+ {"query": "what's the Rust Foundation and who funds it?", "should_trigger": false}
+]

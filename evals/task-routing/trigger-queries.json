@@ -1,0 +1,22 @@
+[
+ {"query": "what's next? pick the next ready task from the board and tell me which agent and repo session should run it", "should_trigger": true},
+ {"query": "who should take TASK-73, the backend engineer or the platform engineer? it touches the Terraform and the API", "should_trigger": true},
+ {"query": "write the handoff for the mobile repo session so it can start TASK-90 without asking questions", "should_trigger": true},
+ {"query": "is TASK-58 ready to start, or is something missing before an agent can pick it up?", "should_trigger": true},
+ {"query": "this feature spans the api and web repos. split it so the api part goes first", "should_trigger": true},
+ {"query": "assign the three ready tasks to the right role agents", "should_trigger": true},
+ {"query": "I'm the lead — delegate the export feature: which repository session, which agent, what brief?", "should_trigger": true},
+ {"query": "TASK-81 needs a schema change and a UI change. which goes first and who does each?", "should_trigger": true},
+ {"query": "route this task: 'add audit logging for admin actions' — which role and which repo?", "should_trigger": true},
+ {"query": "the frontend agent is idle. what can it take next that isn't blocked?", "should_trigger": true},
+ {"query": "write a task for adding audit logging, with acceptance criteria", "should_trigger": false},
+ {"query": "plan the whole next sprint for three agents", "should_trigger": false},
+ {"query": "set the severity of this bug report", "should_trigger": false},
+ {"query": "configure nginx to route /api to the backend service", "should_trigger": false},
+ {"query": "design the URL routing for our Next.js app", "should_trigger": false},
+ {"query": "explain how Kubernetes ingress routing works", "should_trigger": false},
+ {"query": "write a load balancer config for round-robin across 3 servers", "should_trigger": false},
+ {"query": "set up React Router v7 nested routes", "should_trigger": false},
+ {"query": "how should our message queue route events to consumers by type?", "should_trigger": false},
+ {"query": "record the decision that the web repo owns the design system", "should_trigger": false}
+]

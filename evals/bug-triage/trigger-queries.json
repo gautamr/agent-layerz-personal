@@ -1,0 +1,22 @@
+[
+ {"query": "we've got 9 items sitting in Triage on the board. go through them, set severity and priority, and close the duplicates", "should_trigger": true},
+ {"query": "a customer says they were charged twice for one order. how severe is this and how should it go on the board?", "should_trigger": true},
+ {"query": "someone reported that the password reset link works after it was used once. triage it", "should_trigger": true},
+ {"query": "is this S1 or S2? the CSV export leaks other tenants' email addresses for admins only", "should_trigger": true},
+ {"query": "QA found the app crashes on Android 12 when you rotate during checkout. file and triage it on the backlog board", "should_trigger": true},
+ {"query": "these two triage items look like the same bug: 'cart empties on refresh' and 'basket lost after reload'. check and merge them", "should_trigger": true},
+ {"query": "run bug triage for this week — the engineering manager is out", "should_trigger": true},
+ {"query": "a user can see another user's order history by changing the id in the URL. how do we classify and route this?", "should_trigger": true},
+ {"query": "the nightly report emails are a day late since Tuesday. reported by finance. what severity, and which milestone?", "should_trigger": true},
+ {"query": "decide whether to accept or archive this triage item: 'make the logo bigger on the login page'", "should_trigger": true},
+ {"query": "debug this stack trace: TypeError: Cannot read properties of undefined (reading 'map') in OrderList.tsx line 42", "should_trigger": false},
+ {"query": "write a regression test for the double-charge bug we fixed in the payment webhook", "should_trigger": false},
+ {"query": "what's the CVSS score for an IDOR that exposes order history?", "should_trigger": false},
+ {"query": "set up Sentry alerts so we get paged when the error rate goes over 2%", "should_trigger": false},
+ {"query": "plan the sprint: which of these 15 tasks fit in two weeks?", "should_trigger": false},
+ {"query": "create a GitHub issue template for bug reports", "should_trigger": false},
+ {"query": "who should work on TASK-77 next, backend or QA?", "should_trigger": false},
+ {"query": "run a retrospective on why so many bugs escaped to production this month", "should_trigger": false},
+ {"query": "explain the difference between severity and priority in general software testing", "should_trigger": false},
+ {"query": "fix the flaky Playwright test that fails on CI about 1 in 5 runs", "should_trigger": false}
+]

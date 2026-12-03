@@ -1,0 +1,22 @@
+[
+ {"query": "design the TypeScript domain model for subscriptions: plans, trials, upgrades and cancellations, with the business rules enforced in types", "should_trigger": true},
+ {"query": "review this NestJS service: the order rules are spread across the controller and the repository", "should_trigger": true},
+ {"query": "refactor our Express payment handler so the business logic is pure and the DB calls live at the edges", "should_trigger": true},
+ {"query": "how should I type the API contract between our Node backend and clients so invalid states are impossible?", "should_trigger": true},
+ {"query": "add tests for the refund rules in our TypeScript billing module — what should they prove?", "should_trigger": true},
+ {"query": "our TypeScript worker processes order events from SQS and sometimes double-applies them. fix the design", "should_trigger": true},
+ {"query": "split this 2,000-line TypeScript services/orders.ts into cohesive modules along domain boundaries", "should_trigger": true},
+ {"query": "replace exceptions with a Result type in our TypeScript domain layer — is it worth it and how?", "should_trigger": true},
+ {"query": "model money in TypeScript for our invoicing service so we never lose cents to floating point", "should_trigger": true},
+ {"query": "review this PR to our Fastify backend that adds the discount rules for loyalty tiers", "should_trigger": true},
+ {"query": "make this React button component match the Figma design, with hover and disabled states", "should_trigger": false},
+ {"query": "fix the Tailwind classes so the sidebar collapses on mobile", "should_trigger": false},
+ {"query": "design the order aggregate in Rust with decide and evolve functions", "should_trigger": false},
+ {"query": "convert this webpack config to Vite", "should_trigger": false},
+ {"query": "write a Python Django model for subscriptions", "should_trigger": false},
+ {"query": "set up ESLint and Prettier in a new TypeScript monorepo", "should_trigger": false},
+ {"query": "animate the modal opening with Framer Motion", "should_trigger": false},
+ {"query": "explain the difference between type and interface in TypeScript for a beginner", "should_trigger": false},
+ {"query": "write a Jest snapshot test for this Vue component", "should_trigger": false},
+ {"query": "migrate this Nuxt 2 page to Nuxt 3 composition API", "should_trigger": false}
+]
