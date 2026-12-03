@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@gautamr'
 created_date: '2026-12-03T14:34:00Z'
-updated_date: '2026-12-03T16:00:00Z'
+updated_date: '2026-12-03T16:20:00Z'
 labels:
   - area:ci
   - area:skills
@@ -36,4 +36,6 @@ Only gr-postgres and gr-api-design have evals (evals/<skill>/trigger-queries.jso
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-03: trigger-queries.json (10 should trigger, 10 near misses) added for the ten skills; evals/check-coverage.sh plus tests/eval-coverage.test.sh, and a CI step that runs the check. It fails on origin/main naming the ten skills and passes here. Still open: the trigger-eval results (AC #2), the delivery-protocol and board-conventions task cases (AC #3), and the CI run link (AC #4).
+
+2026-12-03 (cheap pass, 1 run per query/case, no description changed yet): trigger evals delivery-protocol recall 2/10, precision 2/2; board-conventions recall 1/10, precision 1/1 (all near misses correctly stayed silent). Both skills are preloaded by role agents, so low direct-use recall may be expected; to be judged before any description change. Task cases (with vs without skill, 1 run): delivery-protocol escalate-paid-service-instead-of-deciding 0.8 vs 0.7 (fails: no other task started, handover); board-conventions file-bug-from-sibling-repo 0.7 vs 0.3 (fails: Triage status, observable ACs, no backlog execution). Cost about $1.33. Remaining: the other eight skills' trigger evals, the CI run link.
 <!-- SECTION:NOTES:END -->
