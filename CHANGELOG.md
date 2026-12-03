@@ -52,8 +52,10 @@ The quality gate for skills and agents, and the `gr-api-design` skill.
 ### Eval results
 
 One run per query or case, so read them as indicative. No skill description changed in this
-release, and the trigger evals of the other eight skills were **not run**; PL-7 stays open for
-them.
+release. Trigger evals of the other eight skills ran after the tag, once per query: recall
+1-3 of 10 for each, precision 1 except `sprint-planning` (3/4, one retrospective query), and
+no near miss triggered any other skill; the uniform recall points at the measurement, so
+PL-10 re-runs it with 3 runs per query.
 
 | Skill | Trigger recall | Trigger precision | Task case, with / without the skill |
 |---|---|---|---|
