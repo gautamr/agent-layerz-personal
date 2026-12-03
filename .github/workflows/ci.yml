@@ -26,6 +26,12 @@ env:
   # release's gitleaks_8.30.1_checksums.txt. Change both together.
   GITLEAKS_VERSION: "8.30.1"
   GITLEAKS_SHA256_LINUX_X64: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+  # alz is pinned by version, by the SHA-256 of its release archive (from the release's
+  # SHA256SUMS) and by the commit its tag points to; the build attestation must match all three.
+  # Change the three together.
+  ALZ_VERSION: "0.6.0"
+  ALZ_SHA256_LINUX_X64: b47a1aa8b62f6d59bd0e4d278c2f38f90da209dd95fcc35439eb44808e1fdad2
+  ALZ_COMMIT: cda8870167b50775702c6c7accb0ccdda3dea2d4
 
 jobs:
   # The hook scripts are what this layer runs on users' machines: shellcheck them and the tests,
@@ -67,6 +73,41 @@ jobs:
             echo "::endgroup::"
           done
           exit "$failed"
+
+  # alz lint checks every layer file as a build of a stacking repository would, and its leak
+  # guard looks for secrets and private host names. Warnings are printed but do not fail it.
+  layer:
+    name: alz lint
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install alz, checked against its pinned SHA-256 and its build attestation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name="alz-${ALZ_VERSION}-x86_64-unknown-linux-musl"
+          curl -sSfL -o "$RUNNER_TEMP/$name.tar.gz" \
+            "https://github.com/gautamr/agent-layerz/releases/download/v${ALZ_VERSION}/$name.tar.gz"
+          echo "$ALZ_SHA256_LINUX_X64  $RUNNER_TEMP/$name.tar.gz" | sha256sum --check
+          gh attestation verify "$RUNNER_TEMP/$name.tar.gz" \
+            --repo gautamr/agent-layerz \
+            --signer-workflow gautamr/agent-layerz/.github/workflows/release.yml \
+            --source-ref "refs/tags/v${ALZ_VERSION}" \
+            --source-digest "$ALZ_COMMIT" \
+            --deny-self-hosted-runners
+          tar -xzf "$RUNNER_TEMP/$name.tar.gz" -C "$RUNNER_TEMP" "$name/alz"
+          mv "$RUNNER_TEMP/$name/alz" "$RUNNER_TEMP/alz"
+          "$RUNNER_TEMP/alz" --version
+
+      - name: Lint the layer
+        run: |
+          "$RUNNER_TEMP/alz" lint --layer .
 
   # A secret scan of every commit reachable from any branch or tag, with the matched text
   # redacted from the log.

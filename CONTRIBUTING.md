@@ -45,7 +45,8 @@ instead of the `github:` source, run `alz build` there, and look at the generate
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), for
   example `feat(skills): ...` or `fix(hooks): ...`, and end with the board task ID when there
   is one, such as `(PL-3)`.
-- CI runs the hook tests, shellcheck and a secret scan of the whole history. A pull request
+- CI runs `alz lint --layer .` with a pinned alz release (its checksum and build attestation
+  checked), the hook tests, shellcheck and a secret scan of the whole history. A pull request
   merges when CI passes and the maintainer has reviewed it.
 - Add a line to the `Unreleased` section of [CHANGELOG.md](CHANGELOG.md) for anything a user
   of the layer would notice.
