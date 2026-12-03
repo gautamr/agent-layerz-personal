@@ -7,7 +7,12 @@ changing the tag in its `layer.yaml` and running `alz build`.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-03
+
+The quality gate for skills and agents, and the `gr-api-design` skill.
+
 ### Added
+
 
 - README, CONTRIBUTING, SECURITY, a code of conduct, issue and pull request templates, and CI
   that runs the hook tests, shellcheck and a secret scan of the whole history.
@@ -30,6 +35,10 @@ changing the tag in its `layer.yaml` and running `alz build`.
 - `review-bash-guard` also restricts `api-review` to the two `gr-api-design` scripts; each
   reviewer may run only its own skill's scripts.
 
+- Trigger queries (10 that should trigger, 10 near misses) for the ten skills that had none,
+  `evals/check-coverage.sh`, a CI step that fails when a skill has no trigger queries or fewer
+  than 8 of either kind, and a task case each for `delivery-protocol` and `board-conventions`.
+
 ### Security
 
 - `gr-postgres` 1.1.1: `lint-migration.sh` runs squawk from an empty temporary folder with
@@ -40,6 +49,42 @@ changing the tag in its `layer.yaml` and running `alz build`.
   links and such names are refused. Tests prove each, with stubs in CI and live with
   `GR_PG_TEST_LIVE=1`.
 
+### Eval results
+
+One run per query or case, so read them as indicative. No skill description changed in this
+release, and the trigger evals of the other eight skills were **not run**; PL-7 stays open for
+them.
+
+| Skill | Trigger recall | Trigger precision | Task case, with / without the skill |
+|---|---|---|---|
+| `delivery-protocol` | 2/10 | 2/2 | 0.8 / 0.7 |
+| `board-conventions` | 1/10 | 1/1 | 0.7 / 0.3 |
+
+Both skills are preloaded by every role agent, so low recall on direct use is expected; every
+near miss stayed silent. Nothing is `reviewed` more than 90 days ago (all `2026-11-21` or
+later), so every skill and agent is carried over.
+
+## [0.6.1] - 2026-11-30
+
+### Changed
+
+- The `gr-postgres` evaluation cases and trigger queries moved from `skills/gr-postgres/evals` to
+  `evals/gr-postgres`, so a layer build no longer copies graders into a repository's skills.
+
+## [0.6.0] - 2026-11-29
+
+### Added
+
+- The `gr-postgres` skill (PostgreSQL design and review with read-only evidence scripts), the
+  `database-architect` and `database-review` agents, and `review-bash-guard`, which limits a
+  reviewer's Bash to its own skill's scripts.
+- A hub session may change the personal layer's source, never its `.git`, generated or secret files.
+
+### Changed
+
+- `gr-postgres` 1.1.0: description from the trigger tuning; review fixes for runner containment,
+  grants that fail closed, and row takeover.
+
 ## [0.5.0] - 2026-11-26
 
 The first public release: personal defaults, role agents, the delivery kit (delivery protocol,
@@ -47,5 +92,8 @@ board conventions, task routing, sprint planning, bug triage, retrospectives and
 commands for the board, hooks for role paths and client hubs, and the `gr-rust`,
 `gr-rust-domain` and `gr-typescript-domain` skills.
 
-[Unreleased]: https://github.com/gautamr/agent-layerz-personal/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/gautamr/agent-layerz-personal/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/gautamr/agent-layerz-personal/compare/v0.6.1...v0.7.0
+[0.6.1]: https://github.com/gautamr/agent-layerz-personal/compare/v0.6.0...v0.6.1
+[0.6.0]: https://github.com/gautamr/agent-layerz-personal/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/gautamr/agent-layerz-personal/releases/tag/v0.5.0
