@@ -21,6 +21,9 @@ changing the tag in its `layer.yaml` and running `alz build`.
   reviews), and evaluation cases for the skill.
 - CI runs `alz lint --layer .` with alz 0.6.0, installed from its GitHub release after checking
   the archive's SHA-256 and its build attestation (workflow, tag and commit).
+- CONTRIBUTING says how skills and agents are versioned, deprecated and kept fresh, what to run
+  before a release, and how a third-party skill is taken in; `evals/run-task-evals.sh` runs a
+  skill's task cases against that skill.
 
 ### Changed
 

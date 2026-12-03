@@ -50,7 +50,7 @@ jobs:
       - name: shellcheck
         run: |
           shopt -s nullglob globstar
-          scripts=(hooks/scripts/**/*.sh tests/**/*.sh)
+          scripts=(hooks/scripts/**/*.sh tests/**/*.sh evals/*.sh)
           if [ "${#scripts[@]}" -eq 0 ]; then
             echo "No shell scripts."
             exit 0
