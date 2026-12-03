@@ -15,8 +15,9 @@
   run: scripts/hub-guard.sh
   on_fail: deny
   timeout: 10
-# Database review evidence. Only for the database-review agent: Bash runs the gr-postgres
-# read-only runner and migration linter, one command, nothing else.
+# Review evidence. Only for the database-review and api-review agents: Bash runs that agent's
+# skill scripts (gr-postgres read-only runner and migration linter; gr-api-design lint and diff),
+# one command, nothing else.
 - id: review-bash-guard
   event: pre_tool
   match:

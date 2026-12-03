@@ -12,6 +12,12 @@ cp "$here/skills/gr-postgres/scripts/"* "$inst/"
 cp "$inst/pg-readonly.sh" "$proj/elsewhere/skills/gr-postgres/scripts/"
 ln -s "$proj/elsewhere/skills/gr-postgres/scripts/pg-readonly.sh" "$proj/link-readonly.sh"
 R="$inst/pg-readonly.sh"; L="$inst/lint-migration.sh"
+api="$proj/.claude/skills/gr-api-design/scripts"
+mkdir -p "$api" "$proj/elsewhere/skills/gr-api-design/scripts"
+cp "$here/skills/gr-api-design/scripts/"* "$api/"
+cp "$api/api-lint.sh" "$proj/elsewhere/skills/gr-api-design/scripts/"
+ln -s "$api/api-lint.sh" "$proj/link-api-lint.sh"
+AL="$api/api-lint.sh"; AD="$api/api-diff.sh"
 pass=0 fail=0
 run() { # want agent command
   local want=$1 agent=$2 cmd=$3 rc got out
@@ -52,6 +58,36 @@ for c in "psql -c 'select 1'" "git log" "cat ~/.pgpass" "ls" "bash -c 'id'" "env
 id'" "$R -c 'unterminated"; do
   run deny $D "$c"
 done
+A="api-review"
+# Allowed for api-review (and an overlay-renamed variant).
+run allow $A "$AL openapi.yaml"
+run allow $A "bash $AL docs/reference/openapi.json"
+run allow $A "GR_API_LINT_MODE=recommended $AL spec/root.yml"
+run allow $A "$AD base.yaml head.yaml"
+run allow $A "$AL $proj/docs/reference/openapi.yaml"
+run allow $A "$AL api/monkeys.yaml"
+run allow $A "GR_API_DIFF_MODE=changelog $AD old.json new.json"
+run allow api-review-strict "$AL openapi.yaml"
+run deny  api-review-strict "ls"
+run allow api-architect "npx @stoplight/spectral-cli lint openapi.yaml"
+# Refused for api-review.
+for c in "ls" "cat openapi.yaml" "npx @stoplight/spectral-cli lint openapi.yaml" "mise x github:oasdiff/oasdiff@1.38.0 -- oasdiff breaking a.yaml b.yaml" \
+  "curl https://example.invalid/openapi.yaml" "$AL openapi.yaml | tee out.txt" "$AL openapi.yaml > out.txt" "$AL openapi.yaml; id" \
+  "$AL \$(id).yaml" "$AL openapi.yaml #c" ".claude/skills/gr-api-design/scripts/api-lint.sh openapi.yaml" \
+  "$AL" "$AL a.yaml b.yaml" "$AL --help" "$AL -x.yaml" "$AL ../app/.env" "$AL notes.md" "$AL openapi.yaml.sh" \
+  "$AD a.yaml" "$AD a.yaml b.yaml c.yaml" "$AD a.yaml --open" "$AD --fetch a.yaml" "$AD a.yaml b.txt" \
+  "GR_VACUUM_VERSION=0.43.0 $AL a.yaml" "GR_OASDIFF_VERSION=9.9.9 $AD a.yaml b.yaml" "GR_API_RULESET=evil.js $AL a.yaml" \
+  "GR_API_LINT_MODE=hard $AL a.yaml" "GR_API_REFS=1 $AL a.yaml" "GR_API_REFS=2 $AL a.yaml" "$AL http://host/x.yaml" "$AD a.yaml https://h/b.yaml" "GR_API_DIFF_MODE=all $AD a.yaml b.yaml" "GR_PG_VERSION=17 $AL a.yaml" \
+  "$proj/elsewhere/skills/gr-api-design/scripts/api-lint.sh a.yaml" "$proj/link-api-lint.sh a.yaml" \
+  "$R -c 'select 1'" "$L a.sql" "api-lint.sh a.yaml" \
+  "$AL /tmp/openapi.yaml" "$AL ../openapi.yaml" "$AL /Users/someone/.config/gcloud/application_default_credentials.json" \
+  "$AL credentials.json" "$AL secrets/app.yaml" "$AL config/.env.yaml" "$AL deploy/service-account.json" \
+  "$AL keys/signing.json" "$AD openapi.yaml /etc/x.yaml"; do
+  run deny $A "$c"
+done
+# database-review cannot run the API scripts.
+run deny $D "$AL openapi.yaml"
+run deny $D "$AD a.yaml b.yaml"
 rm -rf "$proj"
 echo "review-bash-guard: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
