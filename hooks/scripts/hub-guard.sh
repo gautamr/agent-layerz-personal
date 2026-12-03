@@ -10,6 +10,7 @@
 # files or secret-bearing files. Paths compare case-insensitively (macOS volumes are), and any
 # failure other than an allow exits 2.
 set -u
+# shellcheck disable=SC2154 # rc is assigned inside the trap itself
 trap 'rc=$?; [ "$rc" -eq 0 ] || exit 2' EXIT
 shopt -s nocasematch
 

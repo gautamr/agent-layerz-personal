@@ -4,7 +4,7 @@ description: "Use this skill for any hands-on PostgreSQL work, even when the que
 metadata:
   owner: gautamr
   layer: personal
-  version: "1.1.0"
+  version: "1.1.1"
   reviewed: "2026-11-29"
 ---
 
@@ -97,7 +97,7 @@ delivery-protocol findings format, and say plainly which checks you could not ru
 | --- | --- | --- |
 | `scripts/pg-readonly.sh -c "SQL"` or `-f file.sql` | Refuses to run as a role that can write or act on the server; then runs SELECT, WITH, EXPLAIN, SHOW, TABLE or VALUES inside a read-only transaction with bounded timeouts and capped output. Refuses other statements, comments other than whole `--` lines, psql backslash commands and common server-side functions, and never echoes the query in an error | Never |
 | `scripts/catalog-audit.sql` (run it with the runner) | Excluded schemas present, RLS coverage, policies and context helpers that fail open or read context per row, table and column privileges, risky roles, SECURITY DEFINER hygiene, views that run as owner, default privileges, foreign keys without an index, missing primary keys, unused and duplicate indexes, sessions, XID age | Never |
-| `scripts/lint-migration.sh FILE.sql` | squawk at a pinned version through mise: rewrites, missing lock timeouts, non-concurrent indexes, constraints without NOT VALID | Never |
+| `scripts/lint-migration.sh FILE.sql` | squawk at a pinned version through mise: rewrites, missing lock timeouts, non-concurrent indexes, constraints without NOT VALID. Lints a copy from an empty folder, so the repository's `mise.toml` and `.squawk.toml` are not loaded and `squawk-ignore` comments are inert: rules a project switched off still report, the script names the lines that had an ignore, and the review judges each one. Refuses links and file names with glob characters | Never |
 | `scripts/rls-cross-user-test.sql` | A template for the cross-user test matrix (no context, owner, another user, empty context), run on a fresh connection to a test database; rolls back | Only a throwaway or test database |
 
 Connect the runner through the environment, never on a command line: preferably a service file

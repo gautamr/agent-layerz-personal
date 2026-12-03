@@ -289,8 +289,8 @@ COMMIT;
 - [ ] New enum values ship before code writes them; no plan relies on removing one.
 - [ ] No applied migration was edited; generated SQL was read.
 - [ ] The rollback is a planned forward migration; irreversible steps are named.
-- [ ] squawk passes, or each ignore has a reason; the migration was timed on a
-      production-sized copy.
+- [ ] squawk passes, or each finding on a line the script names as `squawk-ignore` has a
+      reason the review accepts; the migration was timed on a production-sized copy.
 
 ## Sources
 

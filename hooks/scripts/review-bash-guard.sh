@@ -25,6 +25,7 @@
 # Reasoned for bash and zsh: with $, backticks, newlines and every operator refused, and comments
 # not special to the parser, both shells see exactly the one command checked here.
 set -u
+# shellcheck disable=SC2154 # rc is assigned inside the trap itself
 trap 'rc=$?; [ "$rc" -eq 0 ] || exit 2' EXIT
 RESTRICTED_PATTERN='^(database-review|api-review)($|-)'
 
