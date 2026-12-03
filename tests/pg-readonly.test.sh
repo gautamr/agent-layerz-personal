@@ -13,6 +13,7 @@ r="$here/skills/gr-postgres/scripts/pg-readonly.sh"
 pass=0 fail=0
 ok()  { pass=$((pass + 1)); }
 bad() { fail=$((fail + 1)); echo "FAIL $*"; }
+expect() { local what=$1; shift; if "$@"; then ok; else bad "$what"; fi; }
 check() { # want-exit description args...
   local want=$1 what=$2 rc; shift 2
   env -u GR_PG_URL PGHOST=/nonexistent PGCONNECT_TIMEOUT=1 bash "$r" "$@" >/dev/null 2>&1; rc=$?
@@ -57,11 +58,11 @@ rm -rf "$tmp"
 # Settings and connection strings.
 for t in 0 0s 0ms 301s 10min abc -5s; do
   env -u GR_PG_URL PGHOST=/nonexistent GR_PG_STATEMENT_TIMEOUT="$t" bash "$r" -c "select 1" >/dev/null 2>&1
-  [ $? = 2 ] && ok || bad "statement timeout $t was accepted"
+  rc=$?; expect "statement timeout $t was accepted" [ "$rc" = 2 ]
 done
 for u in "not-a-url" "mysql://u:p@h/db" "postgresql://u:p@h:notaport/db" "postgresql://u:p@h/db?options=-cdefault_transaction_read_only%3Doff" "postgresql:///db"; do
   out=$(GR_PG_URL="$u" bash "$r" -c "select 1" 2>&1); rc=$?
-  [ "$rc" = 2 ] && ok || bad "bad URL accepted ($rc): $u"
+  expect "bad URL accepted ($rc): $u" [ "$rc" = 2 ]
   case "$out" in *"u:p"*|*notaport*) bad "URL text was printed: $out" ;; esac
 done
 # Allowed statements get past the text layer and fail only at connection.
@@ -89,20 +90,20 @@ if [ -n "${GR_PG_TEST_URL:-}" ]; then
   db 0 "$rv" "select count(*) from pg_readonly_probe"
   # The bundled audit passes the text layer and runs as the review role.
   GR_PG_URL="$rv" bash "$r" -f "$here/skills/gr-postgres/scripts/catalog-audit.sql" >/dev/null 2>&1
-  [ $? = 0 ] && ok || bad "catalog-audit.sql does not run through the runner as the review role"
+  rc=$?; expect "catalog-audit.sql does not run through the runner as the review role" [ "$rc" = 0 ]
   db 0 "$rv" "explain (analyze) select * from pg_readonly_probe"
   db 3 "$rv" "with w as (insert into pg_readonly_probe values (2) returning 1) select * from w"
   db 3 "$rv" "explain analyze delete from pg_readonly_probe"
   db 3 "$rv" "select pg_readonly_probe_w()"
   GR_PG_STATEMENT_TIMEOUT=1s db 3 "$rv" "select count(*) from generate_series(1, 1e10)"
   n=$(GR_PG_URL="$rv" GR_PG_MAX_OUTPUT=100 bash "$r" -c "select repeat('x', 100000)" 2>/dev/null | wc -c | tr -d ' ')
-  [ "$n" -le 100 ] && ok || bad "output was not capped: $n bytes"
+  expect "output was not capped: $n bytes" [ "$n" -le 100 ]
   GR_PG_URL="$rv" GR_PG_MAX_OUTPUT=100 bash "$r" -c "select repeat('x', 1000)" >/dev/null 2>&1
-  [ $? = 4 ] && ok || bad "truncated output did not exit 4"
+  rc=$?; expect "truncated output did not exit 4" [ "$rc" = 4 ]
   err=$(GR_PG_URL="$rv" GR_PG_MAX_OUTPUT=100 bash "$r" -c "select repeat('x', 1000)" 2>&1 >/dev/null)
   case "$err" in *truncated*) ok ;; *) bad "truncation was not reported: $err" ;; esac
   GR_PG_URL="$rv" GR_PG_MAX_OUTPUT=100000 bash "$r" -c "select 1" >/dev/null 2>&1
-  [ $? = 0 ] && ok || bad "small output did not exit 0"
+  rc=$?; expect "small output did not exit 0" [ "$rc" = 0 ]
   # A role that can write is refused, even without superuser: table and column grants.
   psql -X -q "$GR_PG_TEST_URL" -c "grant insert on pg_readonly_probe to readonly_probe_reviewer" >/dev/null
   db 2 "$rv" "select 1"
@@ -119,7 +120,7 @@ if [ -n "${GR_PG_TEST_URL:-}" ]; then
   GR_PG_ALLOW_PRIVILEGED=1 db 0 "$GR_PG_TEST_URL" "select 1"
   GR_PG_ALLOW_PRIVILEGED=1 db 2 "$GR_PG_TEST_URL" "select '--'; commit; insert into pg_readonly_probe values (3)"
   n=$(psql -X -qAt "$GR_PG_TEST_URL" -c "select count(*) from pg_readonly_probe")
-  [ "$n" = "1" ] && ok || bad "a write got through: $n rows"
+  expect "a write got through: $n rows" [ "$n" = "1" ]
   psql -X -q "$GR_PG_TEST_URL" -c "drop function pg_readonly_probe_w(); drop table pg_readonly_probe; drop role readonly_probe_reviewer;" >/dev/null
 else
   echo "pg-readonly: database cases skipped (set GR_PG_TEST_URL to a throwaway database)"
