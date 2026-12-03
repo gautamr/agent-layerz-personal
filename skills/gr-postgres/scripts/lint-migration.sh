@@ -14,17 +14,25 @@
 # lock_timeout, non-concurrent index builds, constraints added without NOT VALID, and more.
 # It does not judge row-level security, grants or data correctness: the review checklist does.
 #
-# squawk runs from an empty temporary folder with an empty config file, so configuration in the
-# repository under review (mise.toml, .tool-versions, .npmrc, .squawk.toml) is never loaded: a
-# change under review cannot pick the tool that lints it or switch off the rules it breaks.
+# The repository under review cannot pick the tool that lints it or switch rules off quietly:
+# - squawk runs from an empty temporary folder with MISE_CEILING_PATHS set to it and an empty
+#   config file, so mise.toml, .tool-versions, .npmrc and .squawk.toml there are never loaded;
+# - it lints a copy of each file in which every squawk-ignore comment is made inert (same length,
+#   so line numbers stay), and the script names the lines that had one: the review judges those
+#   findings and the reasons given;
+# - each copy sits in its own numbered folder, so squawk, which reads a path as a glob pattern,
+#   lints exactly that file. A symbolic link, or a file name with * ? [ ] { } or a backslash, is
+#   refused.
 set -euo pipefail
 [ $# -ge 1 ] || { echo "usage: lint-migration.sh FILE.sql [FILE.sql ...]" >&2; exit 2; }
 files=()
 for f in "$@"; do
   case "$f" in -*) echo "lint-migration: options are not accepted; give .sql files." >&2; exit 2 ;; esac
   case "$f" in *.sql|*.SQL) ;; *) echo "lint-migration: only .sql files are linted." >&2; exit 2 ;; esac
+  [ -L "$f" ] && { echo "lint-migration: a .sql file given is a symbolic link; give the file itself." >&2; exit 2; }
   [ -f "$f" ] && [ -r "$f" ] || { echo "lint-migration: cannot read a .sql file given." >&2; exit 2; }
-  files+=("$(cd -P "$(dirname "$f")" && pwd -P)/$(basename "$f")")
+  case "${f##*/}" in *[][*?{}\\]*) echo "lint-migration: a .sql file name holds * ? [ ] { } or a backslash, which squawk would read as a pattern; rename the file." >&2; exit 2 ;; esac
+  files+=("$f")
 done
 
 # The version goes into a package spec, so only a plain release number is accepted: anything
@@ -43,13 +51,23 @@ else
   echo "lint-migration: needs mise (preferred) or npx to run squawk-cli@$version." >&2
   exit 2
 fi
-work=$(mktemp -d); work=$(cd -P "$work" && pwd -P)
+tmpdir="${TMPDIR:-/tmp}"; work=$(mktemp -d "${tmpdir%/}/lint-migration.XXXXXX"); work=$(cd -P "$work" && pwd -P)
 trap 'rm -rf "$work"' EXIT
-mkdir "$work/run"; : > "$work/squawk.toml"
+case "$work" in *[][*?{}\\]*) echo "lint-migration: the temporary folder's path holds * ? [ ] { } or a backslash; set TMPDIR to a plain folder." >&2; exit 2 ;; esac
+mkdir "$work/run" "$work/in"; : > "$work/squawk.toml"
 args+=(--config "$work/squawk.toml")
+copies=(); n=0
+for f in "${files[@]}"; do
+  n=$((n + 1)); mkdir "$work/in/$n"; copy="$work/in/$n/${f##*/}"
+  LC_ALL=C sed 's/[Ss][Qq][Uu][Aa][Ww][Kk]-[Ii][Gg][Nn][Oo][Rr][Ee]/squawk-ignorX/g' < "$f" > "$copy"
+  lines=$(LC_ALL=C grep -n -i -e 'squawk-ignore' < "$f" | cut -d: -f1 | tr '\n' ' ') || true
+  printf 'lint-migration: %s is %s\n' "$copy" "$f"
+  [ -z "$lines" ] || printf 'lint-migration: %s has squawk-ignore comments on lines %s; squawk reports those rules anyway. Judge each finding they would hide and the reason given.\n' "$f" "${lines% }"
+  copies+=("$copy")
+done
 cd "$work/run"
 if [ "$runner" = mise ]; then
-  MISE_CEILING_PATHS="$work/run" mise exec "npm:squawk-cli@$version" -- squawk "${args[@]}" "${files[@]}"
+  MISE_CEILING_PATHS="$work/run" mise exec "npm:squawk-cli@$version" -- squawk "${args[@]}" "${copies[@]}"
 else
-  npx --yes "squawk-cli@$version" "${args[@]}" "${files[@]}"
+  npx --yes "squawk-cli@$version" "${args[@]}" "${copies[@]}"
 fi

@@ -3,11 +3,13 @@
 #   bash tests/lint-migration.test.sh
 # 1. Argument and version checks. These refusals happen before squawk runs.
 # 2. Stub mise and npx record how the script runs the tool: from an empty temporary folder, with
-#    MISE_CEILING_PATHS set to it, an empty squawk config and absolute file paths, so nothing in
-#    the repository under review (mise.toml, .tool-versions, .npmrc, .squawk.toml) is loaded.
-#    No network or tool is needed for 1 and 2.
+#    MISE_CEILING_PATHS set to it and an empty squawk config, on a copy of each file in its own
+#    numbered folder with squawk-ignore comments made inert. So nothing in the repository under
+#    review (mise.toml, .tool-versions, .npmrc, .squawk.toml, ignore comments) switches a rule
+#    off or picks the tool. No network or tool is needed for 1 and 2.
 # 3. With GR_PG_TEST_LIVE=1 (needs mise, and network on first use), the real squawk runs from a
-#    repository that plants a trusted mise.toml and a .squawk.toml; neither may have an effect.
+#    repository that plants a trusted mise.toml, a .squawk.toml and a squawk-ignore-file comment;
+#    none may have an effect, also with the temporary folder inside the repository.
 set -u
 here=$(cd -P "$(dirname "$0")/.." && pwd -P)
 l="$here/skills/gr-postgres/scripts/lint-migration.sh"
@@ -33,10 +35,14 @@ GR_SQUAWK_VERSION=https://example.invalid/x.tgz check 2 "URL as version" "$tmp/a
 GR_SQUAWK_VERSION=latest check 2 "tag as version" "$tmp/a.sql"
 GR_SQUAWK_VERSION=file:../x check 2 "file spec as version" "$tmp/a.sql"
 GR_PG_VERSION=17x check 2 "bad PG version" "$tmp/a.sql"
+ln -s "$tmp/a.sql" "$tmp/link.sql"; check 2 "a symbolic link" "$tmp/link.sql"
+for name in 'a[1].sql' 'a{1}.sql' 'a*.sql' 'a?.sql' 'a\1.sql'; do
+  printf 'select 1;\n' > "$tmp/$name"; check 2 "a glob character in the name $name" "$tmp/$name"
+done
 
 # 2. How the tool is run, with stubs that record it.
 repo="$tmp/repo"; mkdir -p "$repo/db" "$tmp/bin-mise" "$tmp/bin-npx"
-printf 'CREATE INDEX idx_a ON a (b);\n' > "$repo/db/0001.sql"
+printf -- '-- squawk-ignore-file\nCREATE INDEX idx_a ON a (b); -- Squawk-Ignore require-concurrent-index-creation\n' > "$repo/db/0001.sql"
 printf '[tools]\nsquawk = "0.0.1"\n' > "$repo/mise.toml"
 printf 'excluded_rules = ["require-concurrent-index-creation"]\n' > "$repo/.squawk.toml"
 printf 'registry=https://example.invalid/\n' > "$repo/.npmrc"
@@ -47,6 +53,7 @@ log="$STUB_LOG"
   echo "ceiling=${MISE_CEILING_PATHS-unset}"
   prev=; for a in "$@"; do echo "arg=$a"
     if [ "$prev" = --config ]; then if [ -f "$a" ] && [ ! -s "$a" ]; then echo "config=empty"; else echo "config=not-empty"; fi; fi
+    case "$a" in *.sql) echo "sql=$a"; if grep -qi squawk-ignore "$a"; then echo "sqlignore=yes"; else echo "sqlignore=no"; fi ;; esac
     prev=$a; done; } > "$log"
 exit 7'
 printf '%s\n' "$stub" > "$tmp/bin-mise/mise"; printf '%s\n' "$stub" > "$tmp/bin-npx/npx"
@@ -61,8 +68,11 @@ for tool in mise npx; do
   cwd=$(sed -n 's/^cwd=//p' "$log")
   case "$cwd" in "$repo"|"$repo"/*|'') bad "$tool: ran inside the repository ($cwd)" ;; *) ok ;; esac
   expect "$tool: its working folder was not empty" has "$log" "entries=0"
-  expect "$tool: the temporary folder was left behind" [ ! -e "$cwd" ]
-  expect "$tool: the file was not passed as an absolute path" has "$log" "arg=$repo/db/0001.sql"
+  work=$(dirname "$cwd")
+  expect "$tool: the temporary folder was left behind" [ ! -e "$work" ]
+  expect "$tool: squawk did not get the copy in its own folder" has "$log" "sql=$work/in/1/0001.sql"
+  expect "$tool: a squawk-ignore comment reached squawk" has "$log" "sqlignore=no"
+  case "$out" in *"db/0001.sql has squawk-ignore comments on lines 1 2;"*) ok ;; *) bad "$tool: the ignore lines were not named: $out" ;; esac
   expect "$tool: squawk was not given an empty --config" has "$log" "config=empty"
   if [ "$tool" = mise ]; then
     expect "mise: MISE_CEILING_PATHS is not the working folder" has "$log" "ceiling=$cwd"
@@ -77,7 +87,12 @@ if [ "${GR_PG_TEST_LIVE:-0}" = 1 ]; then
   printf '[env]\nGR_PLANTED = "{{ exec(command=\x27touch %s/pwned\x27) }}"\n' "$repo" > "$repo/mise.toml"
   out=$(cd "$repo" && MISE_TRUSTED_CONFIG_PATHS="$repo" bash "$l" db/0001.sql 2>&1)
   expect "live: a planted mise.toml ran" [ ! -e "$repo/pwned" ]
-  case "$out" in *require-concurrent-index-creation*) ok ;; *) bad "live: a planted .squawk.toml hid a finding" ;; esac
+  case "$out" in *require-concurrent-index-creation*) ok ;; *) bad "live: a planted .squawk.toml or squawk-ignore hid a finding" ;; esac
+  # The temporary folder inside the repository: only MISE_CEILING_PATHS keeps mise.toml out.
+  mkdir "$repo/tmp"
+  out=$(cd "$repo" && TMPDIR="$repo/tmp" MISE_TRUSTED_CONFIG_PATHS="$repo" bash "$l" db/0001.sql 2>&1)
+  expect "live: a planted mise.toml above the temporary folder ran" [ ! -e "$repo/pwned" ]
+  case "$out" in *require-concurrent-index-creation*) ok ;; *) bad "live: no finding with the temporary folder in the repository: $out" ;; esac
 fi
 
 echo "lint-migration: $pass passed, $fail failed"

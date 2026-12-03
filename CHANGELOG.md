@@ -27,10 +27,13 @@ changing the tag in its `layer.yaml` and running `alz build`.
 
 ### Security
 
-- `gr-postgres` 1.1.1: `lint-migration.sh` runs squawk from an empty temporary folder with an
-  empty config, so the repository under review cannot load its `mise.toml`, `.tool-versions`
-  or `.npmrc`, or switch off rules with a `.squawk.toml`. A test proves both, with stubs in CI
-  and live with `GR_PG_TEST_LIVE=1`.
+- `gr-postgres` 1.1.1: `lint-migration.sh` runs squawk from an empty temporary folder with
+  `MISE_CEILING_PATHS` and an empty config, on a copy of each file in its own folder. The
+  repository under review can no longer load its `mise.toml`, `.tool-versions` or `.npmrc`,
+  switch rules off with a `.squawk.toml` or `squawk-ignore` comments (the script names those
+  lines for the review), or make squawk lint a decoy through a glob character in a file name;
+  links and such names are refused. Tests prove each, with stubs in CI and live with
+  `GR_PG_TEST_LIVE=1`.
 
 ## [0.5.0] - 2026-11-26
 
