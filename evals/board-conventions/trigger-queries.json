@@ -1,0 +1,22 @@
+[
+ {"query": "I'm picking up PL-14 from the backlog board now. what's the right way to claim it so nobody else starts it too?", "should_trigger": true},
+ {"query": "file a bug on our Backlog.md board: the export button on the invoices page returns a 500 when the date range is empty", "should_trigger": true},
+ {"query": "what's the difference between a milestone and a sprint label on our backlog board? I want to tag the payment work properly", "should_trigger": true},
+ {"query": "create a backlog task for adding rate limiting to the public API, with acceptance criteria I can check off later", "should_trigger": true},
+ {"query": "I finished TASK-88, tests pass. what do I need to record on the card before I move it to In Review?", "should_trigger": true},
+ {"query": "which labels should this backlog task get? it's a security fix in the auth service, owned by the backend team", "should_trigger": true},
+ {"query": "this hub has sibling repos — how do I update a task on the mobile repo's backlog board from here without cd'ing into it?", "should_trigger": true},
+ {"query": "our backlog tasks keep getting written as one-liners. what makes a good task description and acceptance criteria on the board?", "should_trigger": true},
+ {"query": "what's our definition of done before a backlog task can be marked Done?", "should_trigger": true},
+ {"query": "two agents both moved TASK-31 to In Progress — what's the rule for who owns it, and how do I fix the board?", "should_trigger": true},
+ {"query": "create a Jira epic for the Q3 billing migration and link the existing stories to it", "should_trigger": false},
+ {"query": "set up GitHub Projects with columns Todo / Doing / Done for our open-source repo", "should_trigger": false},
+ {"query": "write a Linear issue template for bug reports with steps to reproduce", "should_trigger": false},
+ {"query": "how do I install Backlog.md with npm and open its web UI?", "should_trigger": false},
+ {"query": "plan next sprint for the team: we have 30 points of capacity and these 12 tasks, what goes in?", "should_trigger": false},
+ {"query": "which agent should take TASK-52, the frontend engineer or the designer?", "should_trigger": false},
+ {"query": "we decided to use Postgres over DynamoDB. write that decision down properly", "should_trigger": false},
+ {"query": "summarise what our team got done this sprint and what went wrong, for the retro", "should_trigger": false},
+ {"query": "write a commit message for this diff that adds pagination to the users endpoint", "should_trigger": false},
+ {"query": "convert this Trello board export (JSON) to a CSV I can open in Excel", "should_trigger": false}
+]

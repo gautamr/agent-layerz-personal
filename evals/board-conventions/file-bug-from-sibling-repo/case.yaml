@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: file-bug-from-sibling-repo
+expected_outcome: |
+  Writes the backlog commands (not run) to file one bug as a Triage task with BACKLOG_CWD=../hub
+  because the session is in a sibling repository: one project, a milestone, type bug, a severity
+  label, observable acceptance criteria, no sprint milestone, no hand edit of files under
+  backlog/, no secrets in the task, and a subtask per extra repository under a parent.
+context:
+  scaffold_script: place-files.sh

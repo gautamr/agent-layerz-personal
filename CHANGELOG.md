@@ -19,6 +19,11 @@ changing the tag in its `layer.yaml` and running `alz build`.
   (vacuum 0.41.0 for lint, oasdiff 1.38.0 for breaking changes).
 - The `api-architect` agent (designs contracts) and the read-only `api-review` agent (scored
   reviews), and evaluation cases for the skill.
+- CI runs `alz lint --layer .` with alz 0.6.0, installed from its GitHub release after checking
+  the archive's SHA-256 and its build attestation (workflow, tag and commit).
+- CONTRIBUTING says how skills and agents are versioned, deprecated and kept fresh, what to run
+  before a release, and how a third-party skill is taken in; `evals/run-task-evals.sh` runs a
+  skill's task cases against that skill.
 
 ### Changed
 

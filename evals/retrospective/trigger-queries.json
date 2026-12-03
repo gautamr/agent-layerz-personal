@@ -1,0 +1,22 @@
+[
+ {"query": "run the retrospective for sprint 7 from the board", "should_trigger": true},
+ {"query": "how are the agents doing this week? first-time pass rate, rework and anything they keep getting wrong", "should_trigger": true},
+ {"query": "the reviewer keeps flagging the same missing tests on backend tasks. turn that into something that stops it happening again", "should_trigger": true},
+ {"query": "end of sprint: what went well, what didn't, and what should change in our layers?", "should_trigger": true},
+ {"query": "do a weekly retro of the board: tasks done, blocked reviews, unnecessary escalations to me", "should_trigger": true},
+ {"query": "agents escalated to me 11 times this week, most of them pointless. analyse and fix the root cause", "should_trigger": true},
+ {"query": "which corrections repeated this sprint, and should they go to the repo layer or the personal layer?", "should_trigger": true},
+ {"query": "close out the sprint with a retrospective and file follow-up tasks", "should_trigger": true},
+ {"query": "look at rework on the board for the last two weeks and tell me why tasks bounced back from review", "should_trigger": true},
+ {"query": "retro time — use the board evidence, not opinions", "should_trigger": true},
+ {"query": "write a postmortem for yesterday's 2-hour outage of the payment API", "should_trigger": false},
+ {"query": "plan sprint 8 from the backlog", "should_trigger": false},
+ {"query": "triage the 6 new bugs in Triage", "should_trigger": false},
+ {"query": "give me icebreaker ideas for a team retrospective meeting", "should_trigger": false},
+ {"query": "summarise this git log into release notes", "should_trigger": false},
+ {"query": "what's a good template for a blameless incident review?", "should_trigger": false},
+ {"query": "record the decision to change the review process", "should_trigger": false},
+ {"query": "create a dashboard of PR cycle time from GitHub", "should_trigger": false},
+ {"query": "explain the Start-Stop-Continue retrospective format", "should_trigger": false},
+ {"query": "write performance review feedback for a junior developer", "should_trigger": false}
+]

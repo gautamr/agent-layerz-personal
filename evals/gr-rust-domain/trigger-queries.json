@@ -1,0 +1,22 @@
+[
+ {"query": "design the order aggregate for our Rust checkout service: orders, payments and shipments, with domain events", "should_trigger": true},
+ {"query": "we're building a back-office claims system in Rust. how do I model the claim lifecycle so invalid transitions can't compile?", "should_trigger": true},
+ {"query": "split our Rust monolith into bounded contexts: billing, catalog and fulfilment. where do the boundaries go?", "should_trigger": true},
+ {"query": "write the decide and evolve functions for a Rust subscription aggregate: start, pause, resume, cancel", "should_trigger": true},
+ {"query": "our Rust service calls Postgres from inside domain functions. how do I put this behind ports and adapters?", "should_trigger": true},
+ {"query": "how should two Rust bounded contexts talk: shared types, events, or an anti-corruption layer?", "should_trigger": true},
+ {"query": "model money and currency in our Rust invoicing domain so we never add EUR to USD", "should_trigger": true},
+ {"query": "review this Rust aggregate: it holds a database pool and sends emails from apply()", "should_trigger": true},
+ {"query": "in our Rust loan-origination service, where should the consistency boundary be between application and underwriting?", "should_trigger": true},
+ {"query": "event-source the shopping cart in our Rust backend: commands, events, and rebuilding state", "should_trigger": true},
+ {"query": "write a Rust CLI that counts words in a file", "should_trigger": false},
+ {"query": "build a Rust compiler pass that folds constant expressions", "should_trigger": false},
+ {"query": "design the order aggregate for our TypeScript NestJS checkout service", "should_trigger": false},
+ {"query": "explain DDD bounded contexts in general terms for a talk, no code", "should_trigger": false},
+ {"query": "model the order lifecycle in Java with Spring and JPA entities", "should_trigger": false},
+ {"query": "write a Rust parser for a small config language using nom", "should_trigger": false},
+ {"query": "optimise this Rust image resize loop with SIMD", "should_trigger": false},
+ {"query": "design a Kafka topic layout for order events", "should_trigger": false},
+ {"query": "write a Rust wasm module for a browser game", "should_trigger": false},
+ {"query": "set up cargo workspaces for three Rust crates", "should_trigger": false}
+]
