@@ -25,6 +25,13 @@ changing the tag in its `layer.yaml` and running `alz build`.
 - `review-bash-guard` also restricts `api-review` to the two `gr-api-design` scripts; each
   reviewer may run only its own skill's scripts.
 
+### Security
+
+- `gr-postgres` 1.1.1: `lint-migration.sh` runs squawk from an empty temporary folder with an
+  empty config, so the repository under review cannot load its `mise.toml`, `.tool-versions`
+  or `.npmrc`, or switch off rules with a `.squawk.toml`. A test proves both, with stubs in CI
+  and live with `GR_PG_TEST_LIVE=1`.
+
 ## [0.5.0] - 2026-11-26
 
 The first public release: personal defaults, role agents, the delivery kit (delivery protocol,
