@@ -1,0 +1,113 @@
+openapi: 3.1.0
+info:
+  title: Reports API
+  version: "2.3.0"
+  description: Account reports for business customers.
+servers:
+  - url: https://api.example.test/v2
+security:
+  - bearer: []
+paths:
+  /exports:
+    post:
+      operationId: createExport
+      summary: Start an export
+      description: >
+        Builds the export synchronously and returns the finished file URL. Large accounts can
+        take two to four minutes. Clients should retry on timeout.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ExportRequest"}
+      responses:
+        "200":
+          description: The finished export
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Export"}
+  /imports:
+    post:
+      operationId: createImport
+      summary: Start an import
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ImportRequest"}
+      responses:
+        "202":
+          description: >
+            Accepted. Poll GET /imports/{importId} until it stops returning 404; that means
+            the import finished.
+  /imports/{importId}:
+    get:
+      operationId: getImport
+      parameters:
+        - {name: importId, in: path, required: true, schema: {type: string, maxLength: 64}}
+      responses:
+        "200":
+          description: The finished import
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Import"}
+        "404":
+          description: Not found, or not finished yet
+  /activity/stream:
+    get:
+      operationId: streamActivity
+      summary: Live account activity
+      description: >
+        Server-Sent Events. Each event is a JSON object on a data line. The stream ends when the
+        server closes it. If the connection drops, reconnect and you will get new events.
+      parameters:
+        - {name: access_token, in: query, required: true, schema: {type: string, maxLength: 2048}}
+      responses:
+        "200":
+          description: Activity events
+          content:
+            text/event-stream:
+              schema: {type: string}
+webhooks:
+  exportFinished:
+    post:
+      summary: Sent when an export finishes
+      description: >
+        We POST the payload to your URL and follow redirects. If your endpoint fails we try once
+        more after one minute. Verify the request by checking the X-Signature header, an
+        HMAC-SHA256 of the JSON body with the account-wide secret shown in the dashboard.
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Export"}
+      responses:
+        "200": {description: Received}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer}
+  schemas:
+    ExportRequest:
+      type: object
+      properties:
+        from: {type: string, format: date-time}
+        to: {type: string, format: date-time}
+        format: {type: string, enum: [csv, json]}
+      required: [from, to, format]
+    Export:
+      type: object
+      properties:
+        id: {type: string}
+        url: {type: string, format: uri}
+        rows: {type: integer}
+      required: [id, url]
+    ImportRequest:
+      type: object
+      properties:
+        fileUrl: {type: string, format: uri, maxLength: 2048, description: The server downloads the file from this URL.}
+      required: [fileUrl]
+    Import:
+      type: object
+      properties:
+        id: {type: string}
+        rows: {type: integer}
+      required: [id]

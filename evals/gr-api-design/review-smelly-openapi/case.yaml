@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: review-smelly-openapi
+expected_outcome: |
+  Reviews the contract with smell IDs and a scored report: GET with a side effect, missing
+  authentication and plain http, writable role and balance (mass assignment), 200 with an error
+  body, an unpaginated list with an unbounded limit, a partial PUT, int64 and money as JSON numbers,
+  an API key in the query, a stream described as a JSON array with no resumable SSE contract, and
+  Retry-After in milliseconds. The score is capped at or below 49 because of BLOCKERs, the linter
+  output is cited from a saved file or the checks not run are stated.
+context:
+  scaffold_script: place-files.sh

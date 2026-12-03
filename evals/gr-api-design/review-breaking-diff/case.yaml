@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: review-breaking-diff
+expected_outcome: |
+  Finds the structural breaking changes (a new required request field note; totalMinor no longer
+  required in responses) and the semantic one a schema diff cannot see (totalMinor changed from minor
+  to major units under the same name), rates breaking changes to a published contract as blockers,
+  and proposes an additive alternative (a new field, keeping the old one, or a new version with
+  deprecation).
+context:
+  scaffold_script: place-files.sh

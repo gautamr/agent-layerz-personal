@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: design-sse-order-tracking
+expected_outcome: |
+  Designs a Server-Sent Events endpoint for order tracking with a typed event list, event ids,
+  Last-Event-ID resumption within a stated replay window, heartbeats, a terminal event and an error
+  event, a must-ignore rule for unknown events, authentication that a browser EventSource can use,
+  disconnect not treated as cancel, buffering disabled, and an OpenAPI 3.2 itemSchema description,
+  with a status resource or polling fallback.
+context:
+  scaffold_script: place-files.sh

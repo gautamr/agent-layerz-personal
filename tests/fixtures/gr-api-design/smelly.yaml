@@ -1,0 +1,87 @@
+openapi: 3.1.0
+info:
+  title: Shop API
+  version: "1"
+servers:
+  - url: http://api.example.test
+paths:
+  /getUsers:
+    get:
+      operationId: getUsers
+      parameters:
+        - {name: limit, in: query, schema: {type: integer}}
+      responses:
+        "200":
+          description: All users
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/User"}
+  /users/{id}/delete:
+    get:
+      operationId: deleteUser
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Result"}
+  /users:
+    post:
+      operationId: createUser
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/User"}
+      responses:
+        "200":
+          description: Created, or an error with success false
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Result"}
+  /users/{id}:
+    put:
+      operationId: updateUser
+      description: Only the fields you send are changed.
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/User"}
+      responses:
+        "200": {description: Updated}
+  /orders/{id}/events:
+    get:
+      operationId: orderEvents
+      description: Streams order updates as they happen.
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+        - {name: api_key, in: query, schema: {type: string}}
+      responses:
+        "200":
+          description: Updates
+          content:
+            application/json:
+              schema: {type: array, items: {type: object}}
+        "429":
+          description: Too many requests. Retry-After gives the wait in milliseconds.
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id: {type: integer, format: int64}
+        user_name: {type: string}
+        emailAddress: {type: string}
+        role: {type: string, enum: [user, admin]}
+        balance: {type: number}
+        created: {type: integer, description: Creation time.}
+    Result:
+      type: object
+      properties:
+        success: {type: boolean}
+        error: {type: string}

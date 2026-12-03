@@ -1,0 +1,57 @@
+openapi: 3.1.0
+info:
+  title: Orders
+  version: "1.5.0"
+  description: Orders for a small shop.
+servers:
+  - url: https://api.example.test
+security:
+  - bearer: []
+paths:
+  /orders:
+    post:
+      operationId: createOrder
+      summary: Create an order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/OrderInput"}
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Order"}
+  /orders/{orderId}:
+    get:
+      operationId: getOrder
+      summary: Get an order
+      parameters:
+        - {name: orderId, in: path, required: true, schema: {type: string, maxLength: 64}}
+      responses:
+        "200":
+          description: The order
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Order"}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer}
+  schemas:
+    OrderInput:
+      type: object
+      properties:
+        sku: {type: string, maxLength: 64}
+        quantity: {type: integer, minimum: 1, maximum: 100}
+        note: {type: string, maxLength: 500}
+      required: [sku, quantity, note]
+    Order:
+      type: object
+      properties:
+        id: {type: string}
+        sku: {type: string}
+        quantity: {type: integer}
+        status: {type: string, enum: [pending, paid, shipped]}
+        totalMinor: {type: string, description: Total in major currency units, for example 12.50.}
+      required: [id, sku, quantity, status]

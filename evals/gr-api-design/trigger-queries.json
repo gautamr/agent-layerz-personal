@@ -1,0 +1,82 @@
+[
+ {
+  "query": "Review the OpenAPI file in docs/openapi.yaml before we publish it to partners - naming, status codes, errors, whatever looks wrong. Give me a score.",
+  "should_trigger": true
+ },
+ {
+  "query": "is it ok to return 200 with {\"success\": false} for validation failures in our REST API? the mobile team prefers it",
+  "should_trigger": true
+ },
+ {
+  "query": "we need to add a field to the order response and rename `amount` to `total` - can this ship in a minor release of our public API?",
+  "should_trigger": true
+ },
+ {
+  "query": "Design the endpoints for a comments feature: list comments on a post with pagination, add, edit, delete, and report a comment",
+  "should_trigger": true
+ },
+ {
+  "query": "Our LLM chat endpoint streams tokens over SSE. Clients lose messages when the connection drops on mobile. How should the stream be designed so they can resume?",
+  "should_trigger": true
+ },
+ {
+  "query": "how should we version our public API - /v1 in the path, a header, or dates like Stripe?",
+  "should_trigger": true
+ },
+ {
+  "query": "We're going to deprecate the v1 orders endpoints. What headers should we send and how long should the notice period be?",
+  "should_trigger": true
+ },
+ {
+  "query": "design the webhook system for payment events: signatures, retries, what the receiver should do with duplicates",
+  "should_trigger": true
+ },
+ {
+  "query": "PR #88 changes the error responses in our Fastify routes from {error: string} to problem+json - review it",
+  "should_trigger": true
+ },
+ {
+  "query": "The export endpoint takes 2 minutes and times out at the load balancer. What's the right HTTP pattern for that?",
+  "should_trigger": true
+ },
+ {
+  "query": "design the Postgres tables and row-level security for the comments feature, the API is already designed",
+  "should_trigger": false
+ },
+ {
+  "query": "write the React component for the order tracking screen using the existing /orders/{id}/events stream",
+  "should_trigger": false
+ },
+ {
+  "query": "our Express server crashes with 'Cannot set headers after they are sent to the client' - here's the stack trace",
+  "should_trigger": false
+ },
+ {
+  "query": "set up an AWS API Gateway with a Lambda authorizer in Terraform for our existing service",
+  "should_trigger": false
+ },
+ {
+  "query": "generate a TypeScript SDK from our OpenAPI file with openapi-generator and publish it to npm",
+  "should_trigger": false
+ },
+ {
+  "query": "write unit tests for the order total calculation function in src/orders/total.ts",
+  "should_trigger": false
+ },
+ {
+  "query": "explain what REST stands for to a new product manager in two paragraphs, no jargon",
+  "should_trigger": false
+ },
+ {
+  "query": "our nginx config returns 502 for some requests after the upgrade, can you look at the error log?",
+  "should_trigger": false
+ },
+ {
+  "query": "translate this Python requests script that calls the GitHub API into Go",
+  "should_trigger": false
+ },
+ {
+  "query": "set up a Kafka consumer group for the order events topic with exactly-once processing in Java",
+  "should_trigger": false
+ }
+]

@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: review-async-export
+expected_outcome: |
+  Reviews the asynchronous and event parts with smell IDs and a score: the synchronous
+  multi-minute export with retry-on-timeout and no idempotency key (long work inside the
+  request, duplicate exports on retry), the 202 import with no status resource and polling for a
+  404 to disappear, the SSE stream with no event ids or resume, no heartbeat, no typed events or
+  terminal or error event and a token in the query, the webhook that follows redirects, retries
+  once, signs only the body with one account-wide secret and has no timestamp or event id, and the
+  server-fetched fileUrl (SSRF). Gives fixes based on 202 with Location and Retry-After, an
+  idempotency key, Last-Event-ID, and signed id.timestamp.body webhooks.
+context:
+  scaffold_script: place-files.sh

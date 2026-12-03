@@ -12,6 +12,18 @@ changing the tag in its `layer.yaml` and running `alz build`.
 - README, CONTRIBUTING, SECURITY, a code of conduct, issue and pull request templates, and CI
   that runs the hook tests, shellcheck and a secret scan of the whole history.
 - A Backlog.md board in `backlog/` for this layer's own work (task IDs `PL-<n>`).
+- The `gr-api-design` skill for designing, reviewing and scoring HTTP API contracts (REST,
+  Server-Sent Events, webhooks, long-running operations; notes for GraphQL and gRPC): a smell
+  catalogue with 91 stable IDs, a scoring model that separates evidence from judgement, a review
+  checklist and report template, a bibliography of about 280 entries (some sources under two keys), and pinned evidence scripts
+  (vacuum 0.41.0 for lint, oasdiff 1.38.0 for breaking changes).
+- The `api-architect` agent (designs contracts) and the read-only `api-review` agent (scored
+  reviews), and evaluation cases for the skill.
+
+### Changed
+
+- `review-bash-guard` also restricts `api-review` to the two `gr-api-design` scripts; each
+  reviewer may run only its own skill's scripts.
 
 ## [0.5.0] - 2026-11-26
 

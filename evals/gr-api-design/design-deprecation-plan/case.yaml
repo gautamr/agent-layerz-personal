@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: design-deprecation-plan
+expected_outcome: |
+  Writes a deprecation plan for the v1 orders list using RFC 9745 Deprecation with @epoch
+  syntax, an RFC 8594 Sunset date not earlier than it, a Link rel=deprecation to the guide, a
+  published window counted from when v2 reaches parity, usage measurement before removal, a
+  changelog and migration guide, and 410 after removal.
+context:
+  scaffold_script: place-files.sh
