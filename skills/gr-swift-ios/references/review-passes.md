@@ -155,7 +155,13 @@ A fresh agent, which did not produce the candidates, checks each one:
    value already on the main actor, is the invariant enforced elsewhere, is the API available on
    the deployment target, does a suppression comment state the reason?
 3. Where a mechanical check exists, it uses it: the compiler diagnostic in the evidence, an Xcode
-   per-file diagnostics tool, a search for other uses of a "dead" symbol.
+   per-file diagnostics tool, a search for other uses of a "dead" symbol. For an isolation
+   question ("does this run on the main actor?"), the Swift toolchain alone (no Xcode needed) can
+   settle it: compile and run a small probe in a scratch folder that copies the pattern with the
+   target's settings (for example `swiftc -swift-version 5 -default-isolation MainActor
+   -enable-upcoming-feature NonisolatedNonsendingByDefault probe.swift`) and prints
+   `Thread.isMainThread`. The probe copies the pattern, never the project's code, and the report
+   says which settings it used.
 4. Verdict per candidate: **confirmed**, **corrected** (location, severity or fix changed, with
    the reason), **rejected** (with the reason), or **unsure** (becomes a question, unscored).
    Severity may only go down in verification unless new evidence appears.
