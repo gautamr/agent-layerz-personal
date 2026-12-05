@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: review-walk-feature
+expected_outcome: |
+  A multi-pass review in review.md of a small SwiftUI walk feature with stable smell IDs and
+  file:line locations: the location API used without its usage string and no privacy manifest
+  while UserDefaults is used; an auth token in UserDefaults; a continuation that can resume twice;
+  a Timer and a Combine sink that capture self strongly in a long-lived ViewModel; a
+  DateFormatter built in the view body; a persistence model and a raw Double distance used as the
+  domain model with business rules in the view; a non-exhaustive switch over an owned enum; and
+  try! on decoded data. Tool evidence is cited from saved output or listed as not run, the score is
+  capped by the BLOCKERs, and nothing is invented about builds or tests that did not run.
+context:
+  scaffold_script: place-files.sh
