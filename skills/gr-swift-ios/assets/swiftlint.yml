@@ -1,0 +1,118 @@
+# SwiftLint 0.65.1 configuration for reviews (gr-swift-ios). It favours rules that find defects,
+# crashes, leaks, concurrency mistakes and measurable performance costs over taste: formatting
+# belongs to the project's formatter. It is a review lens, not a CI gate, so it is not `strict`;
+# a project adopting it for CI adds `strict: true` and a baseline file for legacy code.
+# Custom rules are regex-only, so they can match inside comments and strings: confirm by reading.
+# Without Xcode, SwiftLint runs with --disable-sourcekit and skips all custom rules; the audit
+# script's signal index covers the same patterns.
+excluded: [Pods, Carthage, .build, DerivedData, SourcePackages, "**/Generated", "**/*.generated.swift"]
+allow_zero_lintable_files: true
+disabled_rules:
+  - trailing_comma
+  - opening_brace
+  - statement_position          # formatter-owned; needs SourceKit
+  - todo                        # counted by the audit script instead
+opt_in_rules:
+  # correctness and crash safety
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - fatal_error_message
+  - unhandled_throwing_task     # Task { try ... } drops the error
+  - async_without_await
+  - incompatible_concurrency_annotation
+  - unowned_variable_capture
+  - weak_delegate
+  - discarded_notification_center_observer
+  - identical_operands
+  - unused_parameter
+  - variable_shadowing
+  - overridden_super_call
+  - prohibited_super_call
+  - raw_value_for_camel_cased_codable_enum
+  - untyped_error_in_catch
+  - private_swiftui_state       # @State and @StateObject are owned by the view
+  - private_subject
+  - lower_acl_than_parent
+  - redundant_nil_coalescing
+  - unneeded_escaping
+  - unneeded_throws_rethrows
+  - discouraged_assert
+  - discouraged_optional_boolean
+  - discouraged_optional_collection
+  - legacy_objc_type
+  - legacy_uigraphics_function
+  - return_value_from_void_function
+  - expiring_todo
+  # tests
+  - empty_xctest_method
+  - balanced_xctest_lifecycle
+  - test_case_accessibility
+  - final_test_case
+  # accessibility and localisation
+  - accessibility_label_for_image
+  - accessibility_trait_for_button
+  - nslocalizedstring_key
+  # performance
+  - contains_over_filter_count
+  - contains_over_filter_is_empty
+  - contains_over_first_not_nil
+  - contains_over_range_nil_comparison
+  - empty_collection_literal
+  - empty_count
+  - empty_string
+  - first_where
+  - last_where
+  - flatmap_over_map_reduce
+  - reduce_into
+  - sorted_first_last
+  # idiom
+  - toggle_bool
+  - shorthand_optional_binding
+  - prefer_key_path
+  - convenience_type
+  - pattern_matching_keywords
+  - superfluous_else
+  - yoda_condition
+  - closure_body_length
+  - enum_case_associated_values_count
+analyzer_rules:                 # swiftlint analyze, from a clean xcodebuild log (build script)
+  - unused_import
+  - capture_variable
+  - typesafe_array_init
+line_length: { warning: 140, error: 200, ignores_urls: true, ignores_comments: true, ignores_interpolated_strings: true }
+file_length: { warning: 500, error: 1000, ignore_comment_only_lines: true }
+type_body_length: { warning: 300, error: 500 }
+function_body_length: { warning: 60, error: 120 }
+closure_body_length: { warning: 40, error: 80 }
+cyclomatic_complexity: { warning: 10, error: 20, ignores_case_statements: true }
+function_parameter_count: { warning: 5, error: 8, ignores_default_parameters: true }
+nesting: { type_level: 2, function_level: 3 }
+large_tuple: { warning: 2, error: 3 }
+identifier_name: { min_length: { warning: 2 }, excluded: [id, x, y, z, i, j, to, at, db, ui, ok] }
+force_cast: error
+force_try: error
+custom_rules:
+  unchecked_sendable:
+    regex: "@unchecked\\s+Sendable"
+    message: "@unchecked Sendable opts out of data-race checking: make the type Sendable, use an actor or Mutex, or document the invariant that makes it safe"
+    severity: warning
+  nonisolated_unsafe:
+    regex: "nonisolated\\(unsafe\\)"
+    message: "nonisolated(unsafe) opts out of data-race checking: document why access is safe, or protect the state"
+    severity: warning
+  task_detached:
+    regex: "Task\\.detached"
+    message: "Task.detached drops priority, task-locals and cancellation propagation; prefer a structured task, or a @concurrent function for work off the main actor"
+    severity: warning
+  print_in_app_code:
+    regex: "^\\s*(print|debugPrint|dump)\\("
+    message: "Use os.Logger with privacy annotations; print ships to release builds and can leak personal data"
+    severity: warning
+  dispatch_semaphore:
+    regex: "DispatchSemaphore\\("
+    message: "Blocking waits deadlock or starve the cooperative pool when mixed with async/await"
+    severity: warning
+  file_literal:
+    regex: "#file\\b"
+    message: "#file embeds full build paths in the binary; use #fileID"
+    severity: warning
