@@ -7,6 +7,23 @@ changing the tag in its `layer.yaml` and running `alz build`.
 
 ## [Unreleased]
 
+### Added
+
+- The `gr-swift-ios` skill (1.0.0) for writing and reviewing Swift and iOS code: a multi-pass
+  review (pinned tools, then independent lenses for architecture and Domain-Driven Design,
+  idiomatic and functional Swift, SwiftUI, concurrency, memory, performance, OWASP MASVS security
+  and App Store privacy, testing and delivery, then adversarial verification and a scored report),
+  a smell catalogue with stable IDs, a scoring model that separates evidence from judgement, and a
+  dated source registry with a watch list for keeping it current. Evidence scripts: a static audit
+  of build settings, plists, entitlements, the privacy manifest, packages, schemes and CI (offline,
+  runs no project code); SwiftLint 0.65.1 and the project's formatter; osv-scanner 2.7.1 over
+  `Package.resolved`; and, only when the owner exports `GR_IOS_ALLOW_BUILD=1`, a strict-diagnostics
+  build, tests with coverage, and a Periphery 3.8.0 dead-code scan.
+- The read-only `ios-review` agent and the `/review-ios` command that runs the passes in parallel
+  fresh contexts. `review-bash-guard` now also limits `ios-review` to the skill's scripts and
+  refuses the build opt-in on the command line.
+- CI shellchecks the skills' scripts too.
+
 ## [0.7.0] - 2026-12-03
 
 The quality gate for skills and agents, and the `gr-api-design` skill.
