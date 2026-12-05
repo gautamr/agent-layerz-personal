@@ -164,7 +164,16 @@ def effective(row, key):
     return None
 
 target_rows = [r for r in settings_rows if r["owner"] != "project"]
-is_release = lambda r: re.search(r"release|prod|appstore", r["config"], re.I) is not None
+# A configuration ships if its name says so or if any shared scheme archives it (archives go to
+# TestFlight and the App Store, whatever the configuration is called).
+archived_by = {}
+for p in [x for x in all_files if x.endswith(".xcscheme") and "xcshareddata" in x]:
+    m = re.search(r'<ArchiveAction[^>]*?buildConfiguration\s*=\s*"([^"]+)"', read(p) or "", re.S)
+    if m:
+        archived_by.setdefault(m.group(1), []).append(os.path.basename(p)[:-len(".xcscheme")])
+is_release = lambda r: re.search(r"release|prod|appstore", r["config"], re.I) is not None or r["config"] in archived_by
+def shipped(r):
+    return " (archived by scheme %s)" % ", ".join(archived_by[r["config"]]) if r["config"] in archived_by and not re.search(r"release|prod|appstore", r["config"], re.I) else ""
 
 swift_versions = {}
 for r in target_rows:
@@ -194,20 +203,21 @@ if target_rows and not any((effective(r, "SWIFT_TREAT_WARNINGS_AS_ERRORS") or ("
     add("BLD-03", "MINOR", rel(projects[0]) if projects else ".", "No target treats Swift warnings as errors in any configuration; warnings (including concurrency diagnostics) accumulate silently. Enable SWIFT_TREAT_WARNINGS_AS_ERRORS in CI or for Release.")
 
 for r in target_rows:
-    if not is_release(r):
+    # Test bundles never ship; judge the configurations of what does.
+    if not is_release(r) or re.search(r"test", targets.get(r["owner"], {}).get("type", ""), re.I):
         continue
     for key, bad, why in (("ENABLE_TESTABILITY", "YES", "exports internal symbols and blocks optimisation in a shipping build"),
                           ("SWIFT_OPTIMIZATION_LEVEL", "-Onone", "ships an unoptimised binary"),
                           ("GCC_OPTIMIZATION_LEVEL", "0", "ships unoptimised C/Objective-C code")):
         v = effective(r, key)
         if v and v[0] == bad:
-            add("BLD-04", "MAJOR", v[1], "%s = %s in %s/%s: %s." % (key, bad, r["owner"], r["config"], why))
+            add("BLD-04", "MAJOR", v[1], "%s = %s in %s/%s%s: %s." % (key, bad, r["owner"], r["config"], shipped(r), why))
     v = effective(r, "SWIFT_ACTIVE_COMPILATION_CONDITIONS")
     if v and re.search(r"\bDEBUG\b", v[0]):
-        add("BLD-04", "MAJOR", v[1], "DEBUG compilation condition set in %s/%s: #if DEBUG code ships." % (r["owner"], r["config"]))
+        add("BLD-04", "MAJOR", v[1], "DEBUG compilation condition set in %s/%s%s: #if DEBUG code ships." % (r["owner"], r["config"], shipped(r)))
     v = effective(r, "DEBUG_INFORMATION_FORMAT")
     if v and v[0] != "dwarf-with-dsym" and targets.get(r["owner"], {}).get("type", "").endswith("application"):
-        add("BLD-05", "MINOR", v[1], "%s/%s does not produce dSYMs (%s): crash reports cannot be symbolicated." % (r["owner"], r["config"], v[0]))
+        add("BLD-05", "MINOR", v[1], "%s/%s%s does not produce dSYMs (%s): crash reports cannot be symbolicated." % (r["owner"], r["config"], shipped(r), v[0]))
 
 for r in settings_rows:
     v = effective(r, "ENABLE_USER_SCRIPT_SANDBOXING")
@@ -347,7 +357,7 @@ for p in entitlements:
     if data.get("get-task-allow") is True:
         add("SEC-06", "MINOR", rel(p), "get-task-allow is set in a committed entitlements file: debuggers can attach; signing should set it only for development builds.")
     if "com.apple.developer.default-data-protection" not in data:
-        add("SEC-07", "INFO", rel(p), "No default data protection entitlement: files default to 'complete until first user authentication'. Consider NSFileProtectionComplete for files holding personal data.")
+        add("SEC-07", "INFO", rel(p), "No default data protection entitlement: files default to 'complete until first user authentication'. For personal data, use Complete on files never written while the device is locked, and CompleteUnlessOpen for files a background task or location update writes (Complete would make those writes fail).")
 
 # ---------------------------------------------------------------- privacy manifest
 REQUIRED_REASON = [
