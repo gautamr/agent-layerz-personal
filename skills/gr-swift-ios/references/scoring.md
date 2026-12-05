@@ -67,7 +67,18 @@ many sites):
 | MINOR | 10 | +2.5, at most +5 | same |
 | INFO | 0 | 0 | |
 
-Category score = max(0, 100 - deductions). Overall = sum(weight x category score) / 100.
+**Diff mode**: category score = max(0, 100 - D), where D is the category's total deduction.
+
+**Full review**: category score = 100 x 100 / (100 + D / s), where s = max(1, L / 10,000) and L is
+the number of non-test source lines reviewed. Two reasons, both found by using the skill on a
+real 30,000-line app, where the diff formula put seven of nine categories at exactly 0 and made
+the number useless for tracking:
+- *Size.* A large app has more of everything; dividing by size compares finding density, which
+  is how studies of iOS code smells compare apps of different sizes [D-RAHKEMA-QUASOQ20].
+- *Saturation.* The curve never reaches 0, so every fix still moves the score: one MAJOR fixed in
+  a category at D/s = 100 lifts it from 50 to about 57. The constant 100 is judgement.
+
+In both modes, overall = sum(weight x category score) / 100, then the caps of §4.
 
 A tool rule with hundreds of hits is one finding (its worst instance's severity) with a site count,
 so a large codebase is not punished for size. The ratios (3:1 MAJOR to MINOR, bounded repetition)
@@ -120,9 +131,14 @@ BLOCKER (PRV-03, a protected API without its usage string, high), three MAJOR in
 and four MINOR in DSGN, one MAJOR in DLVR (CI-02), and assorted MINOR elsewhere; tests, coverage
 and dead code did not run.
 
-- SECP: 100 - 60 = 40. CONC: 100 - 3 x 30 x 0.75 = 32.5 (medium confidence, reading only).
-- DSGN: 100 - 2 x 30 x 0.75 - 4 x 10 = 15. DLVR: 70. Others as found.
-- Weighted sum, say, 58; caps: a verified BLOCKER (49) and CONC below 40 (69) apply, so the
-  overall is **49, grade F**, with TEST, PERF and MNT marked partial.
-- The verdict line says what would lift it: add the usage string (removes the 49 cap), then the
-  concurrency findings.
+The app has 20,000 non-test lines, so s = 2.
+
+- SECP: D = 60, D/s = 30, score 100 x 100 / 130 = 77. CONC: D = 3 x 30 x 0.75 = 67.5 (medium
+  confidence, reading only), D/s = 33.75, score 75. DSGN: D = 2 x 22.5 + 4 x 10 = 85, score 70.
+  DLVR: D = 30, score 87. Others as found.
+- Weighted sum, say, 78; cap: a verified BLOCKER (49), so the overall is **49, grade F**, with
+  TEST, PERF and MNT marked partial.
+- The verdict line says what would lift it: add the usage string removes the 49 cap and the score
+  becomes the weighted sum (78, grade B); each concurrency fix then adds about a point.
+- The same findings in a diff review would be scored with the diff formula: one MAJOR leaves a
+  category at 70, one BLOCKER at 40, and the gate fails.
