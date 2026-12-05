@@ -6,6 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-05T18:30:00Z'
+updated_date: '2026-12-05T19:16:00Z'
 labels:
   - skill
   - agent
@@ -22,8 +23,14 @@ A skill and a read-only reviewer agent for Swift and iOS code: a deterministic p
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 skills/gr-swift-ios with references, scripts and a sources file with access dates
-- [ ] #2 ios-review agent and a /review-ios command that runs the passes; review-bash-guard allows only the skill's scripts
-- [ ] #3 Tests for the scripts and the guard; trigger evals and at least one task case
+- [x] #1 skills/gr-swift-ios with references, scripts and a sources file with access dates
+- [x] #2 ios-review agent and a /review-ios command that runs the passes; review-bash-guard allows only the skill's scripts
+- [x] #3 Tests for the scripts and the guard; trigger evals and at least one task case
 - [ ] #4 Used through alz on a real iOS app, with the findings recorded
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Built on feat/gr-swift-ios-review: skill (250 smells, 296 dated sources, watch list), 5 scripts (audit/lint/deps offline or pinned; build/deadcode opt-in via GR_IOS_ALLOW_BUILD=1), ios-review agent, /review-ios command, guard + tests (gr-swift-ios 59/59 with live lint, review-bash-guard 171/171), trigger evals 10/10 and the review-walk-feature task case (not yet run: it calls a model). alz build of a real iOS app at this branch's commit installs the skill, agent and command. ios-build.sh and ios-deadcode.sh are untested live: this machine has only the Command Line Tools (no Xcode).
+<!-- SECTION:NOTES:END -->
