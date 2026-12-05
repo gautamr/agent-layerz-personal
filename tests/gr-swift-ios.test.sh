@@ -153,6 +153,16 @@ for expect in "[BLD-01] MAJOR" "[BLD-02] MAJOR" "[BLD-04] MAJOR" "[BLD-07] MAJOR
   case "$audit" in *"$expect"*) ok ;; *) bad "audit did not report $expect" ;; esac
 done
 case "$audit" in *q7Zr2Lm9Xw4Tp*) bad "audit printed a secret value" ;; *) ok ;; esac
+# A configuration that a shared scheme archives ships, whatever it is called.
+cp -R "$t/app" "$t/app2"
+mkdir -p "$t/app2/Smelly.xcodeproj/xcshareddata/xcschemes"
+printf '<?xml version="1.0" encoding="UTF-8"?>\n<Scheme>\n   <ArchiveAction\n      buildConfiguration = "Debug"\n      revealArchiveInOrganizer = "YES">\n   </ArchiveAction>\n</Scheme>\n' \
+  > "$t/app2/Smelly.xcodeproj/xcshareddata/xcschemes/Smelly Beta.xcscheme"
+sed -i.bak 's/IPHONEOS_DEPLOYMENT_TARGET = 17.0;/IPHONEOS_DEPLOYMENT_TARGET = 17.0;\n\t\t\t\tSWIFT_OPTIMIZATION_LEVEL = "-Onone";/' "$t/app2/Smelly.xcodeproj/project.pbxproj"
+python3 -I -c 'import sys; p=sys.argv[1]; s=open(p).read().replace("\\n\\t\\t\\t\\t", "\n\t\t\t\t"); open(p, "w").write(s)' "$t/app2/Smelly.xcodeproj/project.pbxproj"
+audit2=$(bash "$s/ios-audit.sh" "$t/app2" 2>&1)
+case "$audit2" in *"[BLD-04] MAJOR"*"Smelly/Debug (archived by scheme Smelly Beta)"*) ok ;; *) bad "audit missed the debug configuration archived by a scheme"; echo "$audit2" | grep BLD ;; esac
+case "$audit2" in *"[CI-01]"*) bad "audit reported CI-01 although a shared scheme exists" ;; *) ok ;; esac
 
 # 4. Live lint (opt-in).
 if [ "${GR_IOS_TEST_LIVE:-0}" = 1 ]; then
