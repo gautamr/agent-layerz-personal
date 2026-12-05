@@ -11,6 +11,12 @@
 #   api-review (gr-api-design):
 #     [VAR=value ...] [bash] <repo>/.claude/skills/gr-api-design/scripts/api-lint.sh FILE.(yaml|yml|json)
 #     [VAR=value ...] [bash] <repo>/.claude/skills/gr-api-design/scripts/api-diff.sh BASE REVISION
+#   ios-review (gr-swift-ios):
+#     [VAR=value ...] [bash] <repo>/.claude/skills/gr-swift-ios/scripts/ios-audit.sh|ios-lint.sh|ios-deps.sh DIR
+#     [VAR=value ...] [bash] <repo>/.claude/skills/gr-swift-ios/scripts/ios-build.sh|ios-deadcode.sh DIR SCHEME
+#     DIR is a folder inside $CLAUDE_PROJECT_DIR. ios-build.sh and ios-deadcode.sh build the project, which
+#     runs its code (build phases, package plugins, macros, tests); they refuse unless the owner exported
+#     GR_IOS_ALLOW_BUILD=1, and this guard refuses that setting on the command line.
 # The script path must resolve (symlinks refused) to the copy installed under
 # $CLAUDE_PROJECT_DIR/.claude/skills/<skill>/scripts/. VAR is one of that script's tuning
 # variables, each checked. Refused: pipes, lists, redirections, subshells, comments, command or
@@ -27,7 +33,7 @@
 set -u
 # shellcheck disable=SC2154 # rc is assigned inside the trap itself
 trap 'rc=$?; [ "$rc" -eq 0 ] || exit 2' EXIT
-RESTRICTED_PATTERN='^(database-review|api-review)($|-)'
+RESTRICTED_PATTERN='^(database-review|api-review|ios-review)($|-)'
 
 input=$(cat)
 command -v jq >/dev/null 2>&1 || { echo "Blocked: jq is not installed; the review bash guard cannot check this command." >&2; exit 2; }
@@ -46,6 +52,7 @@ import os, re, shlex
 cmd, root, agent = os.environ["CMD"], os.environ["ROOT"], os.environ["AGENT"]
 cwd = os.environ.get("CWD") or root
 api = re.match(r"^api-review($|-)", agent) is not None
+ios = re.match(r"^ios-review($|-)", agent) is not None
 def stop(msg):
     print(msg); raise SystemExit
 if any(ch in cmd for ch in "\n\r$`#"):
@@ -60,7 +67,15 @@ except ValueError as e:
 for t in tokens:
     if t and all(ch in ";&|<>()" for ch in t):
         stop("operators such as %r are refused: run one script, nothing else" % t)
-if api:
+if ios:
+    checks = {
+        "GR_IOS_SIGNAL_LIMIT": r"^[0-9]{1,2}$",
+        "GR_IOS_LINT_LIMIT": r"^[0-9]{1,4}$",
+        "GR_IOS_LINT_CONFIG": r"^(skill|repo)$",
+        "GR_IOS_BUILD_MODE": r"^(test|diagnostics)$",
+    }
+    skill, scripts = "gr-swift-ios", ("ios-audit.sh", "ios-lint.sh", "ios-deps.sh", "ios-build.sh", "ios-deadcode.sh")
+elif api:
     checks = {
         "GR_API_LINT_MODE": r"^(all|recommended)$",
         "GR_API_DIFF_MODE": r"^(breaking|changelog)$",
@@ -97,9 +112,26 @@ if os.path.islink(path):
 real = os.path.realpath(path)
 name = os.path.basename(real)
 if os.path.dirname(real) != allowed_dir or name not in scripts:
-    stop("only the installed .claude/skills/%s/scripts/%s and %s may run" % (skill, scripts[0], scripts[1]))
+    stop("only the installed .claude/skills/%s/scripts/ %s may run" % (skill, ", ".join(scripts)))
 args = rest[1:]
 spec = (".yaml", ".yml", ".json")
+top = os.path.realpath(root)
+secretish = r"(^|[/._-])(env|secrets?|credentials?|tokens?|passwords?|keys?|service[-_]?account|kubeconfig)([/._-]|$)"
+if name.startswith("ios-"):
+    want = 2 if name in ("ios-build.sh", "ios-deadcode.sh") else 1
+    if len(args) != want:
+        stop("%s takes %s" % (name, "DIR SCHEME" if want == 2 else "exactly one DIR"))
+    d = args[0]
+    if d.startswith("-") or ":" in d:
+        stop("%s takes a local folder, no options or URLs" % name)
+    real_d = os.path.realpath(d if os.path.isabs(d) else os.path.join(cwd, d))
+    if not (real_d == top or real_d.startswith(top + os.sep)) or not os.path.isdir(real_d):
+        stop("%s reads a folder inside this repository only" % name)
+    if re.search(secretish, real_d[len(top):].lower()):
+        stop("that folder name looks like it may hold secrets")
+    if want == 2 and not re.match(r"^[A-Za-z0-9][A-Za-z0-9 _.-]{0,63}$", args[1]):
+        stop("the scheme name may hold letters, digits, spaces, dots, dashes and underscores only")
+    print("ok"); raise SystemExit
 if name in ("api-lint.sh", "api-diff.sh"):
     want = 1 if name == "api-lint.sh" else 2
     if len(args) != want:
@@ -108,10 +140,9 @@ if name in ("api-lint.sh", "api-diff.sh"):
         if a.startswith("-") or ":" in a or not a.lower().endswith(spec):
             stop("%s takes local .yaml, .yml or .json files only, no options or URLs" % name)
         real_a = os.path.realpath(a if os.path.isabs(a) else os.path.join(cwd, a))
-        top = os.path.realpath(root)
         if not real_a.startswith(top + os.sep):
             stop("%s reads contract files inside this repository only" % name)
-        if re.search(r"(^|[/._-])(env|secrets?|credentials?|tokens?|passwords?|keys?|service[-_]?account|kubeconfig)([/._-]|$)", real_a[len(top):].lower()):
+        if re.search(secretish, real_a[len(top):].lower()):
             stop("that file name looks like it may hold secrets; contract files only")
 elif name == "pg-readonly.sh":
     if len(args) != 2 or args[0] not in ("-c", "-f"):
