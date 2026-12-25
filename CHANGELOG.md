@@ -38,13 +38,13 @@ changing the tag in its `layer.yaml` and running `alz build`.
 - The role agents take their phase of the change model:
   - the designer does the intake;
   - the domain expert writes the specs and deltas;
-  - the API architect writes the contract from the spec;
+  - the API architect writes the contract and its journeys from the spec;
   - the architect writes the change design;
   - the engineering manager writes the plan;
-  - QA writes the journeys and hidden scenarios.
+  - QA writes the hidden scenarios and runs the verify step.
 
-  Builders read only the change, their spec sections and the contract, and name requirement IDs
-  in their tests.
+  Builders read only the change, their spec sections, the contract and their screens' intake,
+  and name requirement IDs in their tests.
 - `delivery-protocol` 2.0.0: a task from a spec change is Ready only after the parent task's
   notes record spec ready, contract ready and plan ready. The spec store replaces the slice
   folders.

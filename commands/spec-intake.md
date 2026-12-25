@@ -11,4 +11,6 @@ Run the design intake for context $ARGUMENTS.
 3. Add every open question to the profile's register with a `[NEEDS CLARIFICATION]` marker, and
    ask the owner in batches of three to five, each with options and a recommendation.
 4. Report: screens covered, fields with no requirement yet, fields with no source yet, open
-   questions. Gate 1 (design ready) passes when every field and state is mapped or asked.
+   questions. Gate 1 (design ready) passes when every field and state has a meaning, a source,
+   and an existing requirement ID, `needs requirement`, or a clarification marker. Record the
+   gate line in the parent task's notes (gr-spec §5).

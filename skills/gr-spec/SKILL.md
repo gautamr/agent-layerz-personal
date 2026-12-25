@@ -95,8 +95,8 @@ All behaviour changes go through a change folder, except the fast lane (§6).
    - **MODIFIED:** an existing ID with its full new text and scenarios. Never a diff fragment.
    - **REMOVED:** an existing ID with the reason.
 
-   MODIFIED and REMOVED entries record what they were based on: `Based on: <the first line of the
-   requirement as it stood>`. While a change is open, its delta wins over the old text in `spec.md`
+   MODIFIED and REMOVED entries record what they were based on: `Based on: <commit>`, the commit
+   of `spec.md` the delta was written against. While a change is open, its delta wins over the old text in `spec.md`
    for everyone working on that change.
 
    Link the board parent task both ways.
@@ -112,8 +112,9 @@ All behaviour changes go through a change folder, except the fast lane (§6).
    - Merge the deltas into each `spec.md`: add new IDs, replace modified ones in place, delete
      removed ones.
    - Move the change folder to `archive/`.
-   - Archiving is refused when a MODIFIED or REMOVED entry's `Based on` line no longer matches
-     the current `spec.md`, which happens when another change modified it first. Rebase the delta
+   - Archiving is refused when the requirement's block in `spec.md` changed after the entry's
+     `Based on` commit (`git diff <commit> -- spec.md` touches that ID), which happens when another
+     change modified it first. Rebase the delta
      and take it through gate 2 again.
 
 ## 5. Gates
@@ -127,7 +128,7 @@ fresh-context agent. The owner approves gates 2 and 4.
 Gate <n> <name>: passed <yyyy-mm-dd>; evidence <path, command or report>; owner <comment link or n/a>
 ```
 
-Readiness and `/spec-status` read these lines and nothing else. A gate that does not apply, such as
+Readiness and `/spec-status` read these lines and nothing else; `not applicable` counts as passed. A gate that does not apply, such as
 gate 3 for a change with no contract change, is recorded as `not applicable` with the reason.
 
 1. **Design ready.**

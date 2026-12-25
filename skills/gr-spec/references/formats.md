@@ -73,13 +73,13 @@ Board: <parent task ID>. Contexts: <prefixes>.
 
 ## MODIFIED
 ### REQ-<PREFIX>-nnn <title>
-Based on: <the first line of the requirement as it stands in spec.md>
+Based on: <the commit of spec.md this delta was written against>
 <the full new text and scenarios, replacing the old ones>
 Was: <one line saying what changed and why>
 
 ## REMOVED
 ### REQ-<PREFIX>-nnn <title>
-Based on: <the first line of the requirement as it stands in spec.md>
+Based on: <the commit of spec.md this delta was written against>
 Reason: <why>
 ```
 

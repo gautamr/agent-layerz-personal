@@ -64,5 +64,5 @@ GAPS, then DRIFT.
 
 ## 4. Archive check
 
-Before archiving, confirm that every MODIFIED and REMOVED entry's `Based on` line still matches
-the current spec.md, and that the release happened. Then merge the deltas as gr-spec §4 says.
+Before archiving, confirm that no MODIFIED or REMOVED requirement's block in spec.md changed
+after its entry's `Based on` commit, and that the release happened. Then merge the deltas as gr-spec §4 says.

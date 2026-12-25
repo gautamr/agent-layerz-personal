@@ -39,8 +39,8 @@ spec sections and the contract, without asking anyone.
 
    Client tasks build against the mock and depend only on the contract being published, not on
    the server tasks.
-5. **Journeys and scenarios first.** The QA tasks that write the hidden scenarios and wire the
-   journeys come before the build tasks they check.
+5. **Journeys and scenarios first.** The api-architect's journey tasks and the QA tasks that
+   write the hidden scenarios come before the build tasks they check (gr-spec §8).
 6. **Milestones and sprints.** Slices map to the project's milestones. Sprint labels follow
    sprint-planning, by capacity, dependencies and the walking skeleton first.
 

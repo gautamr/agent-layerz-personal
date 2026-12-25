@@ -28,8 +28,10 @@ A spec profile (`docs/standards/spec.md`, or a client spec skill) holds what gr-
 the project: where the spec store lives, the bounded contexts and their requirement prefixes,
 the open-question register a clarification marker cites, where screen images come from, which
 repository owns the contract, and any gate or fast-lane waiver. If an `ownership.conf` guards
-paths, give the spec store to the domain expert, `screens/` to the designer and
-`specs/scenarios/` to QA.
+paths by folder prefix, list each role's folders: `specs/<context>/spec.md` and
+`specs/changes/` for the domain expert, `specs/<context>/screens/` for the designer,
+`specs/scenarios/` for QA, and `specs/changes/` for the API architect and the architect, who write
+the contract lines in `deltas.md` and `design.md`.
 
 A delivery profile (`docs/standards/delivery.md`, or a client board skill) holds: where the
 board is, its projects, milestones and labels, the roadmap document, capacity, and autonomy

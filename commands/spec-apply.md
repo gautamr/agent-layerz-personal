@@ -1,5 +1,5 @@
 ---
-description: "Build one task of an approved spec change, test first, from the change, its spec sections and the contract only."
+description: "Build one task of an approved spec change, test first, from the change, its spec sections, the contract and its screens' intake only."
 argument_hint: "<task-id>"
 ---
 Build task $ARGUMENTS of an approved spec change.

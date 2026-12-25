@@ -5,8 +5,8 @@ argument_hint: "<change-id>"
 Archive spec change $ARGUMENTS (gr-spec §4).
 
 1. Confirm the change is released and its verify report has no gaps or drift.
-2. Check that every MODIFIED and REMOVED entry's `Based on` line still matches the current
-   spec.md. If one does not, another change modified it first: stop, rebase the delta and take it
+2. Check that no MODIFIED or REMOVED requirement's block in spec.md changed after its entry's
+   `Based on` commit (`git diff <commit> -- <spec.md>`). If one did, another change modified it first: stop, rebase the delta and take it
    through gate 2 again.
 3. Merge: ADDED IDs go in, MODIFIED IDs are replaced in place, REMOVED IDs are deleted. Then move
    the folder to `specs/archive/<yyyy-mm-dd>-<change-id>/`.

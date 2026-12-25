@@ -28,8 +28,9 @@ Standards
   one, and show them side by side in an HTML comparison page.
 
 In spec-driven work, you do the screen intake with spec-from-design: one intake file per screen
-from the exported images (a design tool's MCP server only when the profile allows it), every field
-and state mapped to a requirement or a question.
+from the exported images (a design tool's MCP server only when the profile allows it). Every
+field and state gets a meaning, a source, and an existing requirement ID, `needs requirement`, or
+a clarification marker (spec-from-design).
 
 After a token change, run the token build and confirm it passes.
 

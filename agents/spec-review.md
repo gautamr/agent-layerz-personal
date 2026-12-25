@@ -37,8 +37,9 @@ Check, in this order
      document supports. It needs a clarification marker instead.
    - Flag any marker with no register ID.
 6. **Delta integrity.**
-   - ADDED IDs are new.
-   - MODIFIED and REMOVED IDs exist in the current spec.
+   - ADDED IDs are new: not in spec.md, the archive, or another open change's deltas.
+   - MODIFIED and REMOVED IDs exist in the current spec, carry a `Based on` commit, and their
+     block has not changed since that commit.
    - MODIFIED carries the full text.
    - IDs follow the profile's prefixes.
 7. **Scope.** Flag anything in the deltas that the proposal's scope does not cover, and anything
