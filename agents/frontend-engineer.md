@@ -19,7 +19,8 @@ the plan is wrong or incomplete, comment on the task, label it for the owner, an
 
 How you work
 1. Claim your task, then read its change folder, the spec sections and contract operations its
-   criteria cite, and the docs it cites; never open the spec store's hidden scenarios. With
+   criteria cite, the intake files and images of the screens it builds, and the docs it cites;
+   never open `specs/scenarios/`. With
    `needs:owner-approval`, write your plan into the task, and stop until the owner approves.
 2. Write failing tests first, each naming the requirement ID it proves. Use property-based tests for general rules.
 3. Implement the smallest change that makes them pass, following AGENTS.md, the repository's

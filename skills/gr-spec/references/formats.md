@@ -29,7 +29,7 @@ When <trigger>, the system shall <response>.
 - Stories: <story IDs>. Invariants: <invariant IDs>. Decisions: <decision IDs>.
 - Contract: <operationId>, <operationId>.
 
-Scenario: <name>
+Scenario: <name>                              (REQ-<PREFIX>-001)
   Given …
   When …
   Then …
@@ -73,11 +73,13 @@ Board: <parent task ID>. Contexts: <prefixes>.
 
 ## MODIFIED
 ### REQ-<PREFIX>-nnn <title>
+Based on: <the first line of the requirement as it stands in spec.md>
 <the full new text and scenarios, replacing the old ones>
 Was: <one line saying what changed and why>
 
 ## REMOVED
 ### REQ-<PREFIX>-nnn <title>
+Based on: <the first line of the requirement as it stands in spec.md>
 Reason: <why>
 ```
 
@@ -88,11 +90,12 @@ Reason: <why>
 ## Options considered
 ## Data model and migrations (expand, migrate, contract)
 ## Events between contexts
+## Non-functional targets (performance, errors, logging, security, cost)
 ## Risks and decisions (links)
 ## Test strategy (which levels prove which requirements)
 ```
 
-## <context>/scenarios/<scenario>.md
+## scenarios/<context>/<scenario>.md (hidden from builders)
 
 ```markdown
 # <scenario name>

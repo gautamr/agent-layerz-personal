@@ -6,7 +6,7 @@ Report the spec state for $ARGUMENTS, or for every open change if none is given.
 
 For each change in `specs/changes/`:
 - its parent task and status;
-- the last gate passed, with evidence;
+- the last gate passed, read from the gate lines in the parent task's notes (gr-spec §5);
 - the open clarification markers, with their register IDs;
 - requirements without a task, and tasks without a requirement.
 

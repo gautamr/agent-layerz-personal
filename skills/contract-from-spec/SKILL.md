@@ -40,11 +40,14 @@ adds the spec-driven parts.
    - an example for every response, including each documented error;
    - its error codes from the project's catalogue;
    - auth, pagination and idempotency as the profile says.
-4. **Close the loop in the spec.** Add the operation IDs to each requirement's `Contract:` line
-   (gr-spec §2). A requirement with no operation is either client-only (say so) or a gap.
-5. **Write the journeys.** Each user flow in the change gets an executable Arazzo journey
-   (`x-req` on the workflow) that runs against the mock in CI. The QA role owns the hidden
-   scenarios. The journeys are the visible flows, not those scenarios.
+4. **Close the loop.** For each requirement in the change, write its operation IDs on its
+   `Contract:` line in `deltas.md`. For an unchanged requirement an operation now serves, the
+   operation's `x-req` is the link. Never edit the living `spec.md` outside a change. A
+   requirement in the change with no operation is either client-only (say so in its delta) or a
+   gap.
+5. **Write the journeys.** You own them (gr-spec §8). Each user flow in the change gets an
+   executable Arazzo journey (`x-req` on the workflow) that runs against the mock in CI. The
+   hidden scenarios are the QA role's and stay out of your sight.
 6. **Events.** Asynchronous messages a client consumes get an AsyncAPI description, with the
    same `x-req` rule.
 7. **Check and publish.**

@@ -4,8 +4,8 @@ description: The working agreement every agent follows in a project built with a
 metadata:
   owner: gautamr
   layer: personal
-  version: "1.0.0"
-  reviewed: "2026-11-21"
+  version: "2.0.0"
+  reviewed: "2026-12-25"
 ---
 
 # Delivery protocol
@@ -66,7 +66,8 @@ replace a separate progress log: write what you did there.
 
 - **Ready** means: a goal, testable acceptance criteria, an assignee or role, dependencies
   listed, and no unanswered owner question behind a criterion. For work from a spec change it
-  also means the change has passed spec ready, contract ready and plan ready (gr-spec §5), and
+  also means the parent task's notes record spec ready, contract ready and plan ready as passed
+  (gr-spec §5; setup tasks of the walking skeleton cite no requirement and say why), and
   each criterion starts with the requirement ID it proves.
 - **Done** means: every criterion verified, checks pass, the required reviews have no
   blockers, docs match the code, and the notes record the evidence.

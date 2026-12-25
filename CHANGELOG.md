@@ -16,7 +16,8 @@ changing the tag in its `layer.yaml` and running `alz build`.
       MODIFIED and REMOVED deltas, and an archive;
     - requirement IDs, EARS requirements with Given/When/Then scenarios, and the
       `[NEEDS CLARIFICATION]` marker;
-    - hidden acceptance scenarios that builders never read;
+    - hidden acceptance scenarios in `specs/scenarios/` that builders must not read (an
+      instruction until a hook enforces it);
     - a fast lane for small changes, and seven gates from design ready to released.
   - **`spec-from-design`:** screen intake from exported PNG screens first, with a design tool's
     MCP server as an optional, token-aware path.
@@ -44,15 +45,19 @@ changing the tag in its `layer.yaml` and running `alz build`.
 
   Builders read only the change, their spec sections and the contract, and name requirement IDs
   in their tests.
-- `delivery-protocol`: a task from a spec change is Ready only after spec ready, contract ready
-  and plan ready. The spec store replaces the slice folders.
-- `board-conventions`: acceptance criteria of such a task start with the requirement ID they
-  prove.
+- `delivery-protocol` 2.0.0: a task from a spec change is Ready only after the parent task's
+  notes record spec ready, contract ready and plan ready. The spec store replaces the slice
+  folders.
+- `board-conventions` 1.1.0: acceptance criteria of such a task start with the requirement ID
+  they prove, and a parent's one review covers its subtasks.
+- `task-routing` 1.1.0: the gate check in readiness, and the spec-change steps in routing.
+- `retrospective` 1.0.1: review findings come from the parent tasks' notes.
 
 ### Removed
 
-- `/new-slice`, `/review-slice` and the `specs/<NNN-slug>/` slice templates. Use the change
-  commands and `/review-change`.
+- **Breaking:** `/new-slice`, `/review-slice` and the `specs/<NNN-slug>/` slice templates. Use the change
+  commands and `/review-change`. They are retired in one step, without a deprecation release, with the
+  owner's approval.
 
 ## [0.7.0] - 2026-12-03
 

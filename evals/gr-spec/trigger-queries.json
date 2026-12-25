@@ -56,7 +56,7 @@
   "should_trigger": false
  },
  {
-  "query": "set up CI to run the unit tests on every push",
+  "query": "is task 42 ready to pick up? it has criteria and no dependencies left; this project has no specs folder",
   "should_trigger": false
  },
  {

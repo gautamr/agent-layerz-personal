@@ -1,6 +1,6 @@
 ---
 name: spec-verify
-description: "Use this skill to check that what was built matches the spec and contract before a change is called done or archived: a traceability report from each requirement to its tasks, tests, contract operations, journeys and hidden scenarios; gaps such as a requirement with no test, an operation with no requirement or a task with no requirement; and drift, meaning behaviour in the code that no requirement describes or a requirement the code does not meet. Use it for 'verify this change against the spec', 'is everything traced', 'can we archive this change', 'has the code drifted from the spec'. Run by the change's reviewer or the QA role. Skip it for reviewing code quality (architect-review), the API design itself (gr-api-design) and writing new requirements (gr-spec)."
+description: "Use this skill to check that what was built matches the spec and contract before a change is called done or archived: a traceability report from each requirement to its tasks, tests, contract operations, journeys and hidden scenarios; gaps such as a requirement with no test, an operation with no requirement or a task with no requirement; and drift, meaning behaviour in the code that no requirement describes or a requirement the code does not meet. Use it for 'verify this change against the spec', 'is everything traced', 'can we archive this change', 'has the code drifted from the spec'. Run by the QA role through /verify-change; reviewers read its report. Skip it for reviewing code quality (architect-review), the API design itself (gr-api-design) and writing new requirements (gr-spec)."
 metadata:
   owner: gautamr
   layer: personal
@@ -21,15 +21,16 @@ change's parent task.
 
 ## 1. Collect
 
-- **Requirements:** every ID in the change's deltas (ADDED and MODIFIED), and the unchanged IDs
-  of the same contexts that the change's code touches.
+- **Requirements:** every ID in the change's deltas (ADDED, MODIFIED and REMOVED), and the
+  unchanged IDs of the same contexts that the change's code touches.
 - **Tasks:** the board tasks whose criteria cite each ID.
 - **Tests:** search the test sources for each ID, in test names, tags or comments. A test that
   names no ID does not count for coverage.
 - **Operations:** the contract's `x-req` on each operation the change added or modified.
 - **Journeys:** `x-req` on each workflow.
-- **Hidden scenarios:** their `Covers:` lines. Only the verifier reads them; never quote them
-  to a builder.
+- **Hidden scenarios:** the `Covers:` lines under `specs/scenarios/<context>/`. Only the
+  verifier reads them. Never quote them to a builder: a failure becomes a fix task worded by the
+  requirement and the observed result.
 
 ## 2. Report
 
@@ -40,7 +41,9 @@ GAPS, then DRIFT.
   - a requirement with no task, no test or no passing run;
   - an operation added or changed with no `x-req`;
   - a task with no requirement;
-  - a scenario that failed or never ran.
+  - a scenario that failed or never ran;
+  - a REMOVED requirement that a test, an operation's `x-req` or a journey still cites, or whose
+    operation is not deprecated.
 - **Drift:** read the diff of the change.
   - Behaviour the code adds that no requirement describes (a new error, field, branch or side
     effect).
@@ -53,13 +56,13 @@ GAPS, then DRIFT.
 - **Pass:** no gaps and no drift. The change may be released and then archived.
 - **Fail:** each gap or drift becomes one of these:
   - a fix task, when the code is wrong;
-  - a MODIFIED delta, when the spec is wrong (this needs the domain expert, and the owner when
-    it changes behaviour);
+  - a MODIFIED delta, when the spec is wrong (this needs the domain expert and reopens gate 2,
+    gr-spec §4);
   - a clarification marker, when nobody knows.
 
   Never resolve drift by quietly editing the living spec.
 
 ## 4. Archive check
 
-Before archiving, confirm that every MODIFIED and REMOVED ID still matches the current spec.md,
-and that the release happened. Then merge the deltas as gr-spec §4 says.
+Before archiving, confirm that every MODIFIED and REMOVED entry's `Based on` line still matches
+the current spec.md, and that the release happened. Then merge the deltas as gr-spec §4 says.

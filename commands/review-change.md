@@ -15,7 +15,8 @@ Review $ARGUMENTS.
    - security-reviewer, when auth, tokens, payments, personal data, uploads, webhooks,
      dependencies, MCP servers or plugins changed.
 
-   For a spec change, also run spec-verify.
+   For a spec change, the reviewers also read the verify report from `/verify-change`, and the
+   review waits for it.
 3. Write the findings in the parent task's notes. BLOCKERs go back to their owners. SHOULD and
    NOTE become follow-up tasks.
 4. With no BLOCKERs left, write the pull request summary: what changed, the requirement IDs

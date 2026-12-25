@@ -4,8 +4,8 @@ description: How every session uses a Backlog.md board - status meanings, the cl
 metadata:
   owner: gautamr
   layer: personal
-  version: "1.0.0"
-  reviewed: "2026-11-21"
+  version: "1.1.0"
+  reviewed: "2026-12-25"
 ---
 
 # Board conventions
@@ -106,7 +106,9 @@ why. It never moves to `Done`.
 - Every acceptance criterion checked, with evidence in the notes.
 - The change stays inside the task's project repository.
 - If agent layers changed: `alz build` ran and `alz check` passes in each affected repository.
-- A fresh-context review happened (a reviewer agent or the owner).
+- A fresh-context review happened (a reviewer agent or the owner). For a subtask of a parent
+  task, a slice or a spec change, the parent's one review covers it, after all its subtasks are
+  built (gr-spec §5).
 - Commits use Conventional Commits with the task ID, under the identity in the Commits rule.
 
 ## 6. Commands

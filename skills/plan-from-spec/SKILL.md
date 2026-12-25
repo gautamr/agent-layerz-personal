@@ -34,7 +34,8 @@ spec sections and the contract, without asking anyone.
    - acceptance criteria that each start with the requirement ID they prove, for example
      "REQ-ORD-004: the total includes tax, proved by …";
    - the repository (project), role and dependencies;
-   - references: the change folder, the spec sections and the contract operations.
+   - references: the change folder, the spec sections, the contract operations and, for a
+     client task, the intake files and images of the screens it builds.
 
    Client tasks build against the mock and depend only on the contract being published, not on
    the server tasks.
@@ -46,7 +47,11 @@ spec sections and the contract, without asking anyone.
 ## 3. Coverage check (gate 4, plan ready)
 
 - Every ADDED and MODIFIED requirement is cited by at least one task's criterion.
-- Every task cites at least one requirement, except setup tasks, which say why.
+- Every REMOVED requirement has a task that removes the behaviour, its tests and any
+  operation's `x-req`, and deprecates an operation that only it needed.
+- Every task cites at least one requirement, except setup tasks of the walking skeleton, which
+  say why in their description.
+- Every task has its milestone, and the tasks of the next sprint have their sprint label.
 - The dependency graph has no cycle, and no client task waits on a server task when the mock
   covers it.
 - No task covers a requirement that still has a clarification marker.
@@ -61,4 +66,5 @@ Record the coverage as a list (requirement → tasks) in the parent task's notes
 - **Do not add an implementation plan at creation** (board-conventions): the builder writes it
   when they start.
 - **A requirement that turns out too large** becomes two requirements through a MODIFIED delta,
-  not a task with hidden scope.
+  not a task with hidden scope. That delta reopens gate 2 for them, and the coverage check above
+  (gr-spec §4).

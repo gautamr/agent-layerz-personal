@@ -1,6 +1,6 @@
 ---
 name: domain-review
-description: Read-only domain reviewer. Use in a fresh context after a task or slice is built, to check specs and code against the glossary and invariants.
+description: Read-only domain reviewer. Use in a fresh context after a task or spec change is built, to check the code and the capability specs against the glossary and invariants (spec-review checks a spec change before approval).
 role: review
 tools: [read, grep, glob]
 permission_mode: plan

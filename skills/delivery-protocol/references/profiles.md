@@ -24,6 +24,13 @@ Refines gr-typescript-domain. Read with the client profile, if any.
 A profile holds project facts and decisions. General engineering rules belong in the personal
 skill; propose them as a task for the owner.
 
+A spec profile (`docs/standards/spec.md`, or a client spec skill) holds what gr-spec leaves to
+the project: where the spec store lives, the bounded contexts and their requirement prefixes,
+the open-question register a clarification marker cites, where screen images come from, which
+repository owns the contract, and any gate or fast-lane waiver. If an `ownership.conf` guards
+paths, give the spec store to the domain expert, `screens/` to the designer and
+`specs/scenarios/` to QA.
+
 A delivery profile (`docs/standards/delivery.md`, or a client board skill) holds: where the
 board is, its projects, milestones and labels, the roadmap document, capacity, and autonomy
 overrides ("Overrides delivery-protocol §4: …").
