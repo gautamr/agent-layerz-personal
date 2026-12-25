@@ -1,0 +1,12 @@
+---
+description: "Archive a released spec change: merge its deltas into the living capability specs."
+argument_hint: "<change-id>"
+---
+Archive spec change $ARGUMENTS (gr-spec §4).
+
+1. Confirm the change is released and its verify report has no gaps or drift.
+2. Check that every MODIFIED and REMOVED ID still matches the current spec.md. If one does not,
+   stop and report the conflict.
+3. Merge: ADDED IDs go in, MODIFIED IDs are replaced in place, REMOVED IDs are deleted. Then move
+   the folder to `specs/archive/<yyyy-mm-dd>-<change-id>/`.
+4. Commit with the parent task ID and note the archive in the task.

@@ -7,6 +7,53 @@ changing the tag in its `layer.yaml` and running `alz build`.
 
 ## [Unreleased]
 
+### Added
+
+- Spec-driven development, spec-anchored. Agents build from a living spec and a published
+  contract instead of ad-hoc prompts.
+  - **`gr-spec` skill (1.0.0):**
+    - the spec store: living capability specs, screen intake files, change folders with ADDED,
+      MODIFIED and REMOVED deltas, and an archive;
+    - requirement IDs, EARS requirements with Given/When/Then scenarios, and the
+      `[NEEDS CLARIFICATION]` marker;
+    - hidden acceptance scenarios that builders never read;
+    - a fast lane for small changes, and seven gates from design ready to released.
+  - **`spec-from-design`:** screen intake from exported PNG screens first, with a design tool's
+    MCP server as an optional, token-aware path.
+  - **`contract-from-spec`:** builds on `gr-api-design`. Every operation carries `x-req` with its
+    requirement IDs, gets one Arazzo journey per user flow, and a mock and draft docs are
+    published before the build.
+  - **`plan-from-spec`:** a story map, a walking skeleton, vertical slices, and tasks whose
+    criteria cite requirement IDs, with a coverage check.
+  - **`spec-verify`:** traceability, gaps and drift between the spec and the code.
+  - Each of these skills has trigger evals.
+- The read-only `spec-review` agent: a scored review of a spec change before the owner approves
+  it.
+- Commands `/spec-intake`, `/spec-propose`, `/spec-apply`, `/verify-change`, `/spec-archive`,
+  `/spec-status` and `/review-change`.
+
+### Changed
+
+- The role agents take their phase of the change model:
+  - the designer does the intake;
+  - the domain expert writes the specs and deltas;
+  - the API architect writes the contract from the spec;
+  - the architect writes the change design;
+  - the engineering manager writes the plan;
+  - QA writes the journeys and hidden scenarios.
+
+  Builders read only the change, their spec sections and the contract, and name requirement IDs
+  in their tests.
+- `delivery-protocol`: a task from a spec change is Ready only after spec ready, contract ready
+  and plan ready. The spec store replaces the slice folders.
+- `board-conventions`: acceptance criteria of such a task start with the requirement ID they
+  prove.
+
+### Removed
+
+- `/new-slice`, `/review-slice` and the `specs/<NNN-slug>/` slice templates. Use the change
+  commands and `/review-change`.
+
 ## [0.7.0] - 2026-12-03
 
 The quality gate for skills and agents, and the `gr-api-design` skill.

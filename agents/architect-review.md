@@ -1,6 +1,6 @@
 ---
 name: architect-review
-description: Read-only architecture reviewer. Use in a fresh context after a task or slice is built, to review the diff against its acceptance criteria, spec.md and plan.md.
+description: Read-only architecture reviewer. Use in a fresh context after a task or spec change is built, to review the diff against its acceptance criteria, the change's deltas and design, and the spec sections it cites.
 role: review
 tools: [read, grep, glob]
 permission_mode: plan

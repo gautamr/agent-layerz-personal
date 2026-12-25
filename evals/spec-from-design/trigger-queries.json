@@ -1,0 +1,66 @@
+[
+ {
+  "query": "here are PNG exports of the checkout screens, what data does each screen need from the API",
+  "should_trigger": true
+ },
+ {
+  "query": "derive the API fields and states from these screenshots before we write the contract",
+  "should_trigger": true
+ },
+ {
+  "query": "go through the exported Figma frames and list every field, unit and empty state",
+  "should_trigger": true
+ },
+ {
+  "query": "which states are missing from these screen designs? loading, empty, error",
+  "should_trigger": true
+ },
+ {
+  "query": "map every field on the order detail screen to a requirement or an open question",
+  "should_trigger": true
+ },
+ {
+  "query": "do the design intake for the profile screens in designs/profile/*.png",
+  "should_trigger": true
+ },
+ {
+  "query": "use the Figma MCP to read the cart frame and list what the screen shows, one node at a time",
+  "should_trigger": true
+ },
+ {
+  "query": "review these prototype images for gaps the backend team would ask about",
+  "should_trigger": true
+ },
+ {
+  "query": "compare the built settings screen with its design and report visual differences",
+  "should_trigger": false
+ },
+ {
+  "query": "create a new brand colour palette and typography scale",
+  "should_trigger": false
+ },
+ {
+  "query": "write EARS requirements for the payments context",
+  "should_trigger": false
+ },
+ {
+  "query": "implement the order detail screen in Compose",
+  "should_trigger": false
+ },
+ {
+  "query": "design the OpenAPI schema for the cart resource",
+  "should_trigger": false
+ },
+ {
+  "query": "generate Kotlin tokens from the DTCG json export",
+  "should_trigger": false
+ },
+ {
+  "query": "write end-to-end tests for the checkout flow",
+  "should_trigger": false
+ },
+ {
+  "query": "audit the app for WCAG contrast issues in code",
+  "should_trigger": false
+ }
+]

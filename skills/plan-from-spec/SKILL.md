@@ -1,0 +1,64 @@
+---
+name: plan-from-spec
+description: "Use this skill to turn an approved spec change and its contract into a delivery plan an agent team can run without further prompting: a story map, a walking skeleton, vertical slices, board tasks that each cite the requirement IDs they cover, dependencies with no cycles, client and server work in parallel against the mock, milestones and sprint labels, and the plan-ready gate. Use it for 'plan this change', 'break the spec into tasks', 'what goes in the next sprint from this spec', 'is every requirement covered by a task'. Pairs with sprint-planning (capacity and sprint mechanics), board-conventions (task shape) and task-routing (who takes it). Skip it for planning work that has no spec (use sprint-planning alone), for one-task bug fixes on the fast lane, and for writing the requirements (gr-spec)."
+metadata:
+  owner: gautamr
+  layer: personal
+  version: "1.0.0"
+  reviewed: "2026-12-25"
+---
+
+# Plan from the spec
+
+A plan is good when every requirement is covered by a task, every task says which requirements
+it covers, and an agent can take any ready task and finish it from the task, the change, its
+spec sections and the contract, without asking anyone.
+
+## 1. Inputs
+
+- The change (`proposal.md`, `deltas.md`, `design.md` if any), after gate 2 (spec ready).
+- The contract change, after gate 3 (contract ready), with the mock published.
+- The board profile: projects, milestones, labels, sprint rules.
+
+## 2. Steps
+
+1. **Story map.** Lay out the user activities of the change left to right, in the order a user
+   does them. Under each, put the requirements that serve it, most essential at the top.
+2. **Walking skeleton.** The top row is the thinnest version that works end to end. It runs
+   through every layer: screen, client, contract, server, storage. It becomes the first slice.
+3. **Vertical slices.** Each further row is a slice that adds behaviour across the layers, not
+   a layer across features. A slice is releasable alone.
+4. **Tasks.** One task per repository per slice, smaller where a task would take more than about
+   a day. Each task has:
+   - a title (verb plus outcome) and a goal;
+   - acceptance criteria that each start with the requirement ID they prove, for example
+     "REQ-ORD-004: the total includes tax, proved by …";
+   - the repository (project), role and dependencies;
+   - references: the change folder, the spec sections and the contract operations.
+
+   Client tasks build against the mock and depend only on the contract being published, not on
+   the server tasks.
+5. **Journeys and scenarios first.** The QA tasks that write the hidden scenarios and wire the
+   journeys come before the build tasks they check.
+6. **Milestones and sprints.** Slices map to the project's milestones. Sprint labels follow
+   sprint-planning, by capacity, dependencies and the walking skeleton first.
+
+## 3. Coverage check (gate 4, plan ready)
+
+- Every ADDED and MODIFIED requirement is cited by at least one task's criterion.
+- Every task cites at least one requirement, except setup tasks, which say why.
+- The dependency graph has no cycle, and no client task waits on a server task when the mock
+  covers it.
+- No task covers a requirement that still has a clarification marker.
+- The owner approves the plan.
+
+Record the coverage as a list (requirement → tasks) in the parent task's notes.
+
+## 4. Rules
+
+- **Never write a task from memory of a conversation.** Everything a task needs is in its text
+  or the files it references.
+- **Do not add an implementation plan at creation** (board-conventions): the builder writes it
+  when they start.
+- **A requirement that turns out too large** becomes two requirements through a MODIFIED delta,
+  not a task with hidden scope.

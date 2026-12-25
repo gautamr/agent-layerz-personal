@@ -1,0 +1,66 @@
+[
+ {
+  "query": "the refunds change passed contract ready, break it into board tasks with requirement IDs",
+  "should_trigger": true
+ },
+ {
+  "query": "make a story map and a walking skeleton for this spec change",
+  "should_trigger": true
+ },
+ {
+  "query": "is every requirement in the change covered by at least one task",
+  "should_trigger": true
+ },
+ {
+  "query": "plan vertical slices for the checkout change, app and backend in parallel against the mock",
+  "should_trigger": true
+ },
+ {
+  "query": "create the tasks for this approved change so an agent can build without asking",
+  "should_trigger": true
+ },
+ {
+  "query": "what goes into the first slice of the invoices change",
+  "should_trigger": true
+ },
+ {
+  "query": "write the coverage list requirement to tasks for the parent task",
+  "should_trigger": true
+ },
+ {
+  "query": "turn the deltas into milestones and sprint labels",
+  "should_trigger": true
+ },
+ {
+  "query": "plan next sprint, no spec involved, just pick from the backlog by priority",
+  "should_trigger": false
+ },
+ {
+  "query": "write the EARS requirements for invoices",
+  "should_trigger": false
+ },
+ {
+  "query": "route task 42 to the right agent",
+  "should_trigger": false
+ },
+ {
+  "query": "run the retrospective for sprint 7",
+  "should_trigger": false
+ },
+ {
+  "query": "triage the bug about duplicated discounts",
+  "should_trigger": false
+ },
+ {
+  "query": "write the OpenAPI operations for invoices",
+  "should_trigger": false
+ },
+ {
+  "query": "estimate how long the migration will take",
+  "should_trigger": false
+ },
+ {
+  "query": "review the pull request for the invoices handler",
+  "should_trigger": false
+ }
+]

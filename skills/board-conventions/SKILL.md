@@ -80,7 +80,9 @@ why. It never moves to `Done`.
   (`--ref`, `--doc`).
 - **Acceptance criteria**: each observable and checkable by someone else, phrased as a result
   with how to check it: "GET /v1/items returns `title` (route test)". One behaviour each; no
-  "works well".
+  "works well". A task from a spec change starts each criterion with the requirement ID it
+  proves ("REQ-ORD-004: …", gr-spec) and references the change folder and the contract
+  operations with `--ref`.
 - **Dependencies** with `--dep`, never a sentence.
 - Never put secrets, tokens or personal data in a task.
 

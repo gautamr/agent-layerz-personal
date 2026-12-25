@@ -1,0 +1,66 @@
+[
+ {
+  "query": "write the capability spec for the orders context with requirement IDs and scenarios",
+  "should_trigger": true
+ },
+ {
+  "query": "turn these acceptance criteria into EARS requirements an agent can build from",
+  "should_trigger": true
+ },
+ {
+  "query": "propose a change to the checkout behaviour: what gets added, modified and removed in the spec",
+  "should_trigger": true
+ },
+ {
+  "query": "is this task ready to build? the spec still has open questions in it",
+  "should_trigger": true
+ },
+ {
+  "query": "we want spec-driven development so agents stop drifting on ad-hoc prompts. set up the spec store",
+  "should_trigger": true
+ },
+ {
+  "query": "the owner answered the question about refund limits, update the spec and remove the clarification marker",
+  "should_trigger": true
+ },
+ {
+  "query": "small bug: discount applied twice. what is the fast-lane spec change for it",
+  "should_trigger": true
+ },
+ {
+  "query": "archive the delivered invoices change into the living spec",
+  "should_trigger": true
+ },
+ {
+  "query": "design the REST endpoint for listing invoices with cursor pagination",
+  "should_trigger": false
+ },
+ {
+  "query": "plan next sprint from the board, we have 3 engineers",
+  "should_trigger": false
+ },
+ {
+  "query": "write the PostgreSQL migration for the orders table",
+  "should_trigger": false
+ },
+ {
+  "query": "review this Rust module for idiomatic error handling",
+  "should_trigger": false
+ },
+ {
+  "query": "make a design token set for light and dark themes",
+  "should_trigger": false
+ },
+ {
+  "query": "record the decision to use Postgres instead of MongoDB",
+  "should_trigger": false
+ },
+ {
+  "query": "set up CI to run the unit tests on every push",
+  "should_trigger": false
+ },
+ {
+  "query": "triage the new bug reports on the board",
+  "should_trigger": false
+ }
+]

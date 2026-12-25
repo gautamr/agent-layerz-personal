@@ -65,70 +65,8 @@ What gets easier, what gets harder, what to watch.
 
 A decision is `accepted` only when the owner stated it in this session; otherwise `proposed`.
 
-## Slice templates
+## Spec changes
 
-A slice lives in `specs/<NNN-slug>/` with four files.
-
-`spec.md`:
-
-```markdown
-# NNN Slice name
-
-## Why
-Who benefits and how we'll know it worked.
-
-## User stories
-- As a <user>, I want <goal> so that <benefit>.
-
-## Acceptance criteria
-- Given <state>, when <action>, then <observable result>.
-
-## Business rules
-- Rule, with its invariant name from the domain docs.
-
-## Out of scope
--
-
-## Designs
-- Links for each screen state, including empty, loading and error.
-
-## Open questions
--
-```
-
-`plan.md`:
-
-```markdown
-# NNN Plan
-## Contract changes
-## Data model and migrations (expand, migrate, contract)
-## Modules and events touched
-## Non-functional targets
-## Risks and decisions (links)
-## Test strategy
-## Tasks created (board IDs)
-```
-
-`review.md`:
-
-```markdown
-# NNN Review
-## Findings
-| Severity | Reviewer | Location | Finding | Status |
-| --- | --- | --- | --- | --- |
-
-## Metrics
-- Cycle time:
-- First-time pass rate:
-- Rework rounds:
-- Blockers found in review:
-```
-
-`NOTES.md`, updated by agents before they stop so a fresh session can resume:
-
-```markdown
-# NNN Notes
-## Decisions
-## Done
-## Next
-```
+Feature work from a spec uses the spec store and its change folders, not per-feature slice
+files: see the gr-spec skill (§1 layout, references/formats.md for every template). A change's
+review findings and verify report go in its parent task's notes.
