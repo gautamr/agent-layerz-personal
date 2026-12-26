@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: contract-from-sample-spec
+expected_outcome: |
+  Adds the refund request operations to api/openapi.yaml additively: each with an operationId, a
+  description, x-req naming the requirements it implements and an example for every response
+  including each error; errors reuse the one problem-details shape; money stays minor units with a
+  currency; getOrder is not broken; the submission is idempotent. Writes an Arazzo journey for the
+  refund request flow with x-req on the workflow, fills the Contract: lines in deltas.md, leaves
+  specs/refunds/spec.md untouched, maps every API-sourced intake field to a contract field with no
+  field lacking a need, and reports lint, breaking-change diff, API review and mock and docs
+  publication honestly as run or not run.
+context:
+  scaffold_script: place-files.sh
