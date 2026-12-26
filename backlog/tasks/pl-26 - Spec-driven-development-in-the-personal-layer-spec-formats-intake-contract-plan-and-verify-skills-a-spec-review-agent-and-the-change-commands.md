@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@gautamr'
 created_date: '2026-12-25T15:15:00Z'
-updated_date: '2026-12-26T04:41:00Z'
+updated_date: '2026-12-26T04:49:00Z'
 labels:
   - skill
   - agent
@@ -32,8 +32,8 @@ This retires the slice model (commands new-slice and review-slice, the specs/NNN
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The skills gr-spec, spec-from-sources, contract-from-spec, plan-from-spec and spec-verify, the spec-review agent and the commands spec-intake, spec-propose, spec-apply, verify-change, spec-archive and spec-status exist, each with trigger queries per CONTRIBUTING
-- [ ] #2 The slice model is gone: no command, skill, agent or template refers to new-slice or specs/NNN-slug, and review-change reviews a change
+- [x] #1 The skills gr-spec, spec-from-sources, contract-from-spec, plan-from-spec and spec-verify, the spec-review agent and the commands spec-intake, spec-propose, spec-apply, verify-change, spec-archive and spec-status exist, each with trigger queries per CONTRIBUTING
+- [x] #2 The slice model is gone: no command, skill, agent or template refers to new-slice or specs/NNN-slug, and review-change reviews a change
 - [ ] #3 A client hub pilot runs one feature from its sources to release with these files alone, and its findings are filed as follow-ups
 - [ ] #4 The layer is released with a new tag and the leak check passes
 <!-- AC:END -->
@@ -69,4 +69,6 @@ Open: the task cases have not been run (they call a model and cost money); PL-26
 2026-12-26 owner decision: keep the command names /verify-change and /review-change (a command named spec-verify would be shadowed by the skill), and the journeys stay with api-architect while qa-engineer keeps the hidden scenarios. The owner reworded PL-26 #1 and #2, PL-26.8 #1 and #2 and PL-26.7 #1 to match; both proposals above are settled.
 
 2026-12-26 the kit is merged to main (PR #8, merge e838b12). The task cases ran: contract-from-spec 0.92, spec-review 0.92, both spec-from-sources cases 0.85, gr-spec 0.69 then 0.77 after a fix, plan-from-spec 0.62 (noisy judge on a long plan). The runs fixed run-task-evals.sh and the grader focus values and led to three skill fixes; details in the PR #8 description. Making the eval scores reliable (repeated runs, baselines, a checked judge, deterministic graders, tracked results) is its own track, PL-27, at the owner's request.
+
+2026-12-26: PL-26.1 to PL-26.10 are Done (PR #8 and PR #10). Left: #3 the client hub pilot and #4 the release, both in PL-26.11.
 <!-- SECTION:NOTES:END -->
