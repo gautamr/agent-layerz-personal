@@ -18,3 +18,4 @@ CLAUDE.local.md
 
 # Results of local eval runs.
 evals/*/results/
+evals/agents/*/results/

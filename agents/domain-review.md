@@ -1,6 +1,6 @@
 ---
 name: domain-review
-description: Read-only domain reviewer. Use in a fresh context after a task or slice is built, to check specs and code against the glossary and invariants.
+description: Read-only domain reviewer. Use in a fresh context after a task or spec change is built, to check the code and the capability specs against the glossary and invariants (spec-review checks a spec change before approval).
 role: review
 tools: [read, grep, glob]
 permission_mode: plan
@@ -18,6 +18,7 @@ Check
 - Glossary terms are used exactly.
 - Every invariant the change touches is enforced and tested.
 - Logic sits in the right bounded context.
-- Flag any rule still marked [ASSUMPTION], and any definition the change invented.
+- Flag any rule still marked [ASSUMPTION] or carrying a clarification marker, and any definition
+  the change invented.
 
 Return: a summary under 300 words, the findings list, and a one-line verdict.

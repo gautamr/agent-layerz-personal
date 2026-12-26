@@ -1,0 +1,66 @@
+[
+ {
+  "query": "verify the refunds change against its spec before we call it done",
+  "should_trigger": true
+ },
+ {
+  "query": "is every requirement traced to a test, an operation and a task",
+  "should_trigger": true
+ },
+ {
+  "query": "has the code drifted from the spec in the checkout change",
+  "should_trigger": true
+ },
+ {
+  "query": "can we archive the invoices change? check traceability first",
+  "should_trigger": true
+ },
+ {
+  "query": "write the traceability report for this change with gaps and drift",
+  "should_trigger": true
+ },
+ {
+  "query": "find operations added in this change that no requirement asks for",
+  "should_trigger": true
+ },
+ {
+  "query": "run the hidden scenarios and tell me if the change is verified",
+  "should_trigger": true
+ },
+ {
+  "query": "check that each test names the requirement ID it proves",
+  "should_trigger": true
+ },
+ {
+  "query": "review this diff for code quality and boundary violations",
+  "should_trigger": false
+ },
+ {
+  "query": "review the API design of the new endpoints",
+  "should_trigger": false
+ },
+ {
+  "query": "write new requirements for the loyalty programme",
+  "should_trigger": false
+ },
+ {
+  "query": "run the unit tests",
+  "should_trigger": false
+ },
+ {
+  "query": "check the migration for locking problems",
+  "should_trigger": false
+ },
+ {
+  "query": "review the screen against the Figma design",
+  "should_trigger": false
+ },
+ {
+  "query": "make a sprint plan from the change",
+  "should_trigger": false
+ },
+ {
+  "query": "security review of the login flow",
+  "should_trigger": false
+ }
+]

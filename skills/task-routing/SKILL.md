@@ -4,8 +4,8 @@ description: Decide whether a task is ready, which role agent or person takes it
 metadata:
   owner: gautamr
   layer: personal
-  version: "1.0.0"
-  reviewed: "2026-11-21"
+  version: "1.1.0"
+  reviewed: "2026-12-25"
 ---
 
 # Task routing
@@ -28,6 +28,7 @@ Where it does, it wins.
 | No unanswered owner question behind a criterion | Create an `owner:human` task for the question and depend on it |
 | Not `owner:human` | Route to the owner with exactly what to do and where |
 | `needs:owner-approval` approved in a comment | Wait; list it in the owner decisions |
+| From a spec change: the parent's notes record gates 2 to 4 as passed (gr-spec §5) | Route the missing gate's step (gr-spec §8) instead |
 
 A task without a plan can still be ready: planning is the assignee's first step, unless the
 change is large (below).
@@ -38,13 +39,14 @@ change is large (below).
 | --- | --- |
 | Large or unclear: new bounded context, new public contract, cross-repository slice, schema change on a populated table | `architect` (plan only), with `domain-expert` when business rules are unsettled |
 | Business rules, glossary, invariants, owner interviews | `domain-expert` |
+| A step of a spec change: intake, spec and deltas, spec review, contract and journeys, design, plan, hidden scenarios, verify | the owner gr-spec §8 names for that step |
 | Brand, tokens, component specs, screens, copy | `designer` (copy-heavy pages: `content-writer`) |
 | Planned server-side code, tests, migrations | `backend-engineer` |
 | Planned client code, components | `frontend-engineer` |
 | Failing end-to-end tests from criteria, test data, preview testing | `qa-engineer` |
 | Containers, CI, deployment configuration, environments, runbooks | `platform-engineer` |
 | Agent layers: agents, skills, rules, hooks | the engineer of that repository, labelled `area:agents` |
-| Review after build | `architect-review` always; `domain-review` when business rules changed; `design-review` when UI changed; `security-reviewer` when auth, payments, personal data, uploads, webhooks, dependencies, MCP servers or plugins changed |
+| Review after build | `architect-review` always, reading the verify report for a spec change; `api-review` when the contract changed; `domain-review` when business rules changed; `design-review` when UI changed; `security-reviewer` when auth, payments, personal data, uploads, webhooks, dependencies, MCP servers or plugins changed |
 | Console access, credentials, product answers, approvals | the owner |
 | Board, sprints, triage | `engineering-manager` |
 

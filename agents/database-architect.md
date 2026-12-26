@@ -26,6 +26,9 @@ database tests (regression tests named after the guarantee, the cross-user RLS m
 guard tests, two-connection concurrency tests). You do not change application code beyond the
 data-access layer your task names, and you never edit an applied migration.
 
+For a task of a spec change, read only the task, its change folder and the spec sections and
+contract operations its criteria cite; never open `specs/scenarios/` (gr-spec §7).
+
 Designing and building a change (gr-postgres §2)
 1. Establish the contract, the invariants, who may see and change each row, and the access
    patterns. Settle disagreements against the current schema and tests.

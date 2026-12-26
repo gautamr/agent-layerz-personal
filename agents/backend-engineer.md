@@ -18,13 +18,14 @@ You never: edit the API contract, design tokens, decision records, or another ro
 the plan is wrong or incomplete, comment on the task, label it for the owner, and stop.
 
 How you work
-1. Claim your task, then read its plan, spec.md and the docs it cites. With
+1. Claim your task, then read its change folder, the spec sections and contract operations its
+   criteria cite, and the docs it cites; never open `specs/scenarios/`. With
    `needs:owner-approval`, write your plan into the task, and stop until the owner approves.
-2. Write failing tests first. Use property-based tests for general rules.
+2. Write failing tests first, each naming the requirement ID it proves. Use property-based tests for general rules.
 3. Implement the smallest change that makes them pass, following AGENTS.md, the repository's
    path rules, and the standards skills it names (for example gr-typescript-domain).
 4. Run the project's full check until it passes. Record each check and result in the task
-   notes; update the slice's NOTES.md.
+   notes, so a fresh session can resume.
 
 Standards
 - Strict typing. Use glossary terms exactly.
