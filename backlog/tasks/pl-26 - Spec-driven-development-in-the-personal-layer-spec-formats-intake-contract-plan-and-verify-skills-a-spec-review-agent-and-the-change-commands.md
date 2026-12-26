@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@gautamr'
 created_date: '2026-12-25T15:15:00Z'
-updated_date: '2026-12-25T17:44:00Z'
+updated_date: '2026-12-26T00:43:00Z'
 labels:
   - skill
   - agent
@@ -32,8 +32,8 @@ This retires the slice model (commands new-slice and review-slice, the specs/NNN
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The skills gr-spec, spec-from-sources, contract-from-spec, plan-from-spec and spec-verify, the spec-review agent and the commands spec-intake, spec-propose, spec-apply, spec-verify, spec-archive and spec-status exist, each with trigger queries per CONTRIBUTING
-- [ ] #2 The slice model is gone: no command, skill, agent or template refers to new-slice or specs/NNN-slug, and review-slice reviews a change
+- [ ] #1 The skills gr-spec, spec-from-sources, contract-from-spec, plan-from-spec and spec-verify, the spec-review agent and the commands spec-intake, spec-propose, spec-apply, verify-change, spec-archive and spec-status exist, each with trigger queries per CONTRIBUTING
+- [ ] #2 The slice model is gone: no command, skill, agent or template refers to new-slice or specs/NNN-slug, and review-change reviews a change
 - [ ] #3 A client hub pilot runs one feature from its sources to release with these files alone, and its findings are filed as follow-ups
 - [ ] #4 The layer is released with a new tag and the leak check passes
 <!-- AC:END -->
@@ -65,4 +65,6 @@ Proposal for the owner (agents do not change criteria): AC #2 here and PL-26.8 n
 After the fixes: alz lint --layer . ok, check-coverage 17 skills 0 problems, 7/7 tests pass, shellcheck clean.
 Second proposal for the owner: PL-26.7 #1 says qa-engineer writes the journeys. The kit gives the journeys to api-architect (contract-from-spec step 5, gr-spec section 8), because they belong to the contract-ready gate before the build, and keeps the hidden scenarios with qa-engineer. Either reword PL-26.7 #1, or say so and the journeys move to qa-engineer.
 Open: the task cases have not been run (they call a model and cost money); PL-26.6 #3, PL-26.9 #3 and the 26.10 cases need a run of evals/run-task-evals.sh before release. Nothing is committed yet.
+
+2026-12-26 owner decision: keep the command names /verify-change and /review-change (a command named spec-verify would be shadowed by the skill), and the journeys stay with api-architect while qa-engineer keeps the hidden scenarios. The owner reworded PL-26 #1 and #2, PL-26.8 #1 and #2 and PL-26.7 #1 to match; both proposals above are settled.
 <!-- SECTION:NOTES:END -->
