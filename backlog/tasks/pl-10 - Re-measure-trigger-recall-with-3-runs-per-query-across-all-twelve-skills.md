@@ -4,6 +4,7 @@ title: Re-measure trigger recall with 3 runs per query across all twelve skills
 status: To Do
 assignee: []
 created_date: '2026-12-03T16:44:00Z'
+updated_date: '2026-12-26T06:16:00Z'
 labels:
   - discovered
   - area:skills
@@ -23,3 +24,9 @@ PL-7's single-run pass found direct-use recall of 1-3 out of 10 for every skill,
 <!-- AC:BEGIN -->
 - [ ] #1 Trigger evals re-run with 3 runs per query for all twelve skills, precision and recall recorded in the notes (eval output summary)
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-26: the 1-3 of 10 recall was the runner, not the skills. skill-creator scripts/run_eval.py runs queries in parallel in one project folder, and each run writes its own copy of the skill to .claude/commands; the model picks any of the identical copies, but a run counts only its own name. With each query in its own folder (a three-line change to a copy of the script), 3 runs per query gave recall 7-10 of 8-12 for all 17 skills (v0.8.0 release notes). Left: make the isolated runner the documented method in CONTRIBUTING, for example a small wrapper in evals/.
+<!-- SECTION:NOTES:END -->
