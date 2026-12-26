@@ -2,7 +2,8 @@
 description: "Build one task of an approved spec change, test first, from the change, its spec sections, the contract and its screens' intake only."
 argument_hint: "<task-id>"
 ---
-Build task $ARGUMENTS of an approved spec change.
+Build task $ARGUMENTS of an approved spec change: gate 5, build (gr-spec §5). The builder the
+task names runs it (backend, frontend, platform or database engineer).
 
 1. Follow /next-task's routine and the delivery-protocol skill. The task must be ready: the parent
    task's notes record gates 2 to 4 as passed (gr-spec §5), and no requirement it covers carries a

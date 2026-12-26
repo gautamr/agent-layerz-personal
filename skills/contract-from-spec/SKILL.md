@@ -19,8 +19,8 @@ adds the spec-driven parts.
 
 - The change: `proposal.md` and `deltas.md` from gr-spec.
 - The capability spec sections the change touches.
-- The screen intake files. Their Fields tables, Source column and States are the data
-  requirements.
+- The screen intake files (spec-from-sources). Their Fields tables, Source column and States
+  are the data requirements.
 - The current contract, as published, and the project's API profile.
 
 ## 2. Steps
@@ -51,7 +51,10 @@ adds the spec-driven parts.
 6. **Events.** Asynchronous messages a client consumes get an AsyncAPI description, with the
    same `x-req` rule.
 7. **Check and publish.**
-   - Lint, with a rule that needs a description, examples and `x-req` on every operation.
+   - Lint, with a rule that needs a description, examples and `x-req` on every operation. The
+     linters gr-api-design pins have no such rule built in, so the project's ruleset (the API
+     profile names it) must add one. Without it, say the rule did not run, and list the
+     operations that lack any of the three by reading the document.
    - Run the breaking-change diff against the last release.
    - Run the API review (api-review agent, fresh context).
    - Publish the draft documentation and the mock where the profile says, for example a preview

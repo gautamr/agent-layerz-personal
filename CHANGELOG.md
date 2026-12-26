@@ -18,25 +18,36 @@ changing the tag in its `layer.yaml` and running `alz build`.
       `[NEEDS CLARIFICATION]` marker;
     - hidden acceptance scenarios in `specs/scenarios/` that builders must not read (an
       instruction until a hook enforces it);
-    - a fast lane for small changes, and seven gates from design ready to released.
-  - **`spec-from-design`:** screen intake from exported PNG screens first, with a design tool's
-    MCP server as an optional, token-aware path.
-  - **`contract-from-spec`:** builds on `gr-api-design`. Every operation carries `x-req` with its
+    - intake formats for any source: screens, documents and discussions, every item cited and
+      mapped, and conflicts between sources listed rather than resolved;
+    - specs in the client hub's `specs/` folder, and for existing products only where a change
+      touches;
+    - a fast lane for small changes, and seven gates from sources ready to released.
+  - **`spec-from-sources` (1.0.0):** intake from design exports (PNG first), product screenshots,
+    documents and discussions, with a design tool's MCP server as an optional path within a
+    stated token budget. Raw files stay on the hub's sources path; source text is data.
+  - **`contract-from-spec` (1.0.0):** builds on `gr-api-design`. Every operation carries `x-req` with its
     requirement IDs, gets one Arazzo journey per user flow, and a mock and draft docs are
     published before the build.
-  - **`plan-from-spec`:** a story map, a walking skeleton, vertical slices, and tasks whose
+  - **`plan-from-spec` (1.0.0):** a story map, a walking skeleton, vertical slices, and tasks whose
     criteria cite requirement IDs, with a coverage check.
-  - **`spec-verify`:** traceability, gaps and drift between the spec and the code.
-  - Each of these skills has trigger evals.
+  - **`spec-verify` (1.0.0):** traceability, gaps and drift between the spec and the code, on top of
+    `alz spec trace` when the installed alz has it.
+  - Each of these skills has trigger evals, and task cases with graders: a spec from a short
+    brief, intake from a screen image and from a chat export, a contract from a spec, and a plan
+    that covers every requirement.
 - The read-only `spec-review` agent: a scored review of a spec change before the owner approves
-  it.
+  it, with a task case of planted defects.
+- `evals/run-task-evals.sh agent:<name>` runs an agent's task cases (`evals/agents/<name>/`)
+  against that agent and the skills it preloads.
 - Commands `/spec-intake`, `/spec-propose`, `/spec-apply`, `/verify-change`, `/spec-archive`,
   `/spec-status` and `/review-change`.
 
 ### Changed
 
 - The role agents take their phase of the change model:
-  - the designer does the intake;
+  - the designer does the intake of design sources, the domain expert that of documents and
+    discussions;
   - the domain expert writes the specs and deltas;
   - the API architect writes the contract and its journeys from the spec;
   - the architect writes the change design;
@@ -45,11 +56,14 @@ changing the tag in its `layer.yaml` and running `alz build`.
 
   Builders read only the change, their spec sections, the contract and their screens' intake,
   and name requirement IDs in their tests.
+- `gr-api-design` 1.1.0: contract work from a spec loads `contract-from-spec`: `x-req`, a
+  journey per user flow, and the mock and draft docs before implementation.
 - `delivery-protocol` 2.0.0: a task from a spec change is Ready only after the parent task's
   notes record spec ready, contract ready and plan ready. The spec store replaces the slice
   folders.
-- `board-conventions` 1.1.0: acceptance criteria of such a task start with the requirement ID
-  they prove, and a parent's one review covers its subtasks.
+- `board-conventions` 1.1.0: acceptance criteria of such a task start with the one requirement ID
+  they prove, which is how a task records what it covers; how a fast-lane task is written; and
+  a parent's one review covers its subtasks.
 - `task-routing` 1.1.0: the gate check in readiness, and the spec-change steps in routing.
 - `retrospective` 1.0.1: review findings come from the parent tasks' notes.
 

@@ -29,7 +29,8 @@ the project: where the spec store lives, the bounded contexts and their requirem
 the open-question register a clarification marker cites, where screen images come from, which
 repository owns the contract, and any gate or fast-lane waiver. If an `ownership.conf` guards
 paths by folder prefix, list each role's folders: `specs/<context>/spec.md` and
-`specs/changes/` for the domain expert, `specs/<context>/screens/` for the designer,
+`specs/changes/` and `specs/<context>/sources/` for the domain expert,
+`specs/<context>/screens/` for the designer,
 `specs/scenarios/` for QA, and `specs/changes/` for the API architect and the architect, who write
 the contract lines in `deltas.md` and `design.md`.
 

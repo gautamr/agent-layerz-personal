@@ -18,6 +18,7 @@ Check
 - Glossary terms are used exactly.
 - Every invariant the change touches is enforced and tested.
 - Logic sits in the right bounded context.
-- Flag any rule still marked [ASSUMPTION], and any definition the change invented.
+- Flag any rule still marked [ASSUMPTION] or carrying a clarification marker, and any definition
+  the change invented.
 
 Return: a summary under 300 words, the findings list, and a one-line verdict.

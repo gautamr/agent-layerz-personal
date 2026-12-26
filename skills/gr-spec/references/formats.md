@@ -17,6 +17,10 @@ Contract: <where it is published, and who owns it>.
 
 ## <context>/spec.md
 
+A new context's spec.md starts with its purpose, what it owns and an empty Requirements
+section. Requirements reach it only when a change is archived; until then they live in the
+change's `deltas.md` under ADDED.
+
 ```markdown
 # <Context> capability spec
 Purpose: <two sentences: what this context does for whom>.
@@ -43,8 +47,79 @@ Scenario: <name>                              (REQ-<PREFIX>-001)
 
 ## <context>/screens/<screen>.md
 
-See the spec-from-design skill for the full format. Its front matter names the source image (or
-design node ID), the screen's purpose and the requirement IDs it maps to.
+```markdown
+---
+screen: <screen name>
+kind: design | product            (product: a screenshot of what exists today)
+source: <source ID with image paths, or design node IDs>
+purpose: <one sentence: what the user achieves here>
+requirements: [REQ-<PREFIX>-nnn, …]
+---
+
+## Fields
+| Field (as shown) | Meaning | Type | Unit / format | Empty allowed | Source | Requirement |
+| --- | --- | --- | --- | --- | --- | --- |
+| "Total" | order total incl. tax | decimal | EUR, 2 dp, locale format | no | computed by API | REQ-ORD-004 |
+
+## States
+| State | Shown when | Image | Requirement |
+| --- | --- | --- | --- |
+| loading | first load | order-detail--loading.png | REQ-ORD-010 |
+| empty | no items | order-detail--empty.png | [NEEDS CLARIFICATION: …; Q-12] |
+| error | network or server error | — not drawn — | [NEEDS CLARIFICATION: …; Q-13] |
+
+## Actions and navigation
+| Action | Result | Requirement |
+| --- | --- | --- |
+
+## Text keys
+| Key | Text shown | Notes (plural, variables, max length) |
+| --- | --- | --- |
+
+## Conflicts
+- <this screen says X; source S-4 §2 says Y> → [NEEDS CLARIFICATION: …; Q-14]
+
+## Questions
+- [NEEDS CLARIFICATION: <question>; <register ID>]
+```
+
+The Source column takes `API`, `computed by API`, `app` or `static` (spec-from-sources §3).
+
+## <context>/sources/<source-id>.md
+
+One per document or discussion. The raw file stays on the hub's sources path; this file cites it.
+
+```markdown
+---
+source: <source ID from the manifest>
+kind: document | discussion
+title: <document title, or the channel or meeting and its date>
+covers: <sections, pages, or the time or message range read>
+requirements: [REQ-<PREFIX>-nnn, …]
+---
+
+## Candidate requirements
+| # | As the source states it | Cited at | Status | Requirement |
+| --- | --- | --- | --- | --- |
+| C1 | "refunds over 500 need a second approver" | §4.2 | decided (owner, §4.2 sign-off) | needs requirement |
+| C2 | "maybe show the refund reason to the customer?" | 14:32, product lead | asked | [NEEDS CLARIFICATION: …; Q-21] |
+
+Status is one of: decided (with who and where), proposed, asked, assumed.
+
+## Rules
+| Rule | Cited at | Status | Requirement |
+| --- | --- | --- | --- |
+
+## Terms
+| Term | Meaning as the source uses it | Cited at |
+| --- | --- | --- |
+
+## Conflicts
+- <C1 here says 500; the brief S-2 §3 says 1,000> → [NEEDS CLARIFICATION: …; Q-22]
+
+## Questions
+- [NEEDS CLARIFICATION: <question>; <register ID>]
+```
 
 ## changes/<change-id>/proposal.md
 

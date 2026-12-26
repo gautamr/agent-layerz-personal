@@ -1,6 +1,6 @@
 ---
 name: gr-spec
-description: "Use this skill whenever work starts from, changes or checks a product specification: writing or changing a capability spec, writing requirements an agent must build from, proposing a change to existing behaviour, deciding whether a task from a spec change is ready to build, answering 'what does the spec say', or archiving a delivered change. It defines the spec store (living capability specs plus change folders with ADDED, MODIFIED and REMOVED deltas), stable requirement IDs, EARS requirements with Given/When/Then scenarios, the [NEEDS CLARIFICATION] marker, hidden acceptance scenarios, the fast lane for small changes, and the gates from design to release. Pairs with spec-from-design (screens to intake files), contract-from-spec (spec to API contract), plan-from-spec (spec to board tasks) and spec-verify (traceability and drift). Skip it for pure tooling or infrastructure work with no product behaviour, and for code-level design inside an approved spec."
+description: "Use this skill whenever work starts from, changes or checks a product specification: writing or changing a capability spec, writing requirements an agent must build from, proposing a change to existing behaviour, deciding whether a task from a spec change is ready to build, answering 'what does the spec say', or archiving a delivered change. It defines the spec store (living capability specs plus change folders with ADDED, MODIFIED and REMOVED deltas), stable requirement IDs, EARS requirements with Given/When/Then scenarios, the [NEEDS CLARIFICATION] marker, hidden acceptance scenarios, the fast lane for small changes, and the gates from sources to release. Pairs with spec-from-sources (designs, documents and discussions to intake files), contract-from-spec (spec to API contract), plan-from-spec (spec to board tasks) and spec-verify (traceability and drift). Skip it for pure tooling or infrastructure work with no product behaviour, and for code-level design inside an approved spec."
 metadata:
   owner: gautamr
   layer: personal
@@ -24,13 +24,19 @@ restates what the contract already says.
 Read the project's spec profile first. It is a client-layer skill or `docs/standards/spec.md` in
 the client hub, then in the repository; later entries win. A profile names:
 
-- **where the spec store lives** (a client hub for multi-repository products, else the repository);
+- **where the spec store lives:** the client hub's `specs/` folder, because one spec spans
+  several repositories; only a product with one repository and no hub keeps it in that
+  repository;
 - **the context prefixes** for requirement IDs, one per bounded context;
 - **the open-question register** a clarification marker points to;
 - **how existing stories and invariants are linked**;
 - **who owns the contract** and where it is published.
 
 Without a profile, use the defaults here and say in the handoff that one would help.
+
+**Existing products** (brownfield) get specs only for the areas a change touches. Do not
+reverse-engineer a whole product into specs up front: the first change in an area writes the
+requirements it changes and the ones it depends on, and the spec grows from there.
 
 ## 1. The spec store
 
@@ -39,8 +45,9 @@ specs/
   README.md                       the layout, the context list and prefixes
   <context>/
     spec.md                       the living capability spec (one per bounded context)
-    screens/<screen>.md           design intake, one per screen (spec-from-design)
+    screens/<screen>.md           screen intake, one per screen (spec-from-sources)
     screens/png/                  the exported screen images
+    sources/<source-id>.md        intake of one document or discussion (spec-from-sources)
   scenarios/<context>/<name>.md   hidden acceptance scenarios (QA and the verifier only)
   changes/
     <change-id>/                  one per board parent task, while it is open; the id is a
@@ -53,6 +60,19 @@ specs/
 ```
 
 Templates for every file: [references/formats.md](references/formats.md).
+
+**Intake files** turn each source into checkable facts, every fact cited to its place in the
+source:
+
+- for a **screen** (a design export, a design-tool node or a product screenshot): every visible
+  field with its meaning, type, unit or format, whether it may be empty, and its source; the
+  empty, loading, error and permission states; actions and navigation; text keys;
+- for a **text source** (a document section or a discussion): the candidate requirements, rules
+  and terms it states, each with its status (decided, proposed, asked or assumed);
+- for **any source**: conflicts with other sources, listed and never resolved, and every item
+  mapped to a requirement ID, `needs requirement`, or a clarification marker.
+
+Raw files stay out of git on the hub's sources path (spec-from-sources §1).
 
 ## 2. Requirements
 
@@ -69,7 +89,8 @@ Templates for every file: [references/formats.md](references/formats.md).
 - **Links:**
   - the stories and invariants it serves;
   - the decisions it depends on;
-  - the contract operation IDs that implement it. For a requirement in the change, contract-from-spec
+  - the contract operation IDs that implement it, in the contract the producing repository
+    owns and publishes. For a requirement in the change, contract-from-spec
     writes them in `deltas.md`. For an unchanged requirement, the operation's `x-req` is the link,
     and nobody edits the living spec outside a change.
 - **What a requirement leaves out:** field lists, types and status codes (the contract holds
@@ -131,21 +152,23 @@ Gate <n> <name>: passed <yyyy-mm-dd>; evidence <path, command or report>; owner 
 Readiness and `/spec-status` read these lines and nothing else; `not applicable` counts as passed. A gate that does not apply, such as
 gate 3 for a change with no contract change, is recorded as `not applicable` with the reason.
 
-1. **Design ready.**
-   - Every screen the change covers has an intake file with its states (spec-from-design).
-   - Every field has a meaning and a source, and one of these: an existing requirement ID,
-     `needs requirement`, or a clarification marker.
+1. **Sources ready.**
+   - Every source the change uses has an intake file: each screen with its states, each
+     document or discussion with its items (spec-from-sources).
+   - Every item has a meaning and a citation, every screen field a source, and each one of
+     these: an existing requirement ID, `needs requirement`, or a clarification marker.
+   - Conflicts between sources each have a clarification marker.
    - Full mapping to requirements is checked at gate 2.
 2. **Spec ready.**
    - No clarification marker is left in the change.
    - Every requirement is EARS and has a scenario.
-   - Every intake field is mapped.
+   - Every intake item is mapped to a requirement or a marker; no `needs requirement` is left.
    - The spec-review agent reports no blocker.
    - **The owner approves.**
 3. **Contract ready** (contract-from-spec).
    - Every new or changed operation carries the IDs of the requirements it implements, a
      description, examples and its errors.
-   - The breaking-change diff and the API review pass.
+   - Lint, the breaking-change diff and the API review pass.
    - The mock and the draft documentation are published.
 4. **Plan ready** (plan-from-spec).
    - Every ADDED, MODIFIED and REMOVED requirement is covered by at least one task.
@@ -156,7 +179,7 @@ gate 3 for a change with no contract change, is recorded as `not applicable` wit
 5. **Build.**
    - Tests come first, and each test names the requirement ID it proves.
    - A builder reads the change, the spec sections its task covers, the contract excerpt, and the
-     intake files and images of the screens its task covers. It reads nothing else from the spec
+     intake files and images of the screens its task covers (never a text source's intake). It reads nothing else from the spec
      store, and it searches only its context's `spec.md` and the change folder.
 6. **Verified** (spec-verify).
    - The tests pass.
@@ -165,23 +188,35 @@ gate 3 for a change with no contract change, is recorded as `not applicable` wit
    - The traceability report has no gap.
    - The spec-against-code drift check is clean.
 7. **Released.**
-   - Release notes cite requirement and operation IDs.
-   - The change is archived.
+   - The change ships, and the release notes cite requirement and operation IDs.
+   - Then the change is archived (§4), which closes it.
 
 The review cadence follows the project's rule. The default is one fresh-context review per
 change, never one per subtask.
 
+### What a task of a change carries
+
+plan-from-spec writes the tasks; every one carries:
+
+- acceptance criteria that each start with the requirement ID they prove ("REQ-ORD-004: …"),
+  which is how the board records what a task covers (board-conventions);
+- references to the change folder, the spec sections, the contract operations and, for a client
+  task, the screens' intake files;
+- its repository, role, dependencies, milestone and, once planned, its sprint label.
+
+A setup task of the walking skeleton cites no requirement and says why in its description.
+
 ## 6. The fast lane
 
 A bug fix, or a change of one requirement with no new contract operation, skips the proposal and
-the design. It still uses a change folder, holding only `deltas.md`:
+the design.
 
-- one EARS line, new or corrected;
-- one scenario;
-- a failing test that names the ID.
+- **A bug fix that restores an existing requirement** needs no delta: a failing test that names
+  the requirement's ID, and a task that cites it.
+- **A change in behaviour** (a new or corrected line) uses a change folder holding only
+  `deltas.md`: one EARS line, one scenario, and a failing test that names the ID.
 
-The owner approves the line unless the profile waives it for bug fixes that restore an existing
-requirement. Ready applies as usual, with gates 1, 3 and 4 recorded as not applicable when they
+The owner approves a new or corrected line. Ready applies as usual, with gates 1, 3 and 4 recorded as not applicable when they
 are. The change is archived like any other, so the line reaches the living spec.
 
 The fast lane never applies to these:
@@ -212,7 +247,8 @@ One owner per step; every other file cites this table.
 
 | Step | Owner |
 | --- | --- |
-| Screen intake | designer, with spec-from-design |
+| Intake of design sources (exports, design-tool nodes, product screenshots) | designer, with spec-from-sources |
+| Intake of documents and discussions | domain-expert, with spec-from-sources |
 | Capability spec, deltas, clarification questions | domain-expert |
 | Spec review | spec-review (read-only, fresh context) |
 | Contract and its executable journeys | api-architect, with contract-from-spec |
@@ -222,6 +258,8 @@ One owner per step; every other file cites this table.
 | Build | the builders, from the change, their spec sections, the contract and their screens' intake |
 | Verify (gate 6): traceability, drift, running the tests and scenarios | qa-engineer, with spec-verify, through `/verify-change` |
 | Code review of the change | architect-review and the other reviewers, who read the verify report |
+| Archive after release: merge the deltas into `spec.md` | domain-expert, through `/spec-archive` |
+| Spec status report (read-only) | engineering-manager, through `/spec-status` |
 
 ## 9. Failure modes this skill guards against
 

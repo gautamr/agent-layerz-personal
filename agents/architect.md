@@ -3,7 +3,7 @@ name: architect
 description: Senior software architect. Use for architecture, decision records, API contracts, change designs, task breakdowns and architecture rules, and before any large or unclear change. Plans; never implements features.
 role: planning
 tools: [read, grep, glob, write, edit, bash, web_search, web_fetch]
-skills: [delivery-protocol, board-conventions, record-decision, gr-spec]
+skills: [delivery-protocol, board-conventions, record-decision, gr-spec, plan-from-spec]
 memory: project
 claude:
   effort: xhigh

@@ -39,8 +39,10 @@ spec sections and the contract, without asking anyone.
 
    Client tasks build against the mock and depend only on the contract being published, not on
    the server tasks.
-5. **Journeys and scenarios first.** The api-architect's journey tasks and the QA tasks that
-   write the hidden scenarios come before the build tasks they check (gr-spec §8).
+5. **Journeys and scenarios first.** The api-architect writes the journeys before gate 3, and the
+   QA engineer writes the hidden scenarios before gate 4 (gr-spec §8). The plan does not schedule
+   them again. If either is missing, the plan is not ready: add their tasks ahead of the build
+   tasks they check.
 6. **Milestones and sprints.** Slices map to the project's milestones. Sprint labels follow
    sprint-planning, by capacity, dependencies and the walking skeleton first.
 
@@ -54,7 +56,11 @@ spec sections and the contract, without asking anyone.
 - Every task has its milestone, and the tasks of the next sprint have their sprint label.
 - The dependency graph has no cycle, and no client task waits on a server task when the mock
   covers it.
-- No task covers a requirement that still has a clarification marker.
+- No requirement still has a clarification marker. Gate 2 is passed for a whole change or not at
+  all, so a marker left in the change means gate 2 has not passed. Plan no task for that
+  requirement, mark nothing Ready, and report it to the owner. The owner either answers the
+  question or moves the requirement out of the change through a delta (gr-spec §4). Gate 2 then
+  runs again before this gate.
 - The owner approves the plan.
 
 Record the coverage as a list (requirement → tasks) in the parent task's notes.

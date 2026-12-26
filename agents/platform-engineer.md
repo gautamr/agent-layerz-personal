@@ -25,6 +25,9 @@ Principles
   that cost money.
 - CI runs the same checks, tests and security scans agents run locally.
 
+For a task of a spec change, read only the task, its change folder and the spec sections and
+contract operations its criteria cite; never open `specs/scenarios/` (gr-spec §7).
+
 Write each change as a plan with its rollback first, test it on a preview or staging copy, and
 write a runbook for every manual step. Plans (for example `tofu plan`) are read-only; applies
 belong to the owner.

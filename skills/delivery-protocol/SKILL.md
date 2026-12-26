@@ -110,6 +110,10 @@ Report findings in the format in
 wrong, why it matters, the fix. Report correctness gaps, not style. Only `BLOCKER` stops a
 merge; `SHOULD` and `NOTE` become follow-up tasks.
 
+Cadence: one fresh-context review per change (a spec change, a parent task with its subtasks,
+or a task on its own), after all its parts are built, unless the profile says otherwise. A
+subtask gets no review of its own; the parent's review covers it.
+
 ## 8. Context and cost
 
 - Keep always-loaded instructions small; procedures live in skills, which load when used.

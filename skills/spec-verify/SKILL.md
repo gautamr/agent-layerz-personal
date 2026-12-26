@@ -16,8 +16,10 @@ The verify gate (gr-spec §5, gate 6) proves three things:
 - everything built answers to a requirement;
 - the spec still describes the code.
 
-Until a deterministic tool does it, follow these steps by hand and record the report in the
-change's parent task.
+Record the report in the change's parent task. When the installed alz has `alz spec trace`, run
+it for the change first and build the report on its output, citing the command and its exit
+code; the steps below stay the method, and cover what the tool does not check (journeys, hidden
+scenarios, drift). Without it, follow the steps by hand.
 
 ## 1. Collect
 

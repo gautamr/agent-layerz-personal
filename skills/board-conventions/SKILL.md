@@ -80,9 +80,18 @@ why. It never moves to `Done`.
   (`--ref`, `--doc`).
 - **Acceptance criteria**: each observable and checkable by someone else, phrased as a result
   with how to check it: "GET /v1/items returns `title` (route test)". One behaviour each; no
-  "works well". A task from a spec change starts each criterion with the requirement ID it
-  proves ("REQ-ORD-004: …", gr-spec) and references the change folder and the contract
-  operations with `--ref`.
+  "works well".
+- **Requirements covered** (a task from a spec change): each criterion starts with exactly one
+  requirement ID and a colon, as the first characters of the criterion, for example
+  `REQ-ORD-004: the total includes tax (route test)`. That is the whole record of what a task
+  covers: tools such as `alz spec trace` and spec-verify read the IDs from there, so do not
+  repeat them in labels or the description. A criterion that proves two requirements is two
+  criteria. Reference the change folder and the contract operations with `--ref`.
+- **A fast-lane task** (gr-spec §6): one task, titled by the behaviour. Its first criterion is
+  the requirement's ID and the failing test that names it. A bug fix that restores an existing
+  requirement needs nothing more. A new or corrected line adds `--ref` to its change folder
+  holding `deltas.md`, and the notes record the gates that do not apply as `not applicable`
+  with the reason.
 - **Dependencies** with `--dep`, never a sentence.
 - Never put secrets, tokens or personal data in a task.
 

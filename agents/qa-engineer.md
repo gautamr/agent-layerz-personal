@@ -1,6 +1,6 @@
 ---
 name: qa-engineer
-description: QA and test automation engineer. Use to turn acceptance criteria into failing end-to-end tests before building, to test previews, and to own test data.
+description: QA and test automation engineer. Use to turn acceptance criteria into failing end-to-end tests before building, to write the hidden acceptance scenarios of a spec change, to run the verify step of a spec change, to test previews, and to own test data.
 role: implementation
 tools: [read, grep, glob, write, edit, bash]
 skills: [delivery-protocol, board-conventions, gr-spec, spec-verify]
