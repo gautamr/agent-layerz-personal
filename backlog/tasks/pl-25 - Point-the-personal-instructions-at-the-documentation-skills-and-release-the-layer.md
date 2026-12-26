@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-21T14:15:00Z'
+updated_date: '2026-12-25T17:29:00Z'
 labels:
   - process
 dependencies:
@@ -28,3 +29,9 @@ Owner-approved handoff from a client-hub session (2026-12-21). The client hub bu
 - [ ] #2 All tests and evals pass, alz lint passes with the alz release that has alz check docs, and the layer version and CHANGELOG are updated per CONTRIBUTING
 - [ ] #3 A release tag is published per CONTRIBUTING and the client-hub session is told the tag
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Proposal for the owner (2026-12-25): PL-24 is closed as superseded by PL-26.5, so AC #1 should point at the documentation, distill-sources and spec-verify skills instead of trace-report, and the PL-24 dependency can go. Agents do not change criteria; this needs the owner's edit.
+<!-- SECTION:NOTES:END -->
