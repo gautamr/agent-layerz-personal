@@ -31,8 +31,9 @@ changing the tag in its `layer.yaml` and running `alz build`.
     published before the build.
   - **`plan-from-spec` (1.0.0):** a story map, a walking skeleton, vertical slices, and tasks whose
     criteria cite requirement IDs, with a coverage check.
-  - **`spec-verify` (1.0.0):** traceability, gaps and drift between the spec and the code, on top of
-    `alz spec trace` when the installed alz has it.
+  - **`spec-verify` (1.0.0):** runs the journeys against the mock and then the deployed
+    environment, and the hidden scenarios; reports traceability, gaps and drift between the spec
+    and the code, on top of `alz spec trace` when the installed alz has it.
   - Each of these skills has trigger evals, and task cases with graders: a spec from a short
     brief, intake from a screen image and from a chat export, a contract from a spec, and a plan
     that covers every requirement.
