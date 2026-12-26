@@ -21,7 +21,7 @@ it for the change first and build the report on its output, citing the command a
 code; the steps below stay the method, and cover what the tool does not check (journeys, hidden
 scenarios, drift). Without it, follow the steps by hand.
 
-## 1. Collect
+## 1. Collect and run
 
 - **Requirements:** every ID in the change's deltas (ADDED, MODIFIED and REMOVED), and the
   unchanged IDs of the same contexts that the change's code touches.
@@ -33,6 +33,15 @@ scenarios, drift). Without it, follow the steps by hand.
 - **Hidden scenarios:** the `Covers:` lines under `specs/scenarios/<context>/`. Only the
   verifier reads them. Never quote them to a builder: a failure becomes a fix task worded by the
   requirement and the observed result.
+- **Runs,** in this order:
+  1. the journeys against the published mock, which shows the contract and the journeys agree;
+  2. the tests of the change;
+  3. the journeys against the deployed test environment;
+  4. the hidden scenarios, run by the QA engineer or a verify agent in a fresh context, never by
+     a builder.
+
+  A run that cannot happen yet, such as one with no deployed environment, is reported as not
+  run, never as passed.
 
 ## 2. Report
 
