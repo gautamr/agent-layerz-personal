@@ -7,6 +7,11 @@ changing the tag in its `layer.yaml` and running `alz build`.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-26
+
+Spec-driven development: agents build from a living spec and a published contract, through
+seven gates from sources to release. The slice model is retired.
+
 ### Added
 
 - Spec-driven development, spec-anchored. Agents build from a living spec and a published
@@ -81,6 +86,44 @@ changing the tag in its `layer.yaml` and running `alz build`.
   layer skills the tested skill names, as an installed layer does.
 - Task-case graders use focus values `claude plugin eval` accepts: `focus: output` no longer
   loads, so graders judge the reply, a named file or the trace.
+
+### Eval results
+
+Trigger evals ran 3 times per query for all 17 skills. Earlier releases measured recall of 1-3
+of 10 for every skill. That came from the skill-creator runner: it runs queries in parallel in one
+folder, so each run sees the others' copies of the skill and counts only its own. This run gave
+each query its own folder. The PL-10 and PL-27 follow-ups make that the documented method. Recall
+is now 7-10 of 8-12 for every skill. Near misses that triggered: `board-conventions` (4),
+`delivery-protocol` (1), `gr-postgres` (2), `gr-spec` (1) and `sprint-planning` (1); the rest
+stayed silent.
+
+Task cases ran once each. The PL-26 cases ran with the skill only (on 2026-12-26, after the runner
+and grader fixes). The with-and-without comparison covers four cases; the rest were stopped to stay
+within the plan's usage limit and move to PL-27.2.
+
+| Skill | Trigger recall | Near misses that triggered | Task cases, with / without the skill |
+|---|---|---|---|
+| `gr-spec` | 8/8 | 1/8 | spec-from-short-brief 0.77 / not run |
+| `spec-from-sources` | 10/12 | 0/11 | intake-refund-screen 0.85, intake-refund-discussion 0.85 / not run |
+| `contract-from-spec` | 7/8 | 0/8 | contract-from-sample-spec 0.92 / not run |
+| `plan-from-spec` | 7/8 | 0/8 | plan-covers-every-requirement 0.62 / not run |
+| `spec-verify` | 8/8 | 0/8 | none |
+| `gr-api-design` | 10/10 | 0/10 | design-deprecation-plan 1.00 / 0.80, design-sse-order-tracking 1.00 / 0.57; three review cases not run |
+| `delivery-protocol` | 10/10 | 1/10 | escalate-paid-service-instead-of-deciding 0.80 / 0.70 |
+| `board-conventions` | 10/10 | 4/10 | file-bug-from-sibling-repo 0.80 / 0.30 |
+| `task-routing` | 10/10 | 0/10 | none |
+| `sprint-planning` | 10/10 | 1/10 | none |
+| `bug-triage` | 10/10 | 0/10 | none |
+| `retrospective` | 10/10 | 0/10 | none |
+| `record-decision` | 10/10 | 0/10 | none |
+| `gr-postgres` | 10/10 | 2/10 | five cases, not run this release |
+| `gr-rust` | 8/10 | 0/10 | none |
+| `gr-rust-domain` | 10/10 | 0/10 | none |
+| `gr-typescript-domain` | 9/10 | 0/10 | none |
+
+`plan-from-spec`'s judges disagree between runs on its long plan.md, so read 0.62 as rough
+(PL-27.3 and PL-27.4). Nothing is `reviewed` more than 90 days ago, so every skill is carried
+over; agents carry no review date.
 
 ## [0.7.0] - 2026-12-03
 
@@ -169,7 +212,8 @@ board conventions, task routing, sprint planning, bug triage, retrospectives and
 commands for the board, hooks for role paths and client hubs, and the `gr-rust`,
 `gr-rust-domain` and `gr-typescript-domain` skills.
 
-[Unreleased]: https://github.com/gautamr/agent-layerz-personal/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/gautamr/agent-layerz-personal/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/gautamr/agent-layerz-personal/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/gautamr/agent-layerz-personal/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/gautamr/agent-layerz-personal/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/gautamr/agent-layerz-personal/compare/v0.5.0...v0.6.0
