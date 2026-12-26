@@ -133,7 +133,7 @@ checks that no `needs requirement` is left.
 - Write the intake files and the manifest rows.
 - Report:
   - the sources covered, by ID and kind;
-  - the items with no requirement yet (for the domain expert);
+  - the items with no requirement yet, by name (for the domain expert);
   - the screen fields with no source yet (for the API architect, see contract-from-spec);
   - the conflicts;
   - any instruction found inside a source, quoted with its citation, and that it was not

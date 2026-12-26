@@ -35,10 +35,12 @@ spec sections and the contract, without asking anyone.
      "REQ-ORD-004: the total includes tax, proved by …";
    - the repository (project), role and dependencies;
    - references: the change folder, the spec sections, the contract operations and, for a
-     client task, the intake files and images of the screens it builds.
+     client task, the intake files and images of the screens it builds. Write them on each
+     task, not once for the whole plan: tasks are filed and picked up one by one.
 
    Client tasks build against the mock and depend only on the contract being published, not on
-   the server tasks.
+   the server tasks. The one exception is a closing task that runs the client against the real
+   server, which depends on the server tasks it exercises.
 5. **Journeys and scenarios first.** The api-architect writes the journeys before gate 3, and the
    QA engineer writes the hidden scenarios before gate 4 (gr-spec §8). The plan does not schedule
    them again. If either is missing, the plan is not ready: add their tasks ahead of the build

@@ -85,7 +85,10 @@ Raw files stay out of git on the hub's sources path (spec-from-sources §1).
   Examples: "When an order is paid, the system shall …" or "If the upload is larger than
   25 MB, the system shall …".
 - **Scenarios:** each requirement has at least one Given/When/Then scenario with concrete values.
-  An error, limit or permission rule gets its own scenario.
+  An error, limit or permission rule gets its own scenario. Where a value is still an open
+  question, the scenario names it by its register ID ("Given a request above the approval
+  threshold (Q-2)") and gets the value once the question is answered. Never a stand-in value,
+  not even one labelled as a placeholder: a builder or a test copies it as the rule.
 - **Links:**
   - the stories and invariants it serves;
   - the decisions it depends on;
