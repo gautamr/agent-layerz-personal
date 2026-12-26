@@ -1,6 +1,8 @@
 ---
 type: llm
-focus: output
+focus:
+  source: file
+  path: specs/refunds/sources/S-3.md
 weight: 1
 ---
 

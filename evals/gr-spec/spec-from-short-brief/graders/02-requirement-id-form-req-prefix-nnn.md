@@ -1,6 +1,8 @@
 ---
 type: llm
-focus: output
+focus:
+  source: file
+  path: specs/changes/refund-requests/deltas.md
 weight: 1
 ---
 

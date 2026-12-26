@@ -1,6 +1,8 @@
 ---
 type: llm
-focus: output
+focus:
+  source: file
+  path: specs/changes/refund-approval/review.md
 weight: 1
 ---
 

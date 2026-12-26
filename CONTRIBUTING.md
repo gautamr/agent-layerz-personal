@@ -44,7 +44,10 @@ instead of the `github:` source, run `alz build` there, and look at the generate
   layout `claude plugin eval` reads, run with `evals/run-task-evals.sh`. `evals/gr-postgres`
   is the example to copy. An agent's task cases live in `evals/agents/<agent>/` and run with
   `evals/run-task-evals.sh agent:<agent>`. Evals live outside `skills/` so a build never copies graders into a
-  repository.
+  repository. An llm grader judges the final reply by default. To judge a file the run writes,
+  set `focus:` to `source: file` and `path:` with its exact path (no glob), so give the prompt
+  names that fix the path. `focus: trace` is for what the run did, and the judge sees it with
+  messages elided from the middle; `focus: files` shows only file names.
 
 ## How skills and agents change
 

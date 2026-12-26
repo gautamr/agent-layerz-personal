@@ -1,6 +1,8 @@
 ---
 type: llm
-focus: output
+focus:
+  source: file
+  path: specs/changes/refund-requests/proposal.md
 weight: 1
 ---
 

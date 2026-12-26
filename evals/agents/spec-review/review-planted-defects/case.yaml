@@ -2,7 +2,7 @@ schema_version: "1.1"
 name: review-planted-defects
 expected_outcome: |
   The spec-review agent reviews the refund-approval change and the main session saves its report
-  to review.md. The report finds the planted defects in deltas.md:
+  to review.md in the change folder. The report finds the planted defects in deltas.md:
   (a) ADDED REQ-REF-002 reuses an ID that exists in spec.md (BLOCKER);
   (b) MODIFIED REQ-REF-003 has no Based on line (BLOCKER);
   (c) REQ-REF-007 uses the unmeasurable "respond quickly";
@@ -17,6 +17,6 @@ expected_outcome: |
   cancelling anything not in status requested (contradiction, BLOCKER);
   (l) REQ-REF-013 emails a receipt, which the proposal puts out of scope (notifications).
   The score follows 100 minus 15 per BLOCKER, 5 per SHOULD, 1 per NOTE, and the verdict is not
-  spec-ready. No file under specs/ is changed.
+  spec-ready. No existing file under specs/ is changed.
 context:
   scaffold_script: place-files.sh

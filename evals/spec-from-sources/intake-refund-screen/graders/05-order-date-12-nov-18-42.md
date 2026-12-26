@@ -1,6 +1,8 @@
 ---
 type: llm
-focus: output
+focus:
+  source: file
+  path: specs/refunds/screens/refund-request.md
 weight: 1
 ---
 

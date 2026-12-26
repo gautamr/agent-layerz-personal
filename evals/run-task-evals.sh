@@ -10,8 +10,9 @@
 #
 # The cases live in evals/SKILL/, outside skills/SKILL/, so a layer build never copies graders
 # into a repository where agents could read them. `claude plugin eval` only reads cases below
-# the plugin it tests, so this script stages a copy of skills/SKILL with the cases in its
-# evals/ folder in a temporary folder and tests that copy; without it, a run against the layer
+# the plugin it tests, so this script stages a plugin in a temporary folder that holds
+# skills/SKILL, the layer skills its SKILL.md names, and the cases in its evals/ folder, and
+# tests that plugin; without it, a run against the layer
 # resolves no plugin and the cases run against plain Claude Code. Results are copied back to
 # evals/SKILL/results/, which git ignores.
 #
@@ -80,12 +81,25 @@ open(out, "w", encoding="utf-8").write("\n".join(lines) + "\n" + body)
 print(" ".join(skills))
 PY
 )
-  for s in $skills; do
-    [ -f "$layer/skills/$s/SKILL.md" ] && cp -R "$layer/skills/$s" "$plugin/skills/$s"
-  done
 else
-  cp -R "$layer/skills/$name" "$plugin"
+  mkdir -p "$plugin/.claude-plugin" "$plugin/skills"
+  printf '{"name": "%s-eval", "version": "0.0.0"}\n' "$name" > "$plugin/.claude-plugin/plugin.json"
+  skills="$name"
 fi
+# Skills refer to each other by name (gr-spec's formats, gr-api-design's rules), and a layer
+# installs them together, so stage each skill under test with the layer skills its SKILL.md names.
+staged=()
+for s in $skills; do
+  [ -f "$layer/skills/$s/SKILL.md" ] || continue
+  staged+=("$s")
+  for dep in "$layer"/skills/*/; do
+    dep=$(basename "$dep")
+    grep -qw -- "$dep" "$layer/skills/$s/SKILL.md" && staged+=("$dep")
+  done
+done
+for s in $(printf '%s\n' "${staged[@]}" | sort -u); do
+  cp -R "$layer/skills/$s" "$plugin/skills/$s"
+done
 rm -rf "$plugin/evals"
 mkdir "$plugin/evals"
 # Everything except earlier results.
@@ -94,4 +108,5 @@ for entry in "$cases"/* "$cases"/.[!.]*; do
   [ "$(basename "$entry")" = results ] && continue
   cp -R "$entry" "$plugin/evals/"
 done
-claude plugin eval "$@" "$plugin"
+# The target goes first: --allow-tools takes every word after it as a tool name.
+claude plugin eval "$plugin" "$@"

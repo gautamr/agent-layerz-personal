@@ -73,6 +73,14 @@ changing the tag in its `layer.yaml` and running `alz build`.
   commands and `/review-change`. They are retired in one step, without a deprecation release, with the
   owner's approval.
 
+### Fixed
+
+- `evals/run-task-evals.sh` works with the current `claude plugin eval`: the plugin path comes
+  before the options (`--allow-tools` took it as a tool name), and the staged plugin holds the
+  layer skills the tested skill names, as an installed layer does.
+- Task-case graders use focus values `claude plugin eval` accepts: `focus: output` no longer
+  loads, so graders judge the reply, a named file or the trace.
+
 ## [0.7.0] - 2026-12-03
 
 The quality gate for skills and agents, and the `gr-api-design` skill.

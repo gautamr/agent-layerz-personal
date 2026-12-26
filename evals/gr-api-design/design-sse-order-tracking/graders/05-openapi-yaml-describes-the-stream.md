@@ -1,6 +1,8 @@
 ---
 type: llm
-focus: output
+focus:
+  source: file
+  path: openapi.yaml
 weight: 1
 ---
 
