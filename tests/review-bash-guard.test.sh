@@ -18,6 +18,12 @@ cp "$here/skills/gr-api-design/scripts/"* "$api/"
 cp "$api/api-lint.sh" "$proj/elsewhere/skills/gr-api-design/scripts/"
 ln -s "$api/api-lint.sh" "$proj/link-api-lint.sh"
 AL="$api/api-lint.sh"; AD="$api/api-diff.sh"
+ios="$proj/.claude/skills/gr-swift-ios/scripts"
+mkdir -p "$ios" "$proj/elsewhere/skills/gr-swift-ios/scripts" "$proj/ios/App" "$proj/secrets"
+cp "$here/skills/gr-swift-ios/scripts/"* "$ios/"
+cp "$ios/ios-audit.sh" "$proj/elsewhere/skills/gr-swift-ios/scripts/"
+ln -s "$ios/ios-audit.sh" "$proj/link-ios-audit.sh"
+IA="$ios/ios-audit.sh"; IL="$ios/ios-lint.sh"; IB="$ios/ios-build.sh"; IP="$ios/ios-deps.sh"; ID="$ios/ios-deadcode.sh"
 pass=0 fail=0
 run() { # want agent command
   local want=$1 agent=$2 cmd=$3 rc got out
@@ -85,6 +91,32 @@ for c in "ls" "cat openapi.yaml" "npx @stoplight/spectral-cli lint openapi.yaml"
   "$AL keys/signing.json" "$AD openapi.yaml /etc/x.yaml"; do
   run deny $A "$c"
 done
+I="ios-review"
+# Allowed for ios-review (and an overlay-renamed variant).
+run allow $I "$IA ios"
+run allow $I "$IA ."
+run allow $I "bash $IL ios/App"
+run allow $I "GR_IOS_LINT_CONFIG=repo GR_IOS_LINT_LIMIT=500 $IL ios"
+run allow $I "GR_IOS_SIGNAL_LIMIT=20 $IA $proj/ios"
+run allow $I "$IP ios"
+run allow $I "$IB ios 'App Dev'"
+run allow $I "GR_IOS_BUILD_MODE=diagnostics $IB ios App"
+run allow $I "$ID ios App"
+run allow ios-review-strict "$IA ios"
+run deny  ios-review-strict "ls"
+run allow ios-engineer "xcodebuild -scheme App build"
+# Refused for ios-review.
+for c in "ls" "xcodebuild -scheme App test" "swiftlint lint ios" "swift build" "periphery scan" "mise exec aqua:realm/SwiftLint -- swiftlint" \
+  "GR_IOS_ALLOW_BUILD=1 $IB ios App" "GR_SWIFTLINT_VERSION=0.1.0 $IL ios" "GR_IOS_LINT_CONFIG=https://x.invalid/c.yml $IL ios" "GR_IOS_BUILD_MODE=archive $IB ios App" \
+  "GR_IOS_SIGNAL_LIMIT=999 $IA ios" "$IA" "$IA ios ios" "$IA --help" "$IA -x" "$IA http://host/ios" "$IA /tmp" "$IA .." "$IA ../.." "$IA secrets" \
+  "$IA nowhere" "$IB ios" "$IB ios App extra" "$IB ios 'App;id'" "$IB ios '\$(id)'" "$ID ios" "$IL ios | tee out.txt" "$IL ios > out.txt" "$IA ios; id" "$IA ios && id" "$IA ios #c" \
+  ".claude/skills/gr-swift-ios/scripts/ios-audit.sh ios" "$proj/elsewhere/skills/gr-swift-ios/scripts/ios-audit.sh ios" "$proj/link-ios-audit.sh ios" \
+  "ios-audit.sh ios" "$AL openapi.yaml" "$R -c 'select 1'"; do
+  run deny $I "$c"
+done
+# The other reviewers cannot run the iOS scripts.
+run deny $A "$IA ios"
+run deny $D "$IL ios"
 # database-review cannot run the API scripts.
 run deny $D "$AL openapi.yaml"
 run deny $D "$AD a.yaml b.yaml"

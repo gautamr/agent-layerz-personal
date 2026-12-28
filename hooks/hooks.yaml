@@ -15,8 +15,9 @@
   run: scripts/hub-guard.sh
   on_fail: deny
   timeout: 10
-# Review evidence. Only for the database-review and api-review agents: Bash runs that agent's
-# skill scripts (gr-postgres read-only runner and migration linter; gr-api-design lint and diff),
+# Review evidence. Only for the database-review, api-review and ios-review agents: Bash runs that agent's
+# skill scripts (gr-postgres read-only runner and migration linter; gr-api-design lint and diff;
+# gr-swift-ios audit, lint, dependency scan, and the opt-in build and dead-code runs),
 # one command, nothing else.
 - id: review-bash-guard
   event: pre_tool

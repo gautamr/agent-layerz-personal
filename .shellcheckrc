@@ -1,0 +1,3 @@
+# The layer's scripts check arguments as `test && test || die`, where die exits; SC2015 warns
+# that C may run when A is true, which is the intent here.
+disable=SC2015

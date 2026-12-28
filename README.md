@@ -34,10 +34,10 @@ stacks it as is commits under that name. Fork it and make it yours instead (belo
 | Path | What |
 | --- | --- |
 | `instructions/` | Personal defaults: how to work, defaults for new projects, secrets, confidentiality |
-| `agents/` | Role agents: architect, backend, frontend, platform and QA engineers, designer, domain expert, content writer, engineering manager, database, API and Kotlin Multiplatform architects, and read-only reviewers (architecture, design, domain, security, database, API, spec) |
-| `skills/` | Delivery workflow (`delivery-protocol`, `board-conventions`, `task-routing`, `sprint-planning`, `bug-triage`, `retrospective`, `record-decision`), language skills (`gr-rust`, `gr-rust-domain`, `gr-typescript-domain`), engineering skills (`gr-postgres`, `gr-api-design`, `gr-kmp`) and spec-driven development (`gr-spec`, `spec-from-sources`, `contract-from-spec`, `plan-from-spec`, `spec-verify`) |
-| `commands/` | `/next-task`, `/spec-intake`, `/spec-propose`, `/spec-apply`, `/verify-change`, `/spec-archive`, `/spec-status`, `/review-change`, `/review-pr`, `/bug`, `/triage`, `/standup`, `/plan-sprint`, `/retro` |
-| `hooks/` | A role path guard, a client-hub boundary guard, a review shell guard (database and API reviewers run only their skill's scripts), a session brief and an optional phone notification |
+| `agents/` | Role agents: architect, backend, frontend, platform and QA engineers, designer, domain expert, content writer, engineering manager, database, API and Kotlin Multiplatform architects, and read-only reviewers (architecture, design, domain, security, database, API, iOS, spec) |
+| `skills/` | Delivery workflow (`delivery-protocol`, `board-conventions`, `task-routing`, `sprint-planning`, `bug-triage`, `retrospective`, `record-decision`), language skills (`gr-rust`, `gr-rust-domain`, `gr-typescript-domain`), engineering skills (`gr-postgres`, `gr-api-design`, `gr-kmp`, `gr-swift-ios`) and spec-driven development (`gr-spec`, `spec-from-sources`, `contract-from-spec`, `plan-from-spec`, `spec-verify`) |
+| `commands/` | `/next-task`, `/spec-intake`, `/spec-propose`, `/spec-apply`, `/verify-change`, `/spec-archive`, `/spec-status`, `/review-change`, `/review-pr`, `/review-ios`, `/bug`, `/triage`, `/standup`, `/plan-sprint`, `/retro` |
+| `hooks/` | A role path guard, a client-hub boundary guard, a review shell guard (database, API and iOS reviewers run only their skill's scripts), a session brief and an optional phone notification |
 | `permissions.yaml` | Deny rules every repository inherits: no reading `.env` files or secrets, no force push |
 | `models.yaml` | Model aliases by role: a strong model for planning and review, a fast one for implementation |
 | `tests/` | Shell tests of the hook scripts |

@@ -1,0 +1,22 @@
+[
+ {"query": "Review my SwiftUI PR: it adds a live walk screen with a map, a timer and a ViewModel that saves to SwiftData. Diff is in walk.diff", "should_trigger": true},
+ {"query": "can you audit our whole iOS app before the App Store submission? I want security, privacy manifest, performance, everything, with a score", "should_trigger": true},
+ {"query": "Is it ok that our ViewModel is marked @unchecked Sendable and uses a DispatchQueue for its cache? Xcode 27, Swift 6 mode", "should_trigger": true},
+ {"query": "we get a retain cycle somewhere in the onboarding flow - Combine sinks and a Timer in a view model. how should I review this code for leaks?", "should_trigger": true},
+ {"query": "How should I structure the domain model in my iOS app so the SwiftData @Model classes don't leak into every view? I like DDD and value types", "should_trigger": true},
+ {"query": "Set up CI for our Xcode project on GitHub Actions: build, tests with coverage, SwiftLint, and dependency scanning", "should_trigger": true},
+ {"query": "this map/filter/reduce chain in our Swift feed parser is slow on 50k items - functional style vs a loop, what's idiomatic and fast?", "should_trigger": true},
+ {"query": "Our app stores the Supabase session token in UserDefaults and logs the user's email with print. Is that a problem for App Review or security?", "should_trigger": true},
+ {"query": "Migrate this target from Swift 5 language mode to Swift 6 - what will break with default MainActor isolation and how do I review the changes?", "should_trigger": true},
+ {"query": "find dead code and unused imports in our iOS project and tell me which tools to trust", "should_trigger": true},
+ {"query": "Review this Kotlin Jetpack Compose screen for recomposition performance problems", "should_trigger": false},
+ {"query": "Our Flutter app's widget tree rebuilds too often, can you review main.dart?", "should_trigger": false},
+ {"query": "Write a Vapor route in server-side Swift on Linux that streams Postgres rows as JSON", "should_trigger": false},
+ {"query": "Review the OpenAPI contract for our mobile backend: status codes, pagination and errors", "should_trigger": false},
+ {"query": "Design the Postgres schema and RLS policies for pets, walks and photos", "should_trigger": false},
+ {"query": "Create a Figma design for the walk summary screen with our design tokens", "should_trigger": false},
+ {"query": "Review this React Native component that uses react-native-maps for re-render issues", "should_trigger": false},
+ {"query": "Write the App Store marketing description and keywords for our pet-walking app", "should_trigger": false},
+ {"query": "Plan next sprint from the board: which iOS tasks fit into two weeks?", "should_trigger": false},
+ {"query": "Explain Rust ownership vs Swift ARC for a blog post comparing the two languages", "should_trigger": false}
+]

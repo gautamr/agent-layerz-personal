@@ -1,0 +1,140 @@
+# Example pull-request pipeline for an iOS app (GitHub Actions), referenced by gr-swift-ios
+# (references/delivery.md). Copy it to .github/workflows/ and set the three values under `env`.
+#
+# Assumes a committed mise.toml that pins the CLI tools, for example:
+#   [tools]
+#   swiftlint = "0.65.1"
+#   osv-scanner = "2.7.1"
+# and a committed Package.resolved. It needs no secrets: simulator builds are unsigned, and signing
+# and TestFlight upload belong in a separate release workflow that runs from a tag.
+#
+# Versions checked on 2026-12-06: actions pinned by full commit SHA (the tag is in the comment),
+# runner image `xcode-27` with Xcode 27.2 and the iOS 27.2 "iPhone 17" simulator. Re-check the pins
+# and the runner image when you adopt it.
+
+name: iOS CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# One run per branch or pull request; a new push cancels the run it replaces.
+concurrency:
+  group: ios-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# The token can read the repository and nothing else.
+permissions:
+  contents: read
+
+env:
+  APP_WORKSPACE: App.xcworkspace      # for a project without a workspace, use -project in the steps
+  APP_SCHEME: App                     # a shared scheme (xcshareddata/xcschemes)
+  DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=27.2
+
+jobs:
+  build-and-test:
+    # Image with Xcode 27.0, 27.1 (default) and 27.2. Older actionlint releases do not know this label yet.
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      # Select an exact Xcode instead of the image default, so an image update cannot change it.
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    defaults:
+      run:
+        shell: bash                   # named explicitly so each step runs with -eo pipefail
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false  # no token left in .git/config for later steps
+
+      - name: Install pinned tools (mise.toml)
+        uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+        with:
+          version: 2026.11.15         # pin mise itself too
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swiftlint version
+
+      # Lint first: it fails in seconds. With Xcode selected, SourceKit is available, so custom rules run.
+      # For a legacy codebase add `--baseline .swiftlint.baseline.json` rather than weakening rules.
+      - name: SwiftLint
+        run: swiftlint lint --strict --reporter github-actions-logging
+
+      # If the repository configures swift-format, lint with it too (without --strict it exits 0):
+      # - name: swift-format
+      #   run: swift format lint --strict --recursive --parallel Sources Tests
+
+      # Build once, with warnings as errors and coverage instrumentation, using only the package
+      # versions recorded in Package.resolved (both flags are listed by `xcodebuild -help`).
+      - name: Build for testing
+        run: |
+          xcodebuild build-for-testing \
+            -workspace "$APP_WORKSPACE" -scheme "$APP_SCHEME" \
+            -destination "$DESTINATION" \
+            -derivedDataPath DerivedData \
+            -onlyUsePackageVersionsFromResolvedFile \
+            -enableCodeCoverage YES \
+            CODE_SIGNING_ALLOWED=NO \
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
+
+      # Run the tests from that build and keep a result bundle. If you pipe the output through
+      # xcbeautify, pipefail (set by `shell: bash`) keeps xcodebuild's exit status.
+      - name: Test
+        run: |
+          xcodebuild test-without-building \
+            -workspace "$APP_WORKSPACE" -scheme "$APP_SCHEME" \
+            -destination "$DESTINATION" \
+            -derivedDataPath DerivedData \
+            -resultBundlePath build/Test.xcresult \
+            -enableCodeCoverage YES
+
+      # Readable summaries in the log, even when tests failed.
+      - name: Summarise results and coverage
+        if: ${{ !cancelled() }}
+        run: |
+          [ -d build/Test.xcresult ] || { echo "No result bundle: the build or test step failed first."; exit 0; }
+          xcrun xcresulttool get test-results summary --path build/Test.xcresult --compact
+          xcrun xccov view --report --only-targets build/Test.xcresult
+
+      # Dead code against the same index store, without a second build (optional; needs periphery in
+      # mise.toml and usually a .periphery.yml with the retain flags the project needs):
+      # - name: Periphery
+      #   run: periphery scan --skip-build --index-store-path DerivedData/Index.noindex/DataStore --strict
+
+      - name: Upload result bundle
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: build/Test.xcresult
+          if-no-files-found: warn
+          retention-days: 14
+
+  dependencies:
+    # Known vulnerabilities in resolved Swift packages. Runs on Linux: no Xcode needed.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned tools (mise.toml)
+        uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+        with:
+          version: 2026.11.15
+          install_args: osv-scanner   # only the scanner on this job
+
+      # Reads Package.resolved v2/v3 (not CocoaPods, not branch pins); exits non-zero on a known
+      # vulnerability. Sends package names and versions to the OSV database.
+      - name: osv-scanner
+        run: osv-scanner scan source -r .
