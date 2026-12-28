@@ -1,0 +1,22 @@
+[
+ {"query": "We're starting our Android app in Flutter next week. Set up the workspace: packages per bounded context, state management, routing, and the CI. Latest Flutter only, no legacy stuff", "should_trigger": true},
+ {"query": "our designer exported Figma variables as DTCG json (tokens/core.json, light.json, dark.json). how do I turn that into a Flutter theme without hand copying hex values?", "should_trigger": true},
+ {"query": "Review this Flutter PR: new booking screen with a Riverpod notifier, an http repository and a ListView of 2000 items. Diff in booking.diff", "should_trigger": true},
+ {"query": "Background GPS tracking in our Flutter app dies after 10 minutes with the screen off on Pixel phones. Should we write the foreground service in Kotlin and bridge it with Pigeon?", "should_trigger": true},
+ {"query": "How do I model order states in Dart so a cancelled order can't be shipped? I want type-level guarantees, sealed classes, extension types for IDs", "should_trigger": true},
+ {"query": "We want server-driven UI for the home feed of our flutter app, maybe rfw or Stac or our own JSON schema. What's safe with Play policy and what should never be server driven?", "should_trigger": true},
+ {"query": "Play console rejected our Flutter update: target API level and 16 KB page size warnings. Audit android/app/build.gradle.kts and the manifest", "should_trigger": true},
+ {"query": "pubspec.yaml review please — are flutter_blue_plus, hive and isar still OK to use in a commercial app in 2026?", "should_trigger": true},
+ {"query": "offline-first sync for our Flutter app with drift: outbox table, idempotency keys, retries. Show me the reducer and effect runner pattern", "should_trigger": true},
+ {"query": "Our flutter app janks scrolling a feed of photos on a Galaxy A15. How do I measure it in profile mode and fix image decoding?", "should_trigger": true},
+ {"query": "Review this Jetpack Compose screen in our native Kotlin app for recomposition problems", "should_trigger": false},
+ {"query": "Write a SwiftUI walk tracking screen with MapKit and SwiftData", "should_trigger": false},
+ {"query": "Our React Native app built with Expo crashes on Android 15 when opening the camera, help", "should_trigger": false},
+ {"query": "Build a Dart Frog / shelf REST backend with Postgres for our mobile app", "should_trigger": false},
+ {"query": "Design the OpenAPI contract for the mobile app's walks endpoint: pagination, errors, idempotency", "should_trigger": false},
+ {"query": "Create the dark theme screens in Figma for the onboarding flow using our variables", "should_trigger": false},
+ {"query": "Write the Google Play store listing text and screenshots plan for our app launch", "should_trigger": false},
+ {"query": "Set up Kotlin Multiplatform shared business logic for our Android and iOS apps", "should_trigger": false},
+ {"query": "Write responsive CSS for our marketing site's nav bar so it doesn't clip on 320px phones", "should_trigger": false},
+ {"query": "Plan next sprint from the board: which mobile tasks fit into two weeks?", "should_trigger": false}
+]

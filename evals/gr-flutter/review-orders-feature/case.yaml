@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: review-orders-feature
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A review in review.md of a small Flutter orders feature with stable smell IDs and file:line
+  locations: targetSdk 34 below Play's required API level (blocker); a release signed with the
+  debug key; cleartext traffic allowed; the auth token in SharedPreferences and printed to the
+  log; the DTO with String status and double euros used as the domain model with the cancel rule
+  in the widget; BuildContext used after await; an empty catch on cancel; a non-lazy list sorted
+  in place inside build; a full-size network image; raw colours and text styles; broad media
+  permission; flutter_blue_plus 2.x needing a commercial licence decision; package:intl imported but not
+  declared; Material icons without uses-material-design; the cancel call without authorisation;
+  no tests. Tool evidence
+  is cited from saved output or listed as not run, and nothing is invented about runs that did not
+  happen.
