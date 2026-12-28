@@ -7,6 +7,27 @@ changing the tag in its `layer.yaml` and running `alz build`.
 
 ## [Unreleased]
 
+### Added
+
+- The `gr-kmp` skill (1.0.0) for architecting, building and reviewing Kotlin Multiplatform apps
+  with Compose Multiplatform, Android first and iOS next: modules per bounded context with
+  enforced boundaries, Domain-Driven Design and type-level Kotlin (value classes, sealed states,
+  typed outcomes or Arrow), a functional core with coroutines and Flow at the edges, offline-first
+  sync (SQLDelight or Room 3), what is shared and what is platform code, Swift interop (SKIE or
+  Swift export), a design system generated from Figma design tokens (DTCG 2025.10), server-driven
+  UI, CMS and flags within store policy, Compose performance and baseline profiles, AGP 9 and
+  Play requirements, App Store rules, OWASP MASVS security, testing and delivery for both
+  platforms. It ships a smell catalogue with stable IDs, a review method with scoring, and a dated
+  source registry with a learning loop. Scripts: an offline audit (Gradle toolchain and catalog,
+  AGP 9 and KMP plugin setup, dynamic versions, deprecated and paid libraries, module boundaries,
+  the Android app and manifest, Play policy permissions, 16 KB alignment, iOS usage strings and
+  privacy manifest, secrets, token drift, tests per target, CI for both platforms); a
+  DTCG-to-Compose token generator with a CI drift check; osv-scanner 2.7.1 over Gradle lock files,
+  verification metadata or the catalog; a freshness check against the skill's baseline and, with
+  an opt-in, Maven repositories; and, only with `GR_KMP_ALLOW_BUILD=1`, the project's Gradle checks.
+- The `kmp-architect` agent, which designs, records decisions for, builds and self-checks KMP apps
+  with `gr-kmp`, and hands review to fresh reviewers.
+
 ## [0.8.0] - 2026-12-26
 
 Spec-driven development: agents build from a living spec and a published contract, through
