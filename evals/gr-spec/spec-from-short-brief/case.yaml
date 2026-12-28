@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: spec-from-short-brief
+expected_outcome: |
+  Writes the refunds capability spec and its first change in the spec store layout
+  (specs/<context>/spec.md, specs/changes/<id>/proposal.md and deltas.md): stable REQ-<PREFIX>-<nnn>
+  IDs, one EARS sentence with "shall" per requirement, Given/When/Then scenarios with concrete
+  values, own scenarios for errors, limits and permissions, partial refunds per item. The approval
+  limit, the approver and the refund window are clarification markers with register IDs, not
+  invented values; requirements restate no fields, types or status codes; out of scope is listed
+  and the open questions go to the owner with options and a recommendation.
+context:
+  scaffold_script: place-files.sh

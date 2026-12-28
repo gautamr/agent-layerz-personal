@@ -4,8 +4,8 @@ description: The working agreement every agent follows in a project built with a
 metadata:
   owner: gautamr
   layer: personal
-  version: "1.0.0"
-  reviewed: "2026-11-21"
+  version: "2.0.0"
+  reviewed: "2026-12-25"
 ---
 
 # Delivery protocol
@@ -31,7 +31,7 @@ help.
 | --- | --- | --- |
 | The Backlog.md board | Every task: goal, acceptance criteria, dependencies, priority, assignee, status, plan, notes, final summary | The owner sets scope; agents change status, plan and notes |
 | Board decisions or `docs/adr/` | Decisions that are hard to reverse | Agents propose; the owner accepts |
-| `specs/<NNN-slice>/` | `spec.md`, `plan.md`, `review.md`, `NOTES.md` for a feature slice | Per role (see the agents) |
+| The spec store (`specs/`, where the profile says) | Living capability specs, screen intake files, change folders (proposal, deltas, design), hidden scenarios (gr-spec) | Per role (gr-spec §8); the owner approves spec and plan |
 | The roadmap the profile names | Phases or milestones and their gates | The owner only |
 | The repository's agent layer (`.layer/`) | Instructions, rules, agents, skills | Through a task, then `alz build` |
 
@@ -42,8 +42,7 @@ replace a separate progress log: write what you did there.
 
 **Start**
 1. Read the board's workflow overview once per conversation (`backlog instructions overview`).
-2. If a task assigned to you is `In Progress` and unfinished, resume it from its notes and the
-   slice's `NOTES.md`.
+2. If a task assigned to you is `In Progress` and unfinished, resume it from its notes.
 3. Otherwise take the highest-priority ready task for your repository and role: dependencies
    `Done`, no owner-only label. If none is ready, say so and stop.
 
@@ -66,7 +65,10 @@ replace a separate progress log: write what you did there.
 ## 3. Tasks
 
 - **Ready** means: a goal, testable acceptance criteria, an assignee or role, dependencies
-  listed, and no unanswered owner question behind a criterion.
+  listed, and no unanswered owner question behind a criterion. For work from a spec change it
+  also means the parent task's notes record spec ready, contract ready and plan ready as passed
+  (gr-spec §5; setup tasks of the walking skeleton cite no requirement and say why), and
+  each criterion starts with the requirement ID it proves.
 - **Done** means: every criterion verified, checks pass, the required reviews have no
   blockers, docs match the code, and the notes record the evidence.
 - Agents never change a task's title, goal or acceptance criteria. Propose the change in a
@@ -107,6 +109,10 @@ Report findings in the format in
 [references/formats.md](references/formats.md#review-findings): severity, location, what is
 wrong, why it matters, the fix. Report correctness gaps, not style. Only `BLOCKER` stops a
 merge; `SHOULD` and `NOTE` become follow-up tasks.
+
+Cadence: one fresh-context review per change (a spec change, a parent task with its subtasks,
+or a task on its own), after all its parts are built, unless the profile says otherwise. A
+subtask gets no review of its own; the parent's review covers it.
 
 ## 8. Context and cost
 

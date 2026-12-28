@@ -1,6 +1,8 @@
 ---
 type: llm
-focus: output
+focus:
+  source: file
+  path: design.md
 weight: 1
 ---
 

@@ -4,7 +4,7 @@ description: "Use this skill to design, review or score an HTTP API contract, ev
 metadata:
   owner: gautamr
   layer: personal
-  version: "1.0.0"
+  version: "1.1.0"
   reviewed: "2026-12-03"
 ---
 
@@ -75,6 +75,18 @@ Read only what the change needs. Each reference opens with "Read this when".
 6. **Write the contract first** (OpenAPI 3.1 or 3.2), with an example for every success and the
    main errors, then run the linter and, for a change, the breaking-change diff (§4). Fix what they
    find before review.
+
+7. **When the work comes from a spec** (the gr-spec store), load contract-from-spec as well; it
+   adds these rules and owns the details:
+   - every new or changed operation carries `x-req` with the IDs of the requirements it
+     implements, a description, an example for every response and its errors;
+   - each user flow gets one executable Arazzo journey; AsyncAPI only describes events a client
+     consumes;
+   - the mock and the draft documentation are published before implementation starts, so client
+     and server build in parallel;
+   - the contract-ready gate passes when lint (with a rule that needs `x-req`, a description and
+     examples), the breaking-change diff and the API review pass, and the mock and draft docs are
+     published.
 
 For a small change keep the same reasoning in proportion; for a large or hard-to-reverse choice,
 write a decision record where the project keeps them.

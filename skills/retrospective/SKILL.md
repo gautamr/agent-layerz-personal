@@ -4,8 +4,8 @@ description: Run a sprint or weekly retrospective from board evidence - tasks do
 metadata:
   owner: gautamr
   layer: personal
-  version: "1.0.0"
-  reviewed: "2026-11-21"
+  version: "1.0.1"
+  reviewed: "2026-12-25"
 ---
 
 # Retrospective
@@ -15,8 +15,8 @@ approves.
 
 ## 1. Gather
 
-From the board for the period (`backlog task list --plain`, task notes, review findings in
-`specs/*/review.md`):
+From the board for the period (`backlog task list --plain`, task notes, and review findings
+and verify reports in the parent tasks' notes):
 
 | Signal | How |
 | --- | --- |

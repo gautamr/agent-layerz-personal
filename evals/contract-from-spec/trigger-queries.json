@@ -1,0 +1,66 @@
+[
+ {
+  "query": "the orders spec change is approved, write the OpenAPI operations for it contract first",
+  "should_trigger": true
+ },
+ {
+  "query": "which endpoints does this spec change need, and tag each with its requirement IDs",
+  "should_trigger": true
+ },
+ {
+  "query": "add x-req to the new operations and publish the mock so the app team can start",
+  "should_trigger": true
+ },
+ {
+  "query": "turn the screen intake fields into contract fields before the backend builds",
+  "should_trigger": true
+ },
+ {
+  "query": "write one Arazzo journey per user flow in this change and run it against the mock",
+  "should_trigger": true
+ },
+ {
+  "query": "the app needs to build in parallel with the backend, produce the contract and mock from the spec",
+  "should_trigger": true
+ },
+ {
+  "query": "close the loop: put the operation IDs on each requirement in the spec",
+  "should_trigger": true
+ },
+ {
+  "query": "draft the contract for the refunds change from its deltas and publish draft docs",
+  "should_trigger": true
+ },
+ {
+  "query": "review this existing OpenAPI file for smells, no spec change involved",
+  "should_trigger": false
+ },
+ {
+  "query": "implement the handler for POST /v1/orders",
+  "should_trigger": false
+ },
+ {
+  "query": "write the capability spec for refunds",
+  "should_trigger": false
+ },
+ {
+  "query": "plan the tasks for the refunds change",
+  "should_trigger": false
+ },
+ {
+  "query": "design the database schema for refunds",
+  "should_trigger": false
+ },
+ {
+  "query": "fix the failing contract test in CI",
+  "should_trigger": false
+ },
+ {
+  "query": "choose between REST and gRPC for internal services",
+  "should_trigger": false
+ },
+ {
+  "query": "write release notes for version 2.3",
+  "should_trigger": false
+ }
+]

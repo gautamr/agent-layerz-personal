@@ -1,0 +1,5 @@
+{"color": {"$type": "color",
+  "background": {"$value": "{color.palette.teal.900}"},
+  "primary": {"$value": "{color.palette.teal.300}"},
+  "onPrimary": {"$value": "{color.palette.teal.900}"},
+  "text": {"$value": "{color.palette.sand.50}"}}}

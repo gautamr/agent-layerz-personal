@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: plan-covers-every-requirement
+expected_outcome: |
+  Writes plan.md for the refund-requests change: a story map, a walking skeleton as the first
+  slice, then vertical slices; tasks per repository (shop-api, shop-app) whose acceptance criteria
+  each start with one requirement ID and a colon; every ADDED and MODIFIED requirement cited; a
+  removal task for REQ-REF-003 (behaviour, tests, x-req, deprecating sendRefundEmail); REQ-REF-009
+  flagged as blocked by its open marker (Q-4), not planned as ready; client tasks depending on the
+  published contract and mock, not on server tasks; each task with repository, role, dependencies,
+  milestone and references; a requirement-to-tasks coverage list; no dependency cycle; and the
+  owner's approval asked for the plan-ready gate.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: review-orders-feature
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A review in review.md of a small Kotlin Multiplatform / Compose Multiplatform orders feature
+  with stable smell IDs and file:line locations: targetSdk 34 below Play's required level and a
+  debug-signed release (blockers); cleartext traffic; the token in plain multiplatform-settings
+  and printed with println; the mutable DTO with String status and Double euros used as the domain
+  model with the cancel rule in the composable; a global object repository with GlobalScope and
+  an empty catch, so cancel reports success when it failed and sends no Authorization header;
+  a non-lazy verticalScroll Column sorted in composition; String.format in commonMain that does
+  not exist on iOS; raw colours and font sizes; an else branch over a stringly typed status;
+  missing semantics on the cancel control; broad media permission; deprecated security-crypto;
+  no tests and no CI. Tool evidence is cited or listed as not run.

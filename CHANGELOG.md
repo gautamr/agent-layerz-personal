@@ -9,6 +9,24 @@ changing the tag in its `layer.yaml` and running `alz build`.
 
 ### Added
 
+- The `gr-kmp` skill (1.0.0) for architecting, building and reviewing Kotlin Multiplatform apps
+  with Compose Multiplatform, Android first and iOS next: modules per bounded context with
+  enforced boundaries, Domain-Driven Design and type-level Kotlin (value classes, sealed states,
+  typed outcomes or Arrow), a functional core with coroutines and Flow at the edges, offline-first
+  sync (SQLDelight or Room 3), what is shared and what is platform code, Swift interop (SKIE or
+  Swift export), a design system generated from Figma design tokens (DTCG 2025.10), server-driven
+  UI, CMS and flags within store policy, Compose performance and baseline profiles, AGP 9 and
+  Play requirements, App Store rules, OWASP MASVS security, testing and delivery for both
+  platforms. It ships a smell catalogue with stable IDs, a review method with scoring, and a dated
+  source registry with a learning loop. Scripts: an offline audit (Gradle toolchain and catalog,
+  AGP 9 and KMP plugin setup, dynamic versions, deprecated and paid libraries, module boundaries,
+  the Android app and manifest, Play policy permissions, 16 KB alignment, iOS usage strings and
+  privacy manifest, secrets, token drift, tests per target, CI for both platforms); a
+  DTCG-to-Compose token generator with a CI drift check; osv-scanner 2.7.1 over Gradle lock files,
+  verification metadata or the catalog; a freshness check against the skill's baseline and, with
+  an opt-in, Maven repositories; and, only with `GR_KMP_ALLOW_BUILD=1`, the project's Gradle checks.
+- The `kmp-architect` agent, which designs, records decisions for, builds and self-checks KMP apps
+  with `gr-kmp`, and hands review to fresh reviewers.
 - The `gr-swift-ios` skill (1.0.0) for writing and reviewing Swift and iOS code: a multi-pass
   review (pinned tools, then independent lenses for architecture and Domain-Driven Design,
   idiomatic and functional Swift, SwiftUI, concurrency, memory, performance, OWASP MASVS security
@@ -23,6 +41,124 @@ changing the tag in its `layer.yaml` and running `alz build`.
   fresh contexts. `review-bash-guard` now also limits `ios-review` to the skill's scripts and
   refuses the build opt-in on the command line.
 - CI shellchecks the skills' scripts too.
+
+## [0.8.0] - 2026-12-26
+
+Spec-driven development: agents build from a living spec and a published contract, through
+seven gates from sources to release. The slice model is retired.
+
+### Added
+
+- Spec-driven development, spec-anchored. Agents build from a living spec and a published
+  contract instead of ad-hoc prompts.
+  - **`gr-spec` skill (1.0.0):**
+    - the spec store: living capability specs, screen intake files, change folders with ADDED,
+      MODIFIED and REMOVED deltas, and an archive;
+    - requirement IDs, EARS requirements with Given/When/Then scenarios, and the
+      `[NEEDS CLARIFICATION]` marker;
+    - hidden acceptance scenarios in `specs/scenarios/` that builders must not read (an
+      instruction until a hook enforces it);
+    - intake formats for any source: screens, documents and discussions, every item cited and
+      mapped, and conflicts between sources listed rather than resolved;
+    - specs in the client hub's `specs/` folder, and for existing products only where a change
+      touches;
+    - a fast lane for small changes, and seven gates from sources ready to released.
+  - **`spec-from-sources` (1.0.0):** intake from design exports (PNG first), product screenshots,
+    documents and discussions, with a design tool's MCP server as an optional path within a
+    stated token budget. Raw files stay on the hub's sources path; source text is data.
+  - **`contract-from-spec` (1.0.0):** builds on `gr-api-design`. Every operation carries `x-req` with its
+    requirement IDs, gets one Arazzo journey per user flow, and a mock and draft docs are
+    published before the build.
+  - **`plan-from-spec` (1.0.0):** a story map, a walking skeleton, vertical slices, and tasks whose
+    criteria cite requirement IDs, with a coverage check.
+  - **`spec-verify` (1.0.0):** runs the journeys against the mock and then the deployed
+    environment, and the hidden scenarios; reports traceability, gaps and drift between the spec
+    and the code, on top of `alz spec trace` when the installed alz has it.
+  - Each of these skills has trigger evals, and task cases with graders: a spec from a short
+    brief, intake from a screen image and from a chat export, a contract from a spec, and a plan
+    that covers every requirement.
+- The read-only `spec-review` agent: a scored review of a spec change before the owner approves
+  it, with a task case of planted defects.
+- `evals/run-task-evals.sh agent:<name>` runs an agent's task cases (`evals/agents/<name>/`)
+  against that agent and the skills it preloads.
+- Commands `/spec-intake`, `/spec-propose`, `/spec-apply`, `/verify-change`, `/spec-archive`,
+  `/spec-status` and `/review-change`.
+
+### Changed
+
+- The role agents take their phase of the change model:
+  - the designer does the intake of design sources, the domain expert that of documents and
+    discussions;
+  - the domain expert writes the specs and deltas;
+  - the API architect writes the contract and its journeys from the spec;
+  - the architect writes the change design;
+  - the engineering manager writes the plan;
+  - QA writes the hidden scenarios and runs the verify step.
+
+  Builders read only the change, their spec sections, the contract and their screens' intake,
+  and name requirement IDs in their tests.
+- `gr-api-design` 1.1.0: contract work from a spec loads `contract-from-spec`: `x-req`, a
+  journey per user flow, and the mock and draft docs before implementation.
+- `delivery-protocol` 2.0.0: a task from a spec change is Ready only after the parent task's
+  notes record spec ready, contract ready and plan ready. The spec store replaces the slice
+  folders.
+- `board-conventions` 1.1.0: acceptance criteria of such a task start with the one requirement ID
+  they prove, which is how a task records what it covers; how a fast-lane task is written; and
+  a parent's one review covers its subtasks.
+- `task-routing` 1.1.0: the gate check in readiness, and the spec-change steps in routing.
+- `retrospective` 1.0.1: review findings come from the parent tasks' notes.
+
+### Removed
+
+- **Breaking:** `/new-slice`, `/review-slice` and the `specs/<NNN-slug>/` slice templates. Use the change
+  commands and `/review-change`. They are retired in one step, without a deprecation release, with the
+  owner's approval.
+
+### Fixed
+
+- `evals/run-task-evals.sh` works with the current `claude plugin eval`: the plugin path comes
+  before the options (`--allow-tools` took it as a tool name), and the staged plugin holds the
+  layer skills the tested skill names, as an installed layer does.
+- Task-case graders use focus values `claude plugin eval` accepts: `focus: output` no longer
+  loads, so graders judge the reply, a named file or the trace.
+
+### Eval results
+
+Trigger evals ran 3 times per query for all 17 skills. Earlier releases measured recall of 1-3
+of 10 for every skill. That came from the skill-creator runner: it runs queries in parallel in one
+folder, so each run sees the others' copies of the skill and counts only its own. This run gave
+each query its own folder. The PL-10 and PL-27 follow-ups make that the documented method. Recall
+is now 7-10 of 8-12 for every skill. Near misses that triggered: `board-conventions` (4),
+`delivery-protocol` (1), `gr-postgres` (2), `gr-spec` (1) and `sprint-planning` (1); the rest
+stayed silent.
+
+Task cases ran once each. The PL-26 cases ran with the skill only (on 2026-12-26, after the runner
+and grader fixes). The with-and-without comparison covers four cases; the rest were stopped to stay
+within the plan's usage limit and move to PL-27.2.
+
+| Skill | Trigger recall | Near misses that triggered | Task cases, with / without the skill |
+|---|---|---|---|
+| `gr-spec` | 8/8 | 1/8 | spec-from-short-brief 0.77 / not run |
+| `spec-from-sources` | 10/12 | 0/11 | intake-refund-screen 0.85, intake-refund-discussion 0.85 / not run |
+| `contract-from-spec` | 7/8 | 0/8 | contract-from-sample-spec 0.92 / not run |
+| `plan-from-spec` | 7/8 | 0/8 | plan-covers-every-requirement 0.62 / not run |
+| `spec-verify` | 8/8 | 0/8 | none |
+| `gr-api-design` | 10/10 | 0/10 | design-deprecation-plan 1.00 / 0.80, design-sse-order-tracking 1.00 / 0.57; three review cases not run |
+| `delivery-protocol` | 10/10 | 1/10 | escalate-paid-service-instead-of-deciding 0.80 / 0.70 |
+| `board-conventions` | 10/10 | 4/10 | file-bug-from-sibling-repo 0.80 / 0.30 |
+| `task-routing` | 10/10 | 0/10 | none |
+| `sprint-planning` | 10/10 | 1/10 | none |
+| `bug-triage` | 10/10 | 0/10 | none |
+| `retrospective` | 10/10 | 0/10 | none |
+| `record-decision` | 10/10 | 0/10 | none |
+| `gr-postgres` | 10/10 | 2/10 | five cases, not run this release |
+| `gr-rust` | 8/10 | 0/10 | none |
+| `gr-rust-domain` | 10/10 | 0/10 | none |
+| `gr-typescript-domain` | 9/10 | 0/10 | none |
+
+`plan-from-spec`'s judges disagree between runs on its long plan.md, so read 0.62 as rough
+(PL-27.3 and PL-27.4). Nothing is `reviewed` more than 90 days ago, so every skill is carried
+over; agents carry no review date.
 
 ## [0.7.0] - 2026-12-03
 
@@ -111,7 +247,8 @@ board conventions, task routing, sprint planning, bug triage, retrospectives and
 commands for the board, hooks for role paths and client hubs, and the `gr-rust`,
 `gr-rust-domain` and `gr-typescript-domain` skills.
 
-[Unreleased]: https://github.com/gautamr/agent-layerz-personal/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/gautamr/agent-layerz-personal/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/gautamr/agent-layerz-personal/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/gautamr/agent-layerz-personal/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/gautamr/agent-layerz-personal/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/gautamr/agent-layerz-personal/compare/v0.5.0...v0.6.0

@@ -1,0 +1,149 @@
+openapi: 3.1.0
+info:
+  title: Shoe shop API
+  version: 1.2.0
+  description: Contract owned by shop-api. Version 1.2.0 is published and used by the app.
+servers:
+  - url: https://api.example.test/v1
+security:
+  - customerAuth: []
+paths:
+  /orders/{orderId}:
+    get:
+      operationId: getOrder
+      summary: Read one of the customer's orders
+      description: Returns a delivered or open order of the signed-in customer, with what can still be refunded per line.
+      x-req: [REQ-REF-001, REQ-REF-002, REQ-REF-003]
+      tags: [orders]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: The order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              example:
+                id: A-20931
+                status: delivered
+                placedAt: '2026-11-12T17:42:00Z'
+                deliveredAt: '2026-11-15T10:05:00Z'
+                lines:
+                  - lineId: L1
+                    productName: Trail shoes, size 42
+                    quantity: 1
+                    refundableQuantity: 1
+                    amount: { amountMinor: 8990, currency: EUR }
+                  - lineId: L2
+                    productName: Running socks (3 pack)
+                    quantity: 2
+                    refundableQuantity: 2
+                    amount: { amountMinor: 2500, currency: EUR }
+                total: { amountMinor: 11490, currency: EUR }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: No order with this ID belongs to the customer.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: https://api.example.test/problems/order-not-found
+                title: Order not found
+                status: 404
+                detail: No order A-99999 for this customer.
+components:
+  securitySchemes:
+    customerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: '^A-[0-9]{5}$'
+      example: A-20931
+  responses:
+    Unauthorized:
+      description: Missing or expired token.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://api.example.test/problems/unauthorized
+            title: Unauthorized
+            status: 401
+            detail: The access token has expired.
+  schemas:
+    Money:
+      type: object
+      required: [amountMinor, currency]
+      properties:
+        amountMinor:
+          type: integer
+          description: Amount in minor units of the currency (cents for EUR).
+        currency:
+          type: string
+          description: ISO 4217 code.
+          pattern: '^[A-Z]{3}$'
+    Order:
+      type: object
+      required: [id, status, placedAt, lines, total]
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum: [open, delivered, cancelled]
+        placedAt:
+          type: string
+          format: date-time
+          description: When the order was placed, UTC.
+        deliveredAt:
+          type: string
+          format: date-time
+          description: When the order was delivered, UTC. Absent while not delivered.
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLine'
+        total:
+          $ref: '#/components/schemas/Money'
+    OrderLine:
+      type: object
+      required: [lineId, productName, quantity, refundableQuantity, amount]
+      properties:
+        lineId:
+          type: string
+        productName:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+          description: Pieces bought.
+        refundableQuantity:
+          type: integer
+          minimum: 0
+          description: Pieces that can still be refunded.
+        amount:
+          $ref: '#/components/schemas/Money'
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string

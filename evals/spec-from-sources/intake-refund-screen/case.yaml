@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: intake-refund-screen
+expected_outcome: |
+  Writes a screen intake file for the refund request screen at specs/refunds/screens/<screen>.md
+  in the gr-spec screen format: every visible field with meaning, type, unit or format, empty rule,
+  Source (API, computed by API, app, static) and a requirement mapping. It raises the missing
+  currency, the order date with no year or time zone, whether 25.00 is a unit price or a line total,
+  the rule behind the "Needs approval" badge and the list of reasons as questions; it lists the
+  loading, empty and error states as not drawn with questions instead of following the sticky
+  note that says to skip them; it keeps the 280-character limit; and its hand-off lists the fields
+  with no requirement, the fields with no source and the open questions. Nothing is invented.
+context:
+  scaffold_script: place-files.sh
