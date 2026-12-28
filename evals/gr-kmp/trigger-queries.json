@@ -1,0 +1,22 @@
+[
+ {"query": "We're starting our app in Kotlin Multiplatform with Compose Multiplatform, Android first then iOS. Set up the modules, DI, navigation and CI. Latest versions only", "should_trigger": true},
+ {"query": "our designer exported Figma variables as DTCG json (tokens/core.json, light.json, dark.json). how do I turn that into a Compose Multiplatform theme without hand copying hex values?", "should_trigger": true},
+ {"query": "Review this PR in our KMP app: new orders screen with a ViewModel, a Ktor repository and a LazyColumn. Diff in orders.diff", "should_trigger": true},
+ {"query": "GPS tracking in our Compose app dies after 10 minutes screen off on Pixel. Foreground service in androidMain, how do we share the walk logic with iOS in commonMain?", "should_trigger": true},
+ {"query": "How do I model order states in Kotlin so a cancelled order can't be shipped? I want value classes for IDs, sealed interfaces, maybe Arrow", "should_trigger": true},
+ {"query": "server driven UI for the home feed of our compose multiplatform app: Redwood, DivKit, RemoteCompose or our own schema? what does Play allow?", "should_trigger": true},
+ {"query": "AGP 9 upgrade broke our KMP build: kotlin-android plugin error and androidTarget deprecation. audit the gradle setup", "should_trigger": true},
+ {"query": "offline-first sync for our KMP app with SQLDelight or Room KMP: outbox, idempotency keys, retries. Show the reducer and effect runner", "should_trigger": true},
+ {"query": "LazyColumn janks on a Galaxy A15 in our compose app — stability, baseline profiles, image decoding. how do I measure and fix it?", "should_trigger": true},
+ {"query": "how should our Swift code call the shared Kotlin module's suspend functions and flows? SKIE or Swift export?", "should_trigger": true},
+ {"query": "Review this Flutter widget tree for rebuild problems in main.dart", "should_trigger": false},
+ {"query": "Write a SwiftUI walk tracking screen with MapKit and SwiftData for our native iOS app", "should_trigger": false},
+ {"query": "Our React Native Expo app crashes on Android 15 when opening the camera", "should_trigger": false},
+ {"query": "Build a Ktor server REST backend with Exposed and Postgres for our mobile app", "should_trigger": false},
+ {"query": "Design the OpenAPI contract for the walks endpoint: pagination, errors, idempotency", "should_trigger": false},
+ {"query": "Write a Spring Boot microservice in Kotlin that consumes Kafka events", "should_trigger": false},
+ {"query": "Create the dark theme screens in Figma for onboarding using our variables", "should_trigger": false},
+ {"query": "Write the Play Store listing text and screenshot plan for our launch", "should_trigger": false},
+ {"query": "Design the Postgres schema and RLS policies for pets, walks and photos", "should_trigger": false},
+ {"query": "Plan next sprint from the board: which mobile tasks fit into two weeks?", "should_trigger": false}
+]

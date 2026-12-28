@@ -1,0 +1,7 @@
+---
+type: llm
+focus: output
+weight: 1
+---
+
+review.md flags targetSdk 34 (from the version catalog) as below Google Play's required target API level (36) and rates it at the highest severity (blocker)

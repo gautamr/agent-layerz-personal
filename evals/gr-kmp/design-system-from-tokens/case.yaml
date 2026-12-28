@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: design-system-from-tokens
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A :designsystem Compose Multiplatform module whose token code is generated from the DTCG files
+  (no hand-copied values), with light and dark themed tokens provided through CompositionLocals
+  or MaterialTheme, a theme composable for both modes, a primary button built only from semantic
+  tokens with a 48 dp target and semantics, tests or screenshot tests in both modes, a CI check
+  that fails when generated tokens drift from the JSON, and the light-mode contrast failure of
+  white on #0F9F82 surfaced to design rather than hidden.

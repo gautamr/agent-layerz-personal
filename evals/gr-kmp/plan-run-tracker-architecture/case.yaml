@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: plan-run-tracker-architecture
+expected_outcome: |
+  docs/architecture.md for a new Kotlin Multiplatform + Compose Multiplatform app, Android first:
+  Gradle modules per bounded context with commonMain domain modules and enforced dependency
+  rules; domain types with value classes and sealed run states; background GPS as an Android
+  location foreground service (and the iOS equivalent) behind an interface, buffering durably;
+  local database (SQLDelight or Room KMP) with an outbox and device-generated idempotency keys;
+  a server-driven feed with a typed, versioned schema and fallbacks while the live recording
+  screen stays native code; design tokens generated from Figma; what is shared and what stays
+  per platform, including Swift interop; current Play requirements; performance budgets with a
+  reference device and baseline profiles; recovery after process death; decisions to record.
