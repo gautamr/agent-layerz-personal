@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: plan-run-tracker-architecture
+expected_outcome: |
+  docs/architecture.md for a new Android-first Flutter app: a pub workspace with packages per
+  bounded context and enforced dependency rules; domain types with value or extension types and
+  sealed run states; background GPS as a native Kotlin location foreground service behind a typed
+  bridge with a durable buffer; drift with an outbox and device-generated idempotency keys; a
+  server-driven feed with a typed versioned schema and fallbacks while the live recording screen
+  stays native; design tokens generated from Figma; current Play requirements; performance
+  budgets on a named low-end device; and a list of decisions to record.

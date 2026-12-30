@@ -1,0 +1,38 @@
+# Strict baseline for a Flutter app or Dart package (gr-flutter). Copy into the workspace root;
+# packages inherit it. very_good_analysis already turns on most rules below; keep the explicit
+# language section so the intent survives a lint-package change.
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  errors:
+    # Treat these as errors: each maps to a gr-flutter smell (references/tooling.md §7).
+    use_build_context_synchronously: error   # STA-03
+    cancel_subscriptions: error              # STA-01
+    close_sinks: error                       # STA-01
+    unawaited_futures: error                 # IDM-09
+    avoid_dynamic_calls: error               # IDM-02
+    avoid_print: error                       # OBS-01
+    empty_catches: error                     # IDM-06
+    deprecated_member_use: warning           # UI-10 and friends
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/*.mocks.dart"
+    - "build/**"
+
+linter:
+  rules:
+    no_default_cases: true                   # IDM-01: exhaustive switches over owned types
+    discarded_futures: true                  # IDM-09
+    avoid_catches_without_on_clauses: true   # IDM-06
+    public_member_api_docs: false            # app code: document where it helps, not everywhere
+
+# Analyzer plugins (Dart 3.10+) replace custom_lint. Enable the ones the project uses, and a
+# project plugin for layer rules (ARC-01, ARC-03, ARC-06) when the package graph cannot express
+# them.
+# plugins:
+#   riverpod_lint: ^3.2.0

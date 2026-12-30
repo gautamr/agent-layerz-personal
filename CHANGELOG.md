@@ -27,6 +27,22 @@ changing the tag in its `layer.yaml` and running `alz build`.
   an opt-in, Maven repositories; and, only with `GR_KMP_ALLOW_BUILD=1`, the project's Gradle checks.
 - The `kmp-architect` agent, which designs, records decisions for, builds and self-checks KMP apps
   with `gr-kmp`, and hands review to fresh reviewers.
+- The `gr-flutter` skill (1.0.0) for architecting, building and reviewing Flutter apps, Android
+  first: a pub-workspace architecture with packages per bounded context, Domain-Driven Design and
+  type-level modelling in Dart (extension types, sealed states, `Result`), a functional core with
+  effects at the edge, offline-first sync, a design system generated from Figma design tokens
+  (DTCG 2025.10), server-driven UI, CMS and flag guidance within store policy, native Android
+  bridges (Pigeon, JNIgen, FFI) with a decision table for when Kotlin is worth it, performance
+  budgets, Android 16/17 and Play requirements, OWASP MASVS security, testing and delivery. It ships
+  a smell catalogue (161 stable IDs), a review method with scoring, and a dated source registry
+  with a learning loop for improving the skill from recorded evidence. Scripts: an offline audit
+  (pubspecs, analysis options, Gradle and manifest, Play policy permissions, 16 KB alignment of
+  prebuilt and packaged native libraries, secrets, architecture boundaries, token drift, tests,
+  CI); a DTCG-to-Dart token generator with a CI drift check; osv-scanner 2.7.1 over `pubspec.lock`;
+  a freshness check against the skill's baseline and, with an opt-in, pub.dev; and, only with
+  `GR_FLUTTER_ALLOW_BUILD=1`, format, analyze and tests with coverage.
+- The `flutter-architect` agent, which designs, records decisions for, builds and self-checks
+  Flutter apps with `gr-flutter`, and hands review to fresh reviewers.
 - The `gr-swift-ios` skill (1.0.0) for writing and reviewing Swift and iOS code: a multi-pass
   review (pinned tools, then independent lenses for architecture and Domain-Driven Design,
   idiomatic and functional Swift, SwiftUI, concurrency, memory, performance, OWASP MASVS security

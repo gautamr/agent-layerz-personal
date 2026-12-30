@@ -1,0 +1,14 @@
+{
+  "color": {
+    "$type": "color",
+    "palette": {
+      "teal": {"300": {"$value": "#2FD3B0"}, "600": {"$value": "#0F9F82"}, "900": {"$value": "#0E2B27"}},
+      "sand": {"50": {"$value": "#F4F8F6"}, "900": {"$value": "#1B1F1E"}},
+      "white": {"$value": "#FFFFFF"}
+    }
+  },
+  "space": {"$type": "dimension", "2": {"$value": {"value": 8, "unit": "px"}}, "3": {"$value": {"value": 12, "unit": "px"}}, "4": {"$value": {"value": 16, "unit": "px"}}},
+  "radius": {"$type": "dimension", "md": {"$value": {"value": 12, "unit": "px"}}},
+  "font": {"$type": "typography", "label": {"$value": {"fontFamily": ["Inter"], "fontSize": {"value": 16, "unit": "px"}, "fontWeight": 600, "lineHeight": 1.25}}},
+  "motion": {"press": {"$type": "duration", "$value": {"value": 120, "unit": "ms"}}}
+}

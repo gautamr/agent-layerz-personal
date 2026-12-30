@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: design-system-from-tokens
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A packages/design_system package whose token code is generated from the DTCG files (no
+  hand-copied values), with light and dark themed tokens selectable through the theme, ThemeData
+  for both modes wired to them, a primary button built only from semantic tokens with an
+  accessible target and semantics, tests for the button in both modes, and a CI check that fails
+  when generated tokens drift from the JSON.
