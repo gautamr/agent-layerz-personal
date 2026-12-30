@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-10T21:04:00Z'
-updated_date: '2026-12-28T14:44:00Z'
+updated_date: '2026-12-30T17:16:00Z'
 labels:
   - skill
   - agent
@@ -35,4 +35,6 @@ The same depth as gr-flutter for Kotlin Multiplatform with Compose Multiplatform
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-28: the skill, agent, tests (107 checks), trigger queries and task cases are committed for review in the gr-kmp PR. Left: #4 the with-and-without eval loop reviewed by the owner, #5 compiling generated Kotlin with a JDK, Gradle and Xcode, #6 use on a real KMP app (the spec-driven pilot under PL-26.11).
+
+2026-12-30: released in v0.9.0. Eval loop for #4, ready for the owner to review: trigger recall 10/10, no near miss triggered; task cases with / without the skill: review-orders-feature 0.91 / 0.82, plan-run-tracker-architecture 1.00 / 0.71, design-system-from-tokens 0.73 / timed out at 25 minutes. The review case misses stable IDs with file:line in a 35,000-character review, where the judge is unreliable (PL-27.4).
 <!-- SECTION:NOTES:END -->
