@@ -7,6 +7,11 @@ changing the tag in its `layer.yaml` and running `alz build`.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-30
+
+Mobile: the `gr-kmp` skill and `kmp-architect` agent for Kotlin Multiplatform apps, the
+`gr-swift-ios` review skill with the `ios-review` agent, and `gr-flutter` as built.
+
 ### Added
 
 - The `gr-kmp` skill (1.0.0) for architecting, building and reviewing Kotlin Multiplatform apps
@@ -57,6 +62,35 @@ changing the tag in its `layer.yaml` and running `alz build`.
   fresh contexts. `review-bash-guard` now also limits `ios-review` to the skill's scripts and
   refuses the build opt-in on the command line.
 - CI shellchecks the skills' scripts too.
+
+### Fixed
+
+- The task cases of `gr-kmp`, `gr-swift-ios` and `gr-flutter` load again: their graders used
+  `focus: output`, which `claude plugin eval` no longer accepts, and now judge `review.md`,
+  `docs/architecture.md` or, for the design-system cases that write many files, the trace.
+
+### Eval results
+
+Trigger evals ran 3 times per query for the three new skills, with each query in its own folder,
+4 workers and a 90-second limit per run. With 10 workers and the runner's default 30 seconds,
+recall read 0-3 of 10 with no errors; with 4 workers and 90 seconds the same queries triggered in
+every run. The runs had been timing out, most likely while ten sessions started their plugins at
+once, so a low score from this runner is checked against its time limit first.
+The skills released in 0.8.0 were not changed and were not run again.
+
+Task cases ran once each, with and without the skill. `gr-flutter` was not run: the owner chose
+Kotlin Multiplatform, and it is kept as built.
+
+| Skill | Trigger recall | Near misses that triggered | Task cases, with / without the skill |
+|---|---|---|---|
+| `gr-kmp` | 10/10 | 0/10 | review-orders-feature 0.91 / 0.82, plan-run-tracker-architecture 1.00 / 0.71, design-system-from-tokens 0.73 / timed out at 25 minutes |
+| `gr-swift-ios` | 10/10 | 1/10 (a server-side Swift query) | review-walk-feature 0.91 / 0.73 |
+| `gr-flutter` | 10/10 | 0/10 | not run |
+
+Both review cases miss the same check, stable smell IDs with file and line in a review of over
+30,000 characters, where the judge warns it is unreliable; PL-27.4 moves such checks to regex
+graders. Nothing is `reviewed` more than 90 days ago (the oldest, `gr-swift-ios`, on
+2026-12-06), so every skill is carried over.
 
 ## [0.8.0] - 2026-12-26
 
@@ -263,7 +297,8 @@ board conventions, task routing, sprint planning, bug triage, retrospectives and
 commands for the board, hooks for role paths and client hubs, and the `gr-rust`,
 `gr-rust-domain` and `gr-typescript-domain` skills.
 
-[Unreleased]: https://github.com/gautamr/agent-layerz-personal/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/gautamr/agent-layerz-personal/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/gautamr/agent-layerz-personal/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/gautamr/agent-layerz-personal/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/gautamr/agent-layerz-personal/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/gautamr/agent-layerz-personal/compare/v0.6.0...v0.6.1
