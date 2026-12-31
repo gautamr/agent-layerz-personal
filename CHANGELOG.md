@@ -7,6 +7,13 @@ changing the tag in its `layer.yaml` and running `alz build`.
 
 ## [Unreleased]
 
+### Fixed
+
+- `design-review`, `kmp-architect` and `flutter-architect` no longer refer to the slice model
+  that 0.8.0 retired: design review runs after a task or spec change and checks screens against
+  the change's screen intake files, and the mobile architects own the app side of a change's
+  `design.md`.
+
 ## [0.9.0] - 2026-12-30
 
 Mobile: the `gr-kmp` skill and `kmp-architect` agent for Kotlin Multiplatform apps, the

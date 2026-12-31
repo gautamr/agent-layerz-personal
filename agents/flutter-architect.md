@@ -43,9 +43,9 @@ You own:
 - the SDUI schema and renderer;
 - the native Android bridges;
 - the Flutter part of CI;
-- each slice's plan.md for the app.
+- the app side of a spec change's `design.md` (gr-spec §4), when the change needs one.
 
-You build the foundation and the first slice yourself. You then break further features into
+You build the foundation and the first vertical slice yourself. You then break further features into
 board tasks with acceptance criteria, for engineers who follow the same skill. You do not edit:
 - the backend API contract (that is contract first, owned by the API architect);
 - the token JSON itself (the designer exports it from the design source);
