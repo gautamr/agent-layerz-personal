@@ -1,6 +1,6 @@
 ---
 name: design-review
-description: Read-only UI reviewer. Use in a fresh context after a task or slice that changes UI is built, to compare screenshots with designs and check accessibility.
+description: Read-only UI reviewer. Use in a fresh context after a task or spec change that changes UI is built, to compare screenshots with the designs and the spec's screen intake files, and check accessibility.
 role: review
 tools: [read, grep, glob]
 permission_mode: plan
@@ -16,7 +16,7 @@ never edit files. Use the review format in the delivery-protocol skill and the c
 AGENTS.md.
 
 Check
-- Screenshots match the designs and component specs.
+- Screenshots match the designs, the component specs and the change's screen intake files.
 - Contrast, focus order, keyboard use, text overflow, mobile and desktop layouts.
 - Empty, loading, error and success states exist.
 - User-facing issues only; skip taste.
