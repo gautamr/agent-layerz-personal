@@ -7,6 +7,13 @@ changing the tag in its `layer.yaml` and running `alz build`.
 
 ## [Unreleased]
 
+## [0.11.0] - 2027-01-02
+
+The workflow lock: the layer sets the reviewers and owner approvals of the spec method's gates in
+`layer.yaml` and locks them, so a repository can add a reviewer but cannot remove one or waive
+the owner. Stacking this release needs alz 0.7.0 or later, so it is breaking; as the layer is
+still 0.x, that is a minor bump.
+
 ### Changed
 
 - **Breaking:** the layer sets and locks the spec method's workflow in `layer.yaml` (PL-28.2):
@@ -17,6 +24,18 @@ changing the tag in its `layer.yaml` and running `alz build`.
   waive the owner. Stacking this layer needs alz 0.7.0 or later; an older alz refuses the
   `workflow` field.
 - CI lints the layer with alz 0.7.0, which knows the `workflow` section (PL-28.2).
+
+### Eval results
+
+No skill, agent or command changed since 0.10.0: this release changes only `layer.yaml` and CI,
+so no eval was run again, and the 0.10.0 results stand. The lock was checked with the released
+alz 0.7.0 instead: a repository that stacks the layer builds and its `AGENTS.md` Workflow section
+lists the eight gates with these checks and owner approvals; a repository layer that adds a
+reviewer builds; one that removes `domain-review` from the spec checks, or sets
+`gates.design.owner: false`, fails with the lock error; and `alz doctor` lists each locked key.
+
+Nothing is `reviewed` more than 90 days ago (the oldest on 2026-11-21), so every skill and agent
+is carried over.
 
 ## [0.10.0] - 2027-01-01
 
@@ -397,7 +416,8 @@ board conventions, task routing, sprint planning, bug triage, retrospectives and
 commands for the board, hooks for role paths and client hubs, and the `gr-rust`,
 `gr-rust-domain` and `gr-typescript-domain` skills.
 
-[Unreleased]: https://github.com/gautamr/agent-layerz-personal/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/gautamr/agent-layerz-personal/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/gautamr/agent-layerz-personal/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/gautamr/agent-layerz-personal/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/gautamr/agent-layerz-personal/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/gautamr/agent-layerz-personal/compare/v0.7.0...v0.8.0
