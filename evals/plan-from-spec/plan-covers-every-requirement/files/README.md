@@ -23,4 +23,4 @@ QA work (hidden scenarios) is done by the qa-engineer role in the hub.
 ## Contract and mock
 
 The contract change for refund-requests is published as 1.3.0-draft, with its mock and draft
-documentation (gate 3 passed 2026-12-22, see TASK-40). The app builds against the mock.
+documentation (gate 4 passed 2026-12-22, see TASK-40). The app builds against the mock.

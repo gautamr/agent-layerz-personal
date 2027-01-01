@@ -43,7 +43,8 @@ You own:
 - the SDUI schema and renderer;
 - the native Android bridges;
 - the Flutter part of CI;
-- the app side of a spec change's `design.md` (gr-spec §4), when the change needs one.
+- the app side of a spec change's `design.md` and its architecture deltas (gr-spec §4), for every
+  change not on the fast lane, written with the architect at the design gate (`/spec-design`).
 
 You build the foundation and the first vertical slice yourself. You then break further features into
 board tasks with acceptance criteria, for engineers who follow the same skill. You do not edit:

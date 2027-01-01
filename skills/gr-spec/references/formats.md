@@ -45,6 +45,32 @@ Scenario: <name>                              (REQ-<PREFIX>-001)
 - [NEEDS CLARIFICATION: <question>; <register ID>]
 ```
 
+## <context>/architecture.md
+
+The living architecture of a context: the elements that serve its requirements as of the last
+archived change. It changes only through the architecture deltas of a change's `design.md`, which
+archive merges; a context's first element creates it. Everything outside `## Elements` is prose
+for people, such as an overview or a diagram, and archive leaves it as it is.
+
+```markdown
+# <context> architecture
+
+<overview for people: what the parts are and how they connect; a diagram in a fenced block>
+
+## Elements
+
+### ARC-<PREFIX>-001 <short title>
+<what the element is and the rule it keeps: a component, a store and its data model, an event
+between contexts, a non-functional target, or a decision with its link>
+Addresses: REQ-<PREFIX>-001, REQ-<PREFIX>-004
+```
+
+- Element IDs follow the requirement ID rules (gr-spec §2), with `ARC-` in place of `REQ-` and
+  the prefix of the context whose file holds them.
+- `Addresses:` lines are optional; an element need not address a requirement. Each one that is
+  there names at least one requirement a living spec defines.
+- `## Elements` appears once. Every fenced block closes before the next heading.
+
 ## <context>/screens/<screen>.md
 
 ```markdown
@@ -158,17 +184,80 @@ Based on: <the commit of spec.md this delta was written against>
 Reason: <why>
 ```
 
-## changes/<change-id>/design.md (only when needed)
+On the fast lane (gr-spec §6), `deltas.md` is the whole change: no `proposal.md`, a `Board:` line
+between the heading and the section, and exactly one requirement under ADDED or MODIFIED. A
+change with a `proposal.md` never has a `Board:` line here.
+
+```markdown
+# <change-id> deltas
+Board: <parent task ID>
+
+## MODIFIED
+### REQ-<PREFIX>-nnn <title>
+Based on: <the commit of spec.md this delta was written against>
+<the full new text and its scenario>
+Was: <one line saying what changed and why>
+```
+
+## changes/<change-id>/design.md
+
+Every change has one from gate 3 on, except a change on the fast lane (gr-spec §6). The architect
+writes it after gate 2. Prose sections come first and explain this change only; the architecture
+sections hold its lasting parts, which archive merges into each context's `architecture.md`.
 
 ```markdown
 # <change-id> design
+
+## Context
+<what the change needs from the architecture, in two or three sentences>
+Addresses: REQ-<PREFIX>-nnn, REQ-<PREFIX>-nnn
+
 ## Options considered
+<two or three options, what each costs, and which one is chosen and why>
+
 ## Data model and migrations (expand, migrate, contract)
 ## Events between contexts
 ## Non-functional targets (performance, errors, logging, security, cost)
 ## Risks and decisions (links)
+
 ## Test strategy (which levels prove which requirements)
+- <level>: <what it proves>
+Addresses: REQ-<PREFIX>-nnn, REQ-<PREFIX>-nnn
+
+## Architecture ADDED
+
+### ARC-<PREFIX>-nnn <title>
+<the element, as it will stand in architecture.md>
+Addresses: REQ-<PREFIX>-nnn
+
+## Architecture MODIFIED
+
+### ARC-<PREFIX>-nnn <title>
+Based on: <the commit of the context's architecture.md this delta was written against>
+<the full new text, replacing the old one>
+Addresses: REQ-<PREFIX>-nnn
+Was: <one line saying what changed and why>
+
+## Architecture REMOVED
+
+### ARC-<PREFIX>-nnn <title>
+Based on: <the commit of the context's architecture.md this delta was written against>
+Reason: <why>
 ```
+
+- The first heading is `# <change-id> design`, with the folder's name.
+- Leave out a prose section that has nothing to say, and an architecture section with no element.
+  A change that leaves the architecture as it is has no architecture section.
+- The three architecture sections come in this order, each at most once, and hold only element
+  blocks. No other level-2 heading starts with "Architecture", so name an overview section
+  "Context" or "Overview", never "Architecture overview".
+- `Addresses:` lines are the only citations: every ADDED and MODIFIED requirement of the change
+  is named by at least one of them. A prose line names only requirements of this change; an
+  element's line never names one the change removes.
+- An element's text may hold lists, tables, headings of level 4 to 6 and a fenced diagram; every
+  fence closes inside its block.
+- A REMOVED element holds only `Based on:` and `Reason:`. Contract fields and operations stay in
+  the contract.
 
 ## scenarios/<context>/<scenario>.md (hidden from builders)
 

@@ -62,5 +62,45 @@
  {
   "query": "triage the new bug reports on the board",
   "should_trigger": false
+ },
+ {
+  "query": "the spec for the refunds change is approved, now write its design.md with the architecture deltas before anyone touches the contract",
+  "should_trigger": true
+ },
+ {
+  "query": "review the architecture design of the checkout change at the design gate before the owner signs it off",
+  "should_trigger": true
+ },
+ {
+  "query": "can we start planning tasks for the invoices change? spec review passed but nobody has written a design yet",
+  "should_trigger": true
+ },
+ {
+  "query": "this change only corrects one requirement, does it still need a design doc or can design be not applicable?",
+  "should_trigger": true
+ },
+ {
+  "query": "the builder wants to start coding the payouts change, gate 2 passed and the design is still under review",
+  "should_trigger": true
+ },
+ {
+  "query": "after release, merge the design's ARC elements into the living architecture.md of the orders context",
+  "should_trigger": true
+ },
+ {
+  "query": "write a decision record for choosing Kafka over RabbitMQ for order events",
+  "should_trigger": false
+ },
+ {
+  "query": "review this pull request for module boundary violations and error handling",
+  "should_trigger": false
+ },
+ {
+  "query": "design the PostgreSQL schema and indexes for a refunds table with row-level security",
+  "should_trigger": false
+ },
+ {
+  "query": "draw a C4 container diagram of our current backend for the onboarding doc",
+  "should_trigger": false
  }
 ]

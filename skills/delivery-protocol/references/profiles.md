@@ -31,8 +31,9 @@ repository owns the contract, and any gate or fast-lane waiver. If an `ownership
 paths by folder prefix, list each role's folders: `specs/<context>/spec.md` and
 `specs/changes/` and `specs/<context>/sources/` for the domain expert,
 `specs/<context>/screens/` for the designer,
-`specs/scenarios/` for QA, and `specs/changes/` for the API architect and the architect, who write
-the contract lines in `deltas.md` and `design.md`.
+`specs/scenarios/` for QA, `specs/changes/` for the API architect and the architect, who write
+the contract lines in `deltas.md` and `design.md`, and `specs/<context>/architecture.md` for the
+architect and for the domain expert, whose archive merges the architecture deltas into it.
 
 A delivery profile (`docs/standards/delivery.md`, or a client board skill) holds: where the
 board is, its projects, milestones and labels, the roadmap document, capacity, and autonomy

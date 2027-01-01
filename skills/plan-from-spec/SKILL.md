@@ -4,8 +4,8 @@ description: "Use this skill to turn an approved spec change and its contract in
 metadata:
   owner: gautamr
   layer: personal
-  version: "1.0.0"
-  reviewed: "2026-12-25"
+  version: "2.0.0"
+  reviewed: "2027-01-01"
 ---
 
 # Plan from the spec
@@ -16,8 +16,14 @@ spec sections and the contract, without asking anyone.
 
 ## 1. Inputs
 
-- The change (`proposal.md`, `deltas.md`, `design.md` if any), after gate 2 (spec ready).
-- The contract change, after gate 3 (contract ready), with the mock published.
+- The change (`proposal.md`, `deltas.md` and `design.md`), after gate 2 (spec ready) and gate 3
+  (design ready). A fast-lane change has no proposal and may have no design (gr-spec §6).
+- The contract change, after gate 4 (contract ready), with the mock published, or gate 4 recorded
+  as not applicable.
+- The living `architecture.md` of each context the change touches.
+
+Plan nothing before gates 2 and 3 count in the parent task's notes, each with the owner's link
+(gr-spec §5). Without them, stop, say which gate is missing, and route its step (gr-spec §8).
 - The board profile: projects, milestones, labels, sprint rules.
 
 ## 2. Steps
@@ -25,7 +31,8 @@ spec sections and the contract, without asking anyone.
 1. **Story map.** Lay out the user activities of the change left to right, in the order a user
    does them. Under each, put the requirements that serve it, most essential at the top.
 2. **Walking skeleton.** The top row is the thinnest version that works end to end. It runs
-   through every layer: screen, client, contract, server, storage. It becomes the first slice.
+   through every layer: screen, client, contract, server, storage, along the components that the
+   design names. It becomes the first slice.
 3. **Vertical slices.** Each further row is a slice that adds behaviour across the layers, not
    a layer across features. A slice is releasable alone.
 4. **Tasks.** One task per repository per slice, smaller where a task would take more than about
@@ -34,21 +41,22 @@ spec sections and the contract, without asking anyone.
    - acceptance criteria that each start with the requirement ID they prove, for example
      "REQ-ORD-004: the total includes tax, proved by …";
    - the repository (project), role and dependencies;
-   - references: the change folder, the spec sections, the contract operations and, for a
-     client task, the intake files and images of the screens it builds. Write them on each
+   - references: the change folder, the spec sections, the design elements (`ARC-` IDs) it
+     builds, the contract operations and, for a client task, the intake files and images of the
+     screens it builds. Write them on each
      task, not once for the whole plan: tasks are filed and picked up one by one.
 
    Client tasks build against the mock and depend only on the contract being published, not on
    the server tasks. The one exception is a closing task that runs the client against the real
    server, which depends on the server tasks it exercises.
-5. **Journeys and scenarios first.** The api-architect writes the journeys before gate 3, and the
-   QA engineer writes the hidden scenarios before gate 4 (gr-spec §8). The plan does not schedule
+5. **Journeys and scenarios first.** The api-architect writes the journeys before gate 4, and the
+   QA engineer writes the hidden scenarios before gate 5 (gr-spec §8). The plan does not schedule
    them again. If either is missing, the plan is not ready: add their tasks ahead of the build
    tasks they check.
 6. **Milestones and sprints.** Slices map to the project's milestones. Sprint labels follow
    sprint-planning, by capacity, dependencies and the walking skeleton first.
 
-## 3. Coverage check (gate 4, plan ready)
+## 3. Coverage check (gate 5, plan ready)
 
 - Every ADDED and MODIFIED requirement is cited by at least one task's criterion.
 - Every REMOVED requirement has a task that removes the behaviour, its tests and any
@@ -61,8 +69,10 @@ spec sections and the contract, without asking anyone.
 - No requirement still has a clarification marker. Gate 2 is passed for a whole change or not at
   all, so a marker left in the change means gate 2 has not passed. Plan no task for that
   requirement, mark nothing Ready, and report it to the owner. The owner either answers the
-  question or moves the requirement out of the change through a delta (gr-spec §4). Gate 2 then
-  runs again before this gate.
+  question or moves the requirement out of the change through a delta (gr-spec §4). Gates 2 and 3
+  then run again before this gate.
+- When the installed alz has `alz spec trace`, `alz spec trace --change <change-id> --gate plan`
+  meets the gate's thresholds.
 - The owner approves the plan.
 
 Record the coverage as a list (requirement → tasks) in the parent task's notes.
@@ -74,5 +84,5 @@ Record the coverage as a list (requirement → tasks) in the parent task's notes
 - **Do not add an implementation plan at creation** (board-conventions): the builder writes it
   when they start.
 - **A requirement that turns out too large** becomes two requirements through a MODIFIED delta,
-  not a task with hidden scope. That delta reopens gate 2 for them, and the coverage check above
-  (gr-spec §4).
+  not a task with hidden scope. That delta reopens gates 2 and 3 for them, and the coverage check
+  above (gr-spec §4).

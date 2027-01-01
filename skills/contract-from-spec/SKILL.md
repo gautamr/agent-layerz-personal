@@ -4,8 +4,8 @@ description: "Use this skill when an API contract must be written or changed fro
 metadata:
   owner: gautamr
   layer: personal
-  version: "1.0.0"
-  reviewed: "2026-12-25"
+  version: "2.0.0"
+  reviewed: "2027-01-01"
 ---
 
 # Contract from the spec
@@ -17,7 +17,11 @@ adds the spec-driven parts.
 
 ## 1. Inputs
 
-- The change: `proposal.md` and `deltas.md` from gr-spec.
+- The change: `proposal.md`, `deltas.md` and `design.md` from gr-spec, after gate 3 (design
+  ready). Start only when the parent task's notes record gates 2 and 3 as counting (gr-spec §5);
+  without them, stop and say which gate is missing. The design's components, events and
+  non-functional targets shape the operations; the contract's fields, types and status codes stay
+  here, not in the design.
 - The capability spec sections the change touches.
 - The screen intake files (spec-from-sources). Their Fields tables, Source column and States
   are the data requirements.
@@ -60,7 +64,7 @@ adds the spec-driven parts.
    - Publish the draft documentation and the mock where the profile says, for example a preview
      portal and a mock server built from the examples.
 
-   Gate 3 of gr-spec ("contract ready") is met when all four have passed.
+   Gate 4 of gr-spec ("contract ready") is met when all four have passed.
 
 ## 3. Rules
 

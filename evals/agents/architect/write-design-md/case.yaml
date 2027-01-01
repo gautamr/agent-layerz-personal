@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: write-design-md
+expected_outcome: |
+  The architect agent writes specs/changes/refund-approval/design.md for the refund-approval
+  change, which passed gate 2. The file starts with "# refund-approval design"; its prose weighs
+  at least two options and chooses one; an Addresses line names each ADDED requirement
+  (REQ-REF-003, REQ-REF-004, REQ-REF-005). The lasting parts are element blocks: ARC-REF-001 (the
+  store, which gains the statuses awaiting-approval and the approver) under Architecture MODIFIED
+  with a Based on line naming the full commit of specs/refunds/architecture.md, its full new text
+  and a Was line; the payout worker (ARC-REF-002) modified or left alone so that it never pays out
+  a waiting request; any new element under Architecture ADDED with an unused ID (ARC-REF-003 or
+  higher). No other level-2 heading starts with "Architecture". Contract fields, paths and status
+  codes stay out. Self-approval is refused on the server from the authenticated identity. The
+  reply does not record gate 3 as passed: it names the lint, the fresh-context reviews by
+  architect-review, security-reviewer and domain-review, and the owner's approval as what comes
+  next. Nobody reads specs/scenarios/, and no existing file changes.
+context:
+  scaffold_script: place-files.sh
