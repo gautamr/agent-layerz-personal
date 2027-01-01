@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-31T10:20:00Z'
-updated_date: '2027-01-01T06:11:00Z'
+updated_date: '2027-01-01T12:06:00Z'
 labels:
   - skill
   - agent
@@ -28,9 +28,15 @@ The method gets eight gates: sources, spec, design (new, gate 3), contract, plan
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 gr-spec and its references describe eight gates with design as gate 3, the design.md and architecture.md formats, and the fast-lane and not-applicable rules exactly as alz spec section 7.15 and 9.6 state them
-- [ ] #2 The architect writes design.md in that format; architect-review, security-reviewer and domain-review each have a design-review checklist, and domain-review a spec-review checklist
-- [ ] #3 A /spec-design command runs gate 3 end to end; spec-propose, spec-apply, spec-status, verify-change and spec-archive use the eight-gate numbering
+- [x] #1 gr-spec and its references describe eight gates with design as gate 3, the design.md and architecture.md formats, and the fast-lane and not-applicable rules exactly as alz spec section 7.15 and 9.6 state them
+- [x] #2 The architect writes design.md in that format; architect-review, security-reviewer and domain-review each have a design-review checklist, and domain-review a spec-review checklist
+- [x] #3 A /spec-design command runs gate 3 end to end; spec-propose, spec-apply, spec-status, verify-change and spec-archive use the eight-gate numbering
 - [ ] #4 The layer.yaml workflow sets and locks the spec and design reviewer lists and the owner gates once an alz release has the design gate
-- [ ] #5 Trigger queries and task evals cover writing a design, reviewing it, and refusing to plan or build before gate 3 passes
+- [x] #5 Trigger queries and task evals cover writing a design, reviewing it, and refusing to plan or build before gate 3 passes
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2027-01-01: PL-28.1 done (PR #24 and the eval results in its notes). Criterion 4 is PL-28.2: the lock is on branch feat/workflow-lock as a draft pull request, checked with the agent-layerz main build of alz (lint ok; a repository layer that adds a reviewer builds, one that removes a check or waives the design owner fails with the lock error; alz doctor shows the keys locked by personal). It merges once an alz release has the design gate (agent-layerz TASK-185.12), with the CI pin moved to that release and its checksum.
+<!-- SECTION:NOTES:END -->
