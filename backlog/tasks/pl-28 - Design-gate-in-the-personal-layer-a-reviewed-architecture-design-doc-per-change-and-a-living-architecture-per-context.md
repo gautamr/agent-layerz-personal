@@ -3,9 +3,10 @@ id: PL-28
 title: >-
   Design gate in the personal layer: a reviewed architecture design doc per
   change and a living architecture per context
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-31T10:20:00Z'
+updated_date: '2027-01-01T06:11:00Z'
 labels:
   - skill
   - agent
