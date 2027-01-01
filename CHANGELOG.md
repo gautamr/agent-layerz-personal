@@ -7,6 +7,17 @@ changing the tag in its `layer.yaml` and running `alz build`.
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** the layer sets and locks the spec method's workflow in `layer.yaml` (PL-28.2):
+  the checks of the spec gate (`spec-review`, `domain-review`) and of the design gate
+  (`architect-review`, `security-reviewer`, `domain-review`), the architect as the design gate's
+  agent, the owner's approval of the spec, design and plan gates, and `qa-engineer` as the only
+  reader of hidden scenarios. A later layer may add a reviewer and may neither remove one nor
+  waive the owner. Stacking this layer needs alz 0.7.0 or later; an older alz refuses the
+  `workflow` field.
+- CI lints the layer with alz 0.7.0, which knows the `workflow` section (PL-28.2).
+
 ## [0.10.0] - 2027-01-01
 
 The design gate: the spec method has eight gates, and every change except one on the fast lane
@@ -16,13 +27,6 @@ still 0.x, that is a minor bump.
 
 ### Changed
 
-- **Breaking:** the layer sets and locks the spec method's workflow in `layer.yaml` (PL-28.2):
-  the checks of the spec gate (`spec-review`, `domain-review`) and of the design gate
-  (`architect-review`, `security-reviewer`, `domain-review`), the architect as the design gate's
-  agent, the owner's approval of the spec, design and plan gates, and `qa-engineer` as the only
-  reader of hidden scenarios. A later layer may add a reviewer and may neither remove one nor
-  waive the owner. Stacking this layer needs the alz release that has the design gate; an older
-  alz refuses the `workflow` field.
 - **Breaking:** the spec method has eight gates, with design as gate 3 (PL-28). After the spec
   gate, the architect writes a `design.md` for every change except one on the fast lane, and
   architect-review, security-reviewer and domain-review review it in fresh contexts before the

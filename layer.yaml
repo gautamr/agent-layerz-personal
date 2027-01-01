@@ -6,8 +6,8 @@ description: Universal standards, role agents, the delivery kit and personal ski
 commit_identity:
   name: gautamr
   email: 70894+gautamr@users.noreply.github.com
-# The spec-driven method (gr-spec §5). Needs an alz release that has the design gate: an older alz
-# refuses the workflow field and the design gate id. The checks and the owner approvals below are
+# The spec-driven method (gr-spec §5). Needs alz 0.7.0 or later: an older alz refuses the workflow
+# field and the design gate id. The checks and the owner approvals below are
 # locked, so a later layer may add a reviewer and may neither remove one nor waive the owner.
 workflow:
   gates:
