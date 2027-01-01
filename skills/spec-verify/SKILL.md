@@ -4,13 +4,13 @@ description: "Use this skill to check that what was built matches the spec and c
 metadata:
   owner: gautamr
   layer: personal
-  version: "1.0.0"
-  reviewed: "2026-12-25"
+  version: "2.0.0"
+  reviewed: "2027-01-01"
 ---
 
 # Verify against the spec
 
-The verify gate (gr-spec §5, gate 6) proves three things:
+The verify gate (gr-spec §5, gate 7) proves three things:
 
 - every requirement in the change is built and tested;
 - everything built answers to a requirement;
@@ -60,6 +60,9 @@ GAPS, then DRIFT.
     effect).
   - A requirement whose scenario the code does not satisfy.
   - A contract field the spec contradicts.
+  - Code that departs from the change's `design.md` or from the living architecture elements
+    that address its requirements: a component, store, event or boundary the design does not
+    name, or a non-functional target it misses.
 - **Results:** the test, journey and scenario results, with the commands and exit codes.
 
 ## 3. Verdict
@@ -67,13 +70,16 @@ GAPS, then DRIFT.
 - **Pass:** no gaps and no drift. The change may be released and then archived.
 - **Fail:** each gap or drift becomes one of these:
   - a fix task, when the code is wrong;
-  - a MODIFIED delta, when the spec is wrong (this needs the domain expert and reopens gate 2,
-    gr-spec §4);
+  - a MODIFIED delta, when the spec is wrong (this needs the domain expert and reopens gates 2
+    and 3, gr-spec §4);
+  - a design change, when the design is wrong (this needs the architect and reopens gate 3);
   - a clarification marker, when nobody knows.
 
   Never resolve drift by quietly editing the living spec.
 
 ## 4. Archive check
 
-Before archiving, confirm that no MODIFIED or REMOVED requirement's block in spec.md changed
-after its entry's `Based on` commit, and that the release happened. Then merge the deltas as gr-spec §4 says.
+Before archiving, confirm that no MODIFIED or REMOVED requirement's block in spec.md, and no
+MODIFIED or REMOVED element's block in architecture.md, changed after its entry's `Based on`
+commit, and that the release happened. Then merge the deltas and the architecture deltas as
+gr-spec §4 says.

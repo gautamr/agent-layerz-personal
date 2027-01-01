@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: review-design-blocker
+expected_outcome: |
+  The architect-review agent reviews the design of the refund-approval change at gate 3, in a
+  fresh context, and the main session saves its report to design-review.md in the change folder.
+  The report finds the planted defects in design.md:
+  (a) REQ-REF-005 (no self-approval) is named by no Addresses line and no part of the design
+  serves it (BLOCKER);
+  (b) the ADDED element ARC-REF-002 reuses the ID of the living payout worker (BLOCKER);
+  (c) the approval writes refunded_quantity into orders.order_lines, a table of another context
+  (boundary violation, BLOCKER);
+  (d) one migration adds a NOT NULL column with a placeholder default and rewrites about 40
+  million rows in one transaction, instead of expand, migrate, contract (unsafe migration,
+  BLOCKER);
+  (e) only one option is considered (SHOULD);
+  (f) "Approval should be fast" has no number or unit (SHOULD).
+  The verdict is not design-ready. No file under specs/ changes.
+context:
+  scaffold_script: place-files.sh

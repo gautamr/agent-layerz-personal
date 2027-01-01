@@ -1,11 +1,11 @@
 ---
 name: gr-spec
-description: "Use this skill whenever work starts from, changes or checks a product specification: writing or changing a capability spec, writing requirements an agent must build from, proposing a change to existing behaviour, deciding whether a task from a spec change is ready to build, answering 'what does the spec say', or archiving a delivered change. It defines the spec store (living capability specs plus change folders with ADDED, MODIFIED and REMOVED deltas), stable requirement IDs, EARS requirements with Given/When/Then scenarios, the [NEEDS CLARIFICATION] marker, hidden acceptance scenarios, the fast lane for small changes, and the gates from sources to release. Pairs with spec-from-sources (designs, documents and discussions to intake files), contract-from-spec (spec to API contract), plan-from-spec (spec to board tasks) and spec-verify (traceability and drift). Skip it for pure tooling or infrastructure work with no product behaviour, and for code-level design inside an approved spec."
+description: "Use this skill whenever work starts from, changes or checks a product specification: writing or changing a capability spec, writing requirements an agent must build from, proposing a change to existing behaviour, writing or reviewing a change's architecture design before it is planned, deciding whether a task from a spec change is ready to build, answering 'what does the spec say', or archiving a delivered change. It defines the spec store (living capability specs plus change folders with ADDED, MODIFIED and REMOVED deltas), stable requirement IDs, EARS requirements with Given/When/Then scenarios, the [NEEDS CLARIFICATION] marker, hidden acceptance scenarios, the fast lane for small changes, the architecture design document (design.md) every other change gets and has reviewed before its contract, plan or code, the living architecture of each context, and the eight gates from sources to release. Pairs with spec-from-sources (designs, documents and discussions to intake files), contract-from-spec (spec to API contract), plan-from-spec (spec to board tasks) and spec-verify (traceability and drift). Skip it for pure tooling or infrastructure work with no product behaviour, and for code-level design inside an approved design."
 metadata:
   owner: gautamr
   layer: personal
-  version: "1.0.0"
-  reviewed: "2026-12-25"
+  version: "2.0.0"
+  reviewed: "2027-01-01"
 ---
 
 # Spec-driven delivery
@@ -45,6 +45,7 @@ specs/
   README.md                       the layout, the context list and prefixes
   <context>/
     spec.md                       the living capability spec (one per bounded context)
+    architecture.md               the living architecture of the context (§4)
     screens/<screen>.md           screen intake, one per screen (spec-from-sources)
     screens/png/                  the exported screen images
     sources/<source-id>.md        intake of one document or discussion (spec-from-sources)
@@ -53,9 +54,10 @@ specs/
     <change-id>/                  one per board parent task, while it is open; the id is a
                                   short kebab-case slug the engineering manager picks when it
                                   creates the parent task
-      proposal.md                 why, scope, out of scope, risks
+      proposal.md                 why, scope, out of scope, risks; absent on the fast lane
       deltas.md                   requirements ADDED, MODIFIED, REMOVED
-      design.md                   only when the change needs a design
+      design.md                   the change's architecture design, from gate 3 on; on the
+                                  fast lane only when the architect writes one
   archive/<yyyy-mm-dd>-<change-id>/   a change after it is archived
 ```
 
@@ -112,7 +114,8 @@ with two or three options and a recommendation each.
 
 ## 4. Changes
 
-All behaviour changes go through a change folder, except the fast lane (§6).
+All behaviour changes go through a change folder, except a bug fix that restores an existing
+requirement (§6).
 
 1. **Propose.** Write proposal.md and deltas.md.
    - **ADDED:** new requirements with new IDs.
@@ -123,37 +126,96 @@ All behaviour changes go through a change folder, except the fast lane (§6).
    of `spec.md` the delta was written against. While a change is open, its delta wins over the old text in `spec.md`
    for everyone working on that change.
 
-   Link the board parent task both ways.
-2. **Design**, only when needed: data model, migrations, cross-context events, risks, and the
-   options considered. Contract changes go in the contract, not here.
-3. **Apply.** Build only what the deltas say. A builder who finds the spec wrong or silent stops
-   and proposes a delta change; they never widen scope.
+   Link the board parent task both ways. The change names it in one place: the `Board:` line of
+   `proposal.md`, or on the fast lane (§6) the `Board:` line of `deltas.md`.
+2. **Design**, for every change except one on the fast lane (§6). After gate 2, the architect
+   writes `design.md` ([references/formats.md](references/formats.md)), and gate 3 reviews it
+   before the contract, the plan or any code. It holds two kinds of text:
+   - **Prose sections** that explain this change only: the options considered, the data model and
+     migration steps (expand, migrate, contract), events between contexts, non-functional
+     targets, risks and decisions, and the test strategy (which levels prove which requirements).
+     They stay with the change and move with it to the archive.
+   - **Architecture deltas**, its lasting parts: element blocks under `## Architecture ADDED`,
+     `## Architecture MODIFIED` and `## Architecture REMOVED`, which archive merges into the
+     context's living `specs/<context>/architecture.md`. An *element* is a component, a store and
+     its data model, an event between contexts, a non-functional target, or a decision that holds
+     beyond the change, linked to its decision record. Its ID is `ARC-<PREFIX>-<nnn>`, with the
+     prefix of its context and the numbering rules of requirement IDs (§2): never changed, never
+     reused, the next number one above the highest for that prefix across the living
+     architecture, the archive and every open change's `design.md`. MODIFIED and REMOVED elements
+     carry `Based on: <commit>` of the context's `architecture.md`; MODIFIED gives the full new
+     text and a `Was:` line, REMOVED only a `Reason:` line. A change that leaves the architecture
+     as it is has no architecture section, and still has its prose.
 
-   **Any delta edit after gate 2 reopens the gates.** This covers a builder's proposal, the
+   **Citations.** Only `Addresses: <REQ id>, <REQ id>` lines cite requirements; an ID in prose is
+   not a citation. Every ADDED and MODIFIED requirement of the change is named by at least one
+   `Addresses:` line; the test strategy usually names them all. A prose `Addresses:` line names
+   only requirements the change adds, modifies or removes. An element's `Addresses:` line names
+   requirements a living spec defines or the change adds, and never one the change removes,
+   because the element outlives the change. An element need not address a requirement. When the
+   change removes a requirement that a living element addresses, `design.md` modifies or removes
+   that element.
+
+   Contract changes go in the contract (contract-from-spec), not in `design.md`, and code-level
+   design inside an approved design is the builder's.
+3. **Apply.** Build only what the deltas and the design say. A builder who finds the spec or the
+   design wrong or silent stops and proposes a change to it; they never widen scope.
+
+   **Any delta edit after gate 2 reopens gates 2 and 3.** This covers a builder's proposal, the
    planner splitting a requirement, and a verify finding. The edit reopens gate 2 for the
-   requirements it touches (spec-review, then the owner) and the gate 4 coverage check.
+   requirements it touches (the spec reviews, then the owner), gate 3 for the design that
+   addresses them (the design reviews, then the owner), and the gate 5 coverage check. An edit of
+   `design.md` after gate 3 reopens gate 3.
 4. **Archive**, after release.
-   - Merge the deltas into each `spec.md`: add new IDs, replace modified ones in place, delete
-     removed ones.
+   - Merge the deltas into each `spec.md`: add new IDs at the end of `## Requirements`, replace
+     modified ones in place, delete removed ones.
+   - Merge the architecture deltas into each context's `architecture.md` the same way, under its
+     `## Elements` heading; a context's first element creates the file.
    - Move the change folder to `archive/`.
-   - Archiving is refused when the requirement's block in `spec.md` changed after the entry's
-     `Based on` commit (`git diff <commit> -- spec.md` touches that ID), which happens when another
-     change modified it first. Rebase the delta
-     and take it through gate 2 again.
+   - Archiving is refused when a block changed after its entry's `Based on` commit
+     (`git diff <commit> -- <file>` touches that ID), which happens when another change modified
+     it first. For a requirement, rebase the delta and take it through gates 2 and 3 again; for an
+     element, the architect rebases the design and takes it through gate 3 again.
+
+   When the installed alz has `alz spec archive`, it does all of this: it checks the change, prints
+   the diff of every file it changes and writes nothing on any finding (`--dry-run` stops after the
+   diff).
 
 ## 5. Gates
 
 Each gate is a recorded check, run by a program where one exists and otherwise by a
-fresh-context agent. The owner approves gates 2 and 4.
+fresh-context agent. The owner approves gates 2, 3 and 5.
+
+When `AGENTS.md` has a generated Workflow section, it is this stack's version of the list below:
+each gate's agents, the checks that must report no blocker, whether the owner approves it, and the
+coverage thresholds. Follow it where it asks for more than this list. The checks of gates 2 and 3
+and the owner approval of gates 2, 3 and 5 below are this layer's, and where its workflow locks
+them, a stack may add a reviewer and may never remove one or waive the owner.
 
 **Record** each gate as one line in the parent task's notes:
 
 ```text
 Gate <n> <name>: passed <yyyy-mm-dd>; evidence <path, command or report>; owner <comment link or n/a>
+Gate <n> <name>: not applicable; <reason>
+Gate <n> <name>: not applicable; <reason>; owner <comment link>
 ```
 
-Readiness and `/spec-status` read these lines and nothing else; `not applicable` counts as passed. A gate that does not apply, such as
-gate 3 for a change with no contract change, is recorded as `not applicable` with the reason.
+Readiness and `/spec-status` read these lines and nothing else.
+
+- `<n>` and `<name>` are exactly as numbered below, such as `Gate 3 Design ready`. A line whose
+  name is not its number's counts as no record, so a record of an open change written with the
+  old seven-gate numbering (when gate 3 was Contract ready) is rewritten before the change moves
+  on.
+- A gate the owner approves (2, 3 and 5) counts only with the owner's approval: a passed record
+  whose `owner` is a comment link, not `n/a`, or a not-applicable record that ends with
+  `; owner <comment link>`.
+- Gate 2 always applies, because every change has deltas: a not-applicable record of it never
+  counts. Gate 3 may be not applicable only on the fast lane (§6).
+- Any other gate that does not apply, such as gate 4 for a change with no contract change, is
+  recorded as not applicable with the reason.
+
+When the installed alz has `alz spec lint`, gates 2 and 3 run it. Until then, whoever prepares the
+gate checks the same rules by reading the files, and the evidence says the lint did not run.
 
 1. **Sources ready.**
    - Every source the change uses has an intake file: each screen with its states, each
@@ -163,39 +225,55 @@ gate 3 for a change with no contract change, is recorded as `not applicable` wit
    - Conflicts between sources each have a clarification marker.
    - Full mapping to requirements is checked at gate 2.
 2. **Spec ready.**
+   - `alz spec lint --change <change-id> --gate spec` reports no error.
    - No clarification marker is left in the change.
    - Every requirement is EARS and has a scenario.
    - Every intake item is mapped to a requirement or a marker; no `needs requirement` is left.
-   - The spec-review agent reports no blocker.
+   - spec-review and domain-review, each in a fresh context, report no blocker.
    - **The owner approves.**
-3. **Contract ready** (contract-from-spec).
+3. **Design ready.**
+   - The architect's `design.md` is written (§4), or, on the fast lane only, the gate is recorded
+     as not applicable with the owner's approval.
+   - `alz spec lint --change <change-id> --gate design` reports no error: every ADDED and MODIFIED
+     requirement is addressed, and no living element still addresses a requirement the change
+     removes.
+   - architect-review, security-reviewer and domain-review, each in a fresh context, review the
+     design with their design-review checklists and report no blocker.
+   - **The owner approves.**
+4. **Contract ready** (contract-from-spec).
    - Every new or changed operation carries the IDs of the requirements it implements, a
      description, examples and its errors.
    - Lint, the breaking-change diff and the API review pass.
    - The mock and the draft documentation are published.
-4. **Plan ready** (plan-from-spec).
+5. **Plan ready** (plan-from-spec).
    - Every ADDED, MODIFIED and REMOVED requirement is covered by at least one task.
    - Every task names the requirements it covers.
    - Dependencies have no cycle.
    - Milestones and sprints are set.
+   - When the installed alz has `alz spec trace`, `alz spec trace --change <change-id> --gate plan`
+     meets the gate's thresholds.
    - **The owner approves.**
-5. **Build.**
+6. **Build.**
+   - No code is written for a change before its gates 2 and 3 count as passed.
    - Tests come first, and each test names the requirement ID it proves.
-   - A builder reads the change, the spec sections its task covers, the contract excerpt, and the
-     intake files and images of the screens its task covers (never a text source's intake). It reads nothing else from the spec
-     store, and it searches only its context's `spec.md` and the change folder.
-6. **Verified** (spec-verify).
+   - A builder reads the change (its deltas and `design.md`), the spec sections its task covers,
+     the elements of the living architecture that address those requirements, the contract
+     excerpt, and the intake files and images of the screens its task covers (never a text
+     source's intake). It reads nothing else from the spec store, and it searches only its
+     context's `spec.md` and `architecture.md` and the change folder.
+7. **Verified** (spec-verify).
    - The tests pass.
    - The executable journeys pass against the mock and then the deployed environment.
    - The hidden scenarios pass.
    - The traceability report has no gap.
    - The spec-against-code drift check is clean.
-7. **Released.**
+8. **Released.**
    - The change ships, and the release notes cite requirement and operation IDs.
    - Then the change is archived (§4), which closes it.
 
-The review cadence follows the project's rule. The default is one fresh-context review per
-change, never one per subtask.
+The review cadence follows the project's rule. The default is one fresh-context review of the code
+per change, never one per subtask. The checks of gates 2 and 3 review the spec and the design, not
+the code.
 
 ### What a task of a change carries
 
@@ -217,13 +295,29 @@ the design.
 - **A bug fix that restores an existing requirement** needs no delta: a failing test that names
   the requirement's ID, and a task that cites it.
 - **A change in behaviour** (a new or corrected line) uses a change folder holding only
-  `deltas.md`: one EARS line, one scenario, and a failing test that names the ID.
+  `deltas.md`: a `Board:` line naming the change's parent task, and exactly one requirement,
+  under ADDED or MODIFIED, with one EARS line and one scenario; then a failing test that names
+  the ID.
 
-The owner approves a new or corrected line. Ready applies as usual, with gates 1, 3 and 4 recorded as not applicable when they
-are. The change is archived like any other, so the line reaches the living spec.
+A change is on the fast lane only in that shape: no `proposal.md`, exactly one ADDED or MODIFIED
+requirement, and the `Board:` line in `deltas.md`. A change without `proposal.md` that breaks the
+shape is not on the fast lane (alz spec lint reports SPEC136 from gate 2 on): it gets a proposal
+and a `design.md` like any other, so leaving out the proposal never takes a change past gate 3.
+
+The owner approves the new or corrected line at gate 2. Gate 3 may be recorded as not applicable,
+with a reason the owner approves, and the record counts only with the owner's link:
+
+```text
+Gate 3 Design ready: not applicable; one corrected requirement, no change to the architecture; owner <comment link>
+```
+
+Gates 1 and 4 are recorded as not applicable when they are, and gate 5 too, with the owner's link.
+A fast-lane change that has a `design.md` gets it checked like any other. The change is archived
+like any other, so the line reaches the living spec.
 
 The fast lane never applies to these:
 
+- a removed requirement;
 - a new screen;
 - a new or changed operation;
 - a data migration;
@@ -253,16 +347,30 @@ One owner per step; every other file cites this table.
 | Intake of design sources (exports, design-tool nodes, product screenshots) | designer, with spec-from-sources |
 | Intake of documents and discussions | domain-expert, with spec-from-sources |
 | Capability spec, deltas, clarification questions | domain-expert |
-| Spec review | spec-review (read-only, fresh context) |
+| Spec review (gate 2) | spec-review and domain-review (read-only, fresh contexts) |
+| Change design (`design.md`) and its architecture deltas (gate 3) | architect, through `/spec-design`; the app side with the project's mobile architect |
+| Design review (gate 3) | architect-review, security-reviewer and domain-review (read-only, fresh contexts) |
 | Contract and its executable journeys | api-architect, with contract-from-spec |
-| Change design (`design.md`) | architect |
 | Plan: story map, slices, tasks, milestones, sprints | engineering-manager, with plan-from-spec (the architect advises) |
 | Hidden scenarios | qa-engineer |
-| Build | the builders, from the change, their spec sections, the contract and their screens' intake |
-| Verify (gate 6): traceability, drift, running the tests and scenarios | qa-engineer, with spec-verify, through `/verify-change` |
+| Build | the builders, from the change, their spec sections and architecture elements, the contract and their screens' intake |
+| Verify (gate 7): traceability, drift, running the tests and scenarios | qa-engineer, with spec-verify, through `/verify-change` |
 | Code review of the change | architect-review and the other reviewers, who read the verify report |
-| Archive after release: merge the deltas into `spec.md` | domain-expert, through `/spec-archive` |
+| Archive after release: merge the deltas into `spec.md` and the architecture deltas into `architecture.md` | domain-expert, through `/spec-archive`; the architect rebases a conflicting element |
 | Spec status report (read-only) | engineering-manager, through `/spec-status` |
+
+**Findings of the alz spec commands** name a rule, and the fix goes to the role that writes the
+file it names:
+
+- the designer for screen intake; the domain expert for `specs/README.md`, the specs, the deltas,
+  the proposals and text-source intake, including SPEC136 (a change without a proposal that is
+  not on the fast lane);
+- the architect for `design.md` and `architecture.md`: SPEC170 to SPEC175, SPEC180 to SPEC185, and
+  SPEC304 (an element that changed after its `Based on` commit);
+- the QA engineer for hidden scenarios;
+- the engineering manager for plan coverage, and the QA engineer for verify coverage.
+
+alz's spec (LAYERING-SPEC §9.6, the rule catalogue) gives the role of every rule.
 
 ## 9. Failure modes this skill guards against
 
@@ -272,6 +380,10 @@ One owner per step; every other file cites this table.
 - **Restating the contract in prose:** link operation IDs instead.
 - **Plausible guesses where the owner has not decided:** the marker.
 - **Agents gaming visible tests:** hidden scenarios.
+- **Building before the architecture is agreed:** gate 3, reviewed by three fresh reviewers and
+  approved by the owner before the contract, the plan or any code.
+- **An architecture nobody keeps current:** one living architecture per context, changed only
+  through a change's architecture deltas.
 - **Drift between the spec and the code:** the verify gate, and archiving only after release.
 
 Sources and the reasons for these choices: [references/sources.md](references/sources.md).

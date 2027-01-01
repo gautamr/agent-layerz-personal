@@ -4,8 +4,8 @@ description: Decide whether a task is ready, which role agent or person takes it
 metadata:
   owner: gautamr
   layer: personal
-  version: "1.1.0"
-  reviewed: "2026-12-25"
+  version: "2.0.0"
+  reviewed: "2027-01-01"
 ---
 
 # Task routing
@@ -28,7 +28,7 @@ Where it does, it wins.
 | No unanswered owner question behind a criterion | Create an `owner:human` task for the question and depend on it |
 | Not `owner:human` | Route to the owner with exactly what to do and where |
 | `needs:owner-approval` approved in a comment | Wait; list it in the owner decisions |
-| From a spec change: the parent's notes record gates 2 to 4 as passed (gr-spec §5) | Route the missing gate's step (gr-spec §8) instead |
+| From a spec change: the parent's notes record gates 2 to 5 as counting, the design gate included (gr-spec §5) | Route the missing gate's step (gr-spec §8) instead |
 
 A task without a plan can still be ready: planning is the assignee's first step, unless the
 change is large (below).

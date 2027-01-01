@@ -7,6 +7,51 @@ changing the tag in its `layer.yaml` and running `alz build`.
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** the spec method has eight gates, with design as gate 3 (PL-28). After the spec
+  gate, the architect writes a `design.md` for every change except one on the fast lane, and
+  architect-review, security-reviewer and domain-review review it in fresh contexts before the
+  owner approves it. Only then do the contract, the plan and the code start. Gates 4 to 8 are
+  renumbered (contract, plan, build, verify, release), so gate records of open changes written
+  with the seven-gate numbering count as no record and must be rewritten. The owner approves
+  gates 2, 3 and 5. A not-applicable record of an owner gate counts only with the owner's link,
+  gate 2 is never not applicable, and gate 3 is not applicable only on the fast lane. Gate 2 also
+  needs a clean `alz spec lint --gate spec` and a domain-review in a fresh context, beside
+  spec-review.
+- **Breaking:** `gr-spec` 2.0.0: the design gate, the `design.md` format (prose sections, then
+  `ARC-<PREFIX>-<nnn>` element blocks under Architecture ADDED, MODIFIED and REMOVED, and
+  `Addresses:` lines that cite requirements), a living `specs/<context>/architecture.md` per
+  context that archive merges the elements into, the fast lane as exactly one ADDED or MODIFIED
+  requirement with a `Board:` line in `deltas.md` and no proposal (never a removal), the
+  eight-gate records, and which role fixes each alz spec finding (SPEC136 the domain expert;
+  SPEC170 to SPEC175, SPEC180 to SPEC185 and SPEC304 the architect).
+- **Breaking:** `plan-from-spec` 2.0.0, `contract-from-spec` 2.0.0, `spec-verify` 2.0.0 and
+  `task-routing` 2.0.0 use the eight-gate numbering and start only after the design gate:
+  planning and the contract refuse a change whose gate 3 does not count, tasks cite the design
+  elements they build, and verify reports drift from the design. `delivery-protocol` 2.0.1 gives
+  the architect and the domain expert `specs/<context>/architecture.md` in a path guard.
+- The `architect` agent writes the `design.md` of every change, with its architecture deltas,
+  after gate 2. `architect-review`, `security-reviewer` and `domain-review` each have a gate 3
+  checklist for a design (boundaries, migrations, targets and element integrity; a threat model;
+  aggregates and context ownership), and `domain-review` a gate 2 checklist for a spec. The three
+  preload `gr-spec`. `spec-review` checks the fast-lane shape. `kmp-architect` and
+  `flutter-architect` write the app side of every change's design.
+- `/spec-propose`, `/spec-apply`, `/spec-status`, `/verify-change` and `/spec-archive` use the
+  eight gates. `/spec-apply` briefs the builder with `design.md` and the living architecture
+  elements that address its requirements. `/spec-archive` merges the architecture deltas and
+  runs `alz spec archive` when the installed alz has it. `/spec-status` flags records written
+  with the old numbering.
+
+### Added
+
+- `/spec-design <change-id>` runs gate 3 end to end: the architect's design, the lint, the three
+  fresh-context reviews, the fixes and the owner's approval (PL-28).
+- Task evals for the design gate: `evals/agents/architect/write-design-md`,
+  `evals/agents/architect-review/review-design-blocker` and
+  `evals/plan-from-spec/refuse-plan-before-design`, and `gr-spec` trigger queries for writing,
+  reviewing and waiting on a design.
+
 ### Fixed
 
 - `design-review`, `kmp-architect` and `flutter-architect` no longer refer to the slice model

@@ -1,6 +1,6 @@
 ---
 name: spec-review
-description: Read-only specification reviewer. Use in a fresh context on every spec change before the owner approves it (the spec-ready gate), and to audit a capability spec - checks requirements for completeness, ambiguity, contradictions, testability, EARS form, scenarios, traceability and unmapped intake items, and writes a scored findings report; never edits files.
+description: Read-only specification reviewer. Use in a fresh context on every spec change before the owner approves it (the spec-ready gate, gate 2, beside domain-review), and to audit a capability spec - checks requirements for completeness, ambiguity, contradictions, testability, EARS form, scenarios, traceability and unmapped intake items, and writes a scored findings report; never edits files.
 role: review
 tools: [read, grep, glob]
 permission_mode: plan
@@ -46,12 +46,15 @@ Check, in this order
      so the caller runs it.
    - MODIFIED carries the full text.
    - IDs follow the profile's prefixes.
+   - A change without proposal.md is on the fast lane only when its deltas.md has a `Board:` line
+     and exactly one ADDED or MODIFIED requirement (gr-spec §6); otherwise it needs a proposal.
 7. **Scope.** Flag anything in the deltas that the proposal's scope does not cover, and anything
    the scope promises that no delta delivers.
 
 Severity
 - **BLOCKER:** a gap, contradiction or invention that would let a builder guess, and any
-  delta-integrity error (a reused ID, a missing `Based on`, a MODIFIED without its full text).
+  delta-integrity error (a reused ID, a missing `Based on`, a MODIFIED without its full text, a
+  change without a proposal that is not on the fast lane).
 - **SHOULD:** an ambiguity, a testability issue, or a scope mismatch between the proposal and
   the deltas.
 - **NOTE:** wording or style.
