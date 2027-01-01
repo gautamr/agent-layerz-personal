@@ -7,6 +7,13 @@ changing the tag in its `layer.yaml` and running `alz build`.
 
 ## [Unreleased]
 
+## [0.10.0] - 2027-01-01
+
+The design gate: the spec method has eight gates, and every change except one on the fast lane
+gets an architecture design, reviewed in fresh contexts and approved by the owner, before its
+contract, plan or code start. This release changes behaviour, so it is breaking; as the layer is
+still 0.x, that is a minor bump.
+
 ### Changed
 
 - **Breaking:** the spec method has eight gates, with design as gate 3 (PL-28). After the spec
@@ -58,6 +65,36 @@ changing the tag in its `layer.yaml` and running `alz build`.
   that 0.8.0 retired: design review runs after a task or spec change and checks screens against
   the change's screen intake files, and the mobile architects own the app side of a change's
   `design.md`.
+
+### Eval results
+
+Task cases ran 3 times each, with and without the layer, judged by Haiku:
+
+| Case | With the layer | Without |
+|---|---|---|
+| `architect/write-design-md` | 1.00 (3 of 3 runs pass) | 0.38 |
+| `plan-from-spec/refuse-plan-before-design` | 0.79 | 0.12 |
+| `architect-review/review-design-blocker` | 0.57 | 0.27 |
+
+The reviews in `review-design-blocker` found the planted defects, but the judge is noisy on
+reports of 11 to 15 KB and grader 10 is worded too narrowly; in `refuse-plan-before-design`,
+grader 04 wants the reviewers named and grader 03 gave one false negative. PL-27.3 and PL-27.4
+fix those graders. The fixtures of the two cases it changed, `plan-covers-every-requirement` and
+`contract-from-sample-spec`, pass the design rules of `alz spec lint`.
+
+`gr-spec` trigger evals ran 3 times per query, 26 queries, each in its own folder: precision
+0.93 and recall 1.00, against 1.00 and 1.00 for the 0.9.0 description. The one false positive
+is a near miss about task readiness in a repository with no spec store, which triggers in 2 of 3
+runs. The skills renumbered for the eight gates (`plan-from-spec`, `contract-from-spec`,
+`spec-verify`, `task-routing`, `delivery-protocol`) kept their descriptions' scope and were not
+run again.
+
+Nothing is `reviewed` more than 90 days ago (the oldest on 2026-11-21), so every skill and agent
+is carried over.
+
+The workflow lock (PL-28.2), which sets and locks the reviewers and owner approvals of gates 2,
+3 and 5 in `layer.yaml`, is not in this release: it needs an alz release that knows the
+`workflow` section, and alz 0.6.0 rejects it.
 
 ## [0.9.0] - 2026-12-30
 
@@ -349,7 +386,8 @@ board conventions, task routing, sprint planning, bug triage, retrospectives and
 commands for the board, hooks for role paths and client hubs, and the `gr-rust`,
 `gr-rust-domain` and `gr-typescript-domain` skills.
 
-[Unreleased]: https://github.com/gautamr/agent-layerz-personal/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/gautamr/agent-layerz-personal/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/gautamr/agent-layerz-personal/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/gautamr/agent-layerz-personal/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/gautamr/agent-layerz-personal/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/gautamr/agent-layerz-personal/compare/v0.6.1...v0.7.0
