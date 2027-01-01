@@ -29,9 +29,9 @@ env:
   # alz is pinned by version, by the SHA-256 of its release archive (from the release's
   # SHA256SUMS) and by the commit its tag points to; the build attestation must match all three.
   # Change the three together.
-  ALZ_VERSION: "0.6.0"
-  ALZ_SHA256_LINUX_X64: b47a1aa8b62f6d59bd0e4d278c2f38f90da209dd95fcc35439eb44808e1fdad2
-  ALZ_COMMIT: cda8870167b50775702c6c7accb0ccdda3dea2d4
+  ALZ_VERSION: "0.7.0"
+  ALZ_SHA256_LINUX_X64: 496537bd87ba14da9363a794e0ae05023af5f27c6beec2d3c69c7d18938bbc27
+  ALZ_COMMIT: f14aa74d302d3ffe7fa0218409c28b371dc79054
 
 jobs:
   # The hook scripts are what this layer runs on users' machines: shellcheck them and the tests,
